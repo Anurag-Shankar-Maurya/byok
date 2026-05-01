@@ -1,0 +1,374 @@
+import 'package:flutter/material.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'tokens.dart';
+
+class ByokLogo extends StatelessWidget {
+  final double size;
+  final double radius;
+  final double glyphSize;
+  const ByokLogo({super.key, this.size = 84, this.radius = 22, this.glyphSize = 40});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(radius),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.accent, AppColors.accentLight],
+        ),
+        boxShadow: const [
+          BoxShadow(color: Color(0x4D0097DD), blurRadius: 24, offset: Offset(0, 12)),
+        ],
+      ),
+      child: Center(
+        child: Text('⌘',
+            style: AppText.medium(size: glyphSize, color: Colors.white)),
+      ),
+    );
+  }
+}
+
+class ProviderDot extends StatelessWidget {
+  final String slug;
+  final String letter;
+  final double size;
+  final double radius;
+  const ProviderDot({super.key, required this.slug, required this.letter, this.size = 36, this.radius = 10});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.providerColor(slug),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      alignment: Alignment.center,
+      child: Text(letter, style: AppText.medium(size: size * 0.42, color: Colors.white)),
+    );
+  }
+}
+
+class SectionLabel extends StatelessWidget {
+  final String label;
+  const SectionLabel(this.label, {super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
+      child: Text(label.toUpperCase(),
+          style: AppText.sectionLabel().copyWith(letterSpacing: 0.78)),
+    );
+  }
+}
+
+class SettingsRow extends StatelessWidget {
+  final IconData? icon;
+  final String label;
+  final String? value;
+  final bool danger;
+  final bool last;
+  final VoidCallback? onTap;
+  final bool showChevron;
+
+  const SettingsRow({
+    super.key,
+    this.icon,
+    required this.label,
+    this.value,
+    this.danger = false,
+    this.last = false,
+    this.onTap,
+    this.showChevron = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        decoration: BoxDecoration(
+          border: last ? null : const Border(bottom: BorderSide(color: AppColors.dividerSofter)),
+        ),
+        child: Row(
+          children: [
+            if (icon != null) ...[
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: danger ? AppColors.dangerBg : AppColors.infoBg,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(icon, size: 18, color: danger ? AppColors.danger : AppColors.accent),
+              ),
+              const SizedBox(width: 14),
+            ],
+            Expanded(
+              child: Text(label,
+                  style: AppText.body(size: 17, color: danger ? AppColors.danger : AppColors.textPrimary)),
+            ),
+            if (value != null) Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(value!, style: AppText.body(size: 15, color: AppColors.textPlaceholder)),
+            ),
+            if (showChevron)
+              const Icon(Symbols.chevron_right, size: 22, color: AppColors.textPlaceholder),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CardBox extends StatelessWidget {
+  final Widget child;
+  final EdgeInsets? padding;
+  final double radius;
+  const CardBox({super.key, required this.child, this.padding, this.radius = 16});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: padding,
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: AppShadows.card,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
+}
+
+class PrimaryPillButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final double height;
+  const PrimaryPillButton({super.key, required this.label, this.icon, this.onTap, this.height = 56});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(height / 2),
+      onTap: onTap,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: AppColors.accent,
+          borderRadius: BorderRadius.circular(height / 2),
+          boxShadow: AppShadows.accentGlow,
+        ),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 22, color: Colors.white),
+              const SizedBox(width: 8),
+            ],
+            Text(label, style: AppText.medium(size: 17, color: Colors.white)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class SecondaryPillButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final double height;
+  final Color? textColor;
+  const SecondaryPillButton({super.key, required this.label, this.icon, this.onTap, this.height = 52, this.textColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(height / 2),
+      onTap: onTap,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(height / 2),
+          border: Border.all(color: AppColors.dividerSoft),
+        ),
+        alignment: Alignment.center,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 20, color: textColor ?? AppColors.textPrimary),
+              const SizedBox(width: 6),
+            ],
+            Text(label, style: AppText.medium(size: 16, color: textColor ?? AppColors.textPrimary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class BlinkingCursor extends StatefulWidget {
+  final double width;
+  final double height;
+  final Color color;
+  const BlinkingCursor({super.key, this.width = 8, this.height = 16, this.color = AppColors.accent});
+  @override
+  State<BlinkingCursor> createState() => _BlinkingCursorState();
+}
+
+class _BlinkingCursorState extends State<BlinkingCursor> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(seconds: 1))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) => Opacity(
+        opacity: _c.value < 0.5 ? 1 : 0,
+        child: Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: widget.color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PulsingDot extends StatefulWidget {
+  final double size;
+  final Color color;
+  const PulsingDot({super.key, this.size = 6, this.color = AppColors.accent});
+  @override
+  State<PulsingDot> createState() => _PulsingDotState();
+}
+
+class _PulsingDotState extends State<PulsingDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, __) {
+        final t = _c.value;
+        final scale = 1 + 0.6 * (1 - (2 * t - 1).abs());
+        final op = 1 - 0.6 * (1 - (2 * t - 1).abs());
+        return Transform.scale(
+          scale: scale,
+          child: Opacity(
+            opacity: op,
+            child: Container(
+              width: widget.size,
+              height: widget.size,
+              decoration: BoxDecoration(color: widget.color, shape: BoxShape.circle),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class StatusBadge extends StatelessWidget {
+  final String text;
+  final Color bg;
+  final Color fg;
+  const StatusBadge({super.key, required this.text, required this.bg, required this.fg});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(8)),
+      child: Text(text, style: AppText.medium(size: 11, color: fg)),
+    );
+  }
+}
+
+class BottomSheetHandle extends StatelessWidget {
+  const BottomSheetHandle({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(0, 10, 0, 14),
+      width: 60,
+      height: 5,
+      decoration: BoxDecoration(
+        color: AppColors.divider,
+        borderRadius: BorderRadius.circular(5),
+      ),
+    );
+  }
+}
+
+class ScreenHeader extends StatelessWidget {
+  final String title;
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+  const ScreenHeader({super.key, required this.title, this.onBack, this.actions = const []});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Center(
+            child: Text(title, style: AppText.medium(size: 22)),
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              icon: const Icon(Symbols.arrow_back, size: 26),
+              onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+            ),
+          ),
+          if (actions.isNotEmpty)
+            Align(
+              alignment: Alignment.centerRight,
+              child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+            ),
+        ],
+      ),
+    );
+  }
+}

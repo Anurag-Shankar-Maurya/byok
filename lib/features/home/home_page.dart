@@ -1,0 +1,195 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import '../../core/tokens.dart';
+import '../../core/widgets.dart';
+import '../../data/models.dart';
+import '../../state/providers.dart';
+import '../chat/composer.dart';
+import '../drawer/byok_drawer.dart';
+
+class HomePage extends ConsumerStatefulWidget {
+  const HomePage({super.key});
+  @override
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  final TextEditingController _composer = TextEditingController();
+
+  @override
+  void dispose() {
+    _composer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send(String text) async {
+    final settings = ref.read(settingsProvider).asData?.value;
+    if (settings == null) return;
+    final modelId = settings.defaultModelId;
+    final providerSlug = modelId.split(':').first;
+    final keys = ref.read(keysProvider).asData?.value ?? [];
+    final hasKey = keys.any((k) => k.providerSlug == providerSlug);
+    if (!hasKey) {
+      _showNoKey(providerSlug);
+      return;
+    }
+    final chat = await ref.read(chatsProvider.notifier).create(modelId, title: text.length > 30 ? '${text.substring(0, 30)}…' : text);
+    chat.messages.add(Message(id: UniqueKey().toString(), role: MessageRole.user, content: text));
+    await ref.read(chatsProvider.notifier).upsert(chat);
+    if (!mounted) return;
+    context.push('/chat/${chat.id}?send=1');
+  }
+
+  void _showNoKey(String slug) {
+    showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(22)),
+                alignment: Alignment.center,
+                child: const Text('🔑', style: TextStyle(fontSize: 38)),
+              ),
+              const SizedBox(height: 16),
+              Text('No key for this model', style: AppText.medium(size: 22)),
+              const SizedBox(height: 10),
+              Text(
+                'This model needs a $slug API key. Add one to start chatting — it takes about a minute.',
+                textAlign: TextAlign.center,
+                style: AppText.body(size: 14, color: AppColors.textMuted, h: 1.5),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                child: PrimaryPillButton(
+                  label: 'Add $slug key',
+                  icon: Symbols.add,
+                  height: 52,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    context.push('/settings/keys/add?provider=$slug');
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: SecondaryPillButton(
+                  label: 'Switch model',
+                  onTap: () => Navigator.of(context).pop(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      drawer: const ByokDrawer(),
+      body: SafeArea(
+        child: Column(
+          children: [
+            _topBar(context),
+            Expanded(child: _hero()),
+            Composer(controller: _composer, onSend: _send),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _topBar(BuildContext context) {
+    return Container(
+      height: 60,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          Builder(builder: (c) => IconButton(
+            icon: const Icon(Symbols.menu, size: 26),
+            onPressed: () => Scaffold.of(c).openDrawer(),
+          )),
+          Expanded(
+            child: Center(child: Text('BYOK', style: AppText.medium(size: 20).copyWith(letterSpacing: 0.5))),
+          ),
+          IconButton(
+            icon: const Icon(Symbols.chat_bubble, size: 24),
+            onPressed: () => setState(() {
+              _composer.clear();
+            }),
+          ),
+          IconButton(
+            icon: const Icon(Symbols.settings, size: 24),
+            onPressed: () => context.push('/settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 36),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const ByokLogo(size: 84, radius: 22, glyphSize: 40),
+          const SizedBox(height: 14),
+          Text('How can I help?', style: AppText.medium(size: 22)),
+          const SizedBox(height: 10),
+          Text('Bring your own key. Pick a model. Chat.',
+              style: AppText.body(size: 14, color: AppColors.textPlaceholder)),
+          const SizedBox(height: 28),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 2.4,
+            children: const [
+              _Tile('Explain my code'),
+              _Tile('Summarise an article'),
+              _Tile('Plan my week'),
+              _Tile('Translate a phrase'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  final String text;
+  const _Tile(this.text);
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // Use as starter: would prefill composer; a HomePage state shortcut elided.
+      },
+      child: CardBox(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Text(text, style: AppText.body(size: 13, color: AppColors.textMuted)),
+        ),
+      ),
+    );
+  }
+}

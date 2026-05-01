@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BYOK — Screens (print)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    html, body { margin: 0; padding: 0; background: #fff; }
+    body { font-family: "Ubuntu", system-ui, sans-serif; }
+    @keyframes byok-blink { 50% { opacity: 0; } }
+    @keyframes byok-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.4; }
+    }
+
+    /* Sheet grid – 3 columns of phone frames per row, fits most pages */
+    .sheet {
+      padding: 24px;
+    }
+    .section-title {
+      font-family: "Ubuntu", system-ui, sans-serif;
+      font-weight: 500;
+      font-size: 22px;
+      color: #000;
+      margin: 0 0 18px 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #E5E5E5;
+      break-after: avoid-page;
+      page-break-after: avoid;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px 24px;
+      justify-items: center;
+    }
+    .card {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .frame-shell {
+      border: 1px solid #E5E5E5;
+      border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      overflow: hidden;
+      background: #fff;
+    }
+    .label {
+      margin-top: 10px;
+      font-family: "Ubuntu", system-ui, sans-serif;
+      font-size: 12px;
+      color: #555;
+      letter-spacing: 0.02em;
+    }
+    .section { break-before: page; page-break-before: always; }
+    .section:first-of-type { break-before: auto; page-break-before: auto; }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    @media print {
+      html, body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { padding: 0; }
+      .grid { gap: 18px 12px; }
+    }
+  </style>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Stub DesignCanvas/DCSection/DCArtboard so screens.jsx loads without the pan/zoom shell.
+       We'll only use the components it defines (Splash, Home1, etc.) — the App is replaced. -->
+  <script type="text/babel">
+    function DesignCanvas({ children }) { return null; }
+    function DCSection({ children }) { return null; }
+    function DCArtboard({ children }) { return null; }
+    window.DesignCanvas = DesignCanvas;
+    window.DCSection = DCSection;
+    window.DCArtboard = DCArtboard;
+
+    // Prevent the original screens.jsx App() from rendering — we'll re-render below.
+    const origCreateRoot = ReactDOM.createRoot;
+    let rootCalls = 0;
+    ReactDOM.createRoot = function(el) {
+      const r = origCreateRoot.call(ReactDOM, el);
+      const orig = r.render.bind(r);
+      r.render = (node) => {
+        rootCalls++;
+        // First render is the canvas App from screens.jsx — skip it.
+        if (rootCalls === 1) return;
+        return orig(node);
+      };
+      return r;
+    };
+  </script>
+
+  <script type="text/babel" src="settings.jsx"></script>
+  <script type="text/babel" src="extras.jsx"></script>
+  <script type="text/babel" src="extras2.jsx"></script>
+  <script type="text/babel" src="screens.jsx"></script>
+
+  <script type="text/babel">
+    // Now Splash, Home1, Home2, Home3, Sidebar1, Sidebar2, Sidebar3, KeyboardScreen,
+    // EmptyHero, TopBar, Composer, etc. are all defined globally (Babel scripts share
+    // global scope by default since they are not modules), as are the window.__BYOK_*
+    // namespaces from settings.jsx / extras.jsx / extras2.jsx.
+
+    const S = window.__BYOK_SETTINGS_SCREENS__ || {};
+    const X = window.__BYOK_EXTRA_SCREENS__ || {};
+    const X2 = window.__BYOK_EXTRA2_SCREENS__ || {};
+
+    const SECTIONS = [
+      { title: "1 · First launch", items: [
+        { label: "Splash", w: 402, h: 874, render: () => <Splash /> },
+        { label: "Welcome", w: 402, h: 874, render: () => X.Onboarding && <X.Onboarding /> },
+        { label: "Pick provider", w: 402, h: 874, render: () => X.FirstKey && <X.FirstKey /> },
+      ]},
+      { title: "2 · Home", items: [
+        { label: "Empty home", w: 402, h: 874, render: () => <Home1 /> },
+        { label: "No key for model", w: 402, h: 874, render: () => X.NoKey && <X.NoKey /> },
+      ]},
+      { title: "3 · Conversation", items: [
+        { label: "Typing", w: 402, h: 874, render: () => <Home2 /> },
+        { label: "First reply", w: 402, h: 874, render: () => <Home3 /> },
+        { label: "Long conversation", w: 402, h: 874, render: () => X.ActiveChat && <X.ActiveChat /> },
+        { label: "Rate limit", w: 402, h: 874, render: () => X2.RateLimit && <X2.RateLimit /> },
+      ]},
+      { title: "4 · Composer surfaces", items: [
+        { label: "Model picker", w: 402, h: 874, render: () => X.ModelPicker && <X.ModelPicker /> },
+        { label: "Attach sheet", w: 402, h: 874, render: () => X.AttachSheet && <X.AttachSheet /> },
+        { label: "Keyboard", w: 402, h: 319, render: () => <KeyboardScreen /> },
+      ]},
+      { title: "5 · Drawer & history", items: [
+        { label: "Drawer — base", w: 402, h: 874, render: () => <Sidebar1 /> },
+        { label: "Drawer — chats", w: 402, h: 874, render: () => <Sidebar2 /> },
+        { label: "Drawer — search", w: 402, h: 874, render: () => X2.SidebarSearch && <X2.SidebarSearch /> },
+        { label: "Long press menu", w: 402, h: 874, render: () => <Sidebar3 /> },
+        { label: "Confirm delete", w: 402, h: 874, render: () => X2.DeleteConfirm && <X2.DeleteConfirm /> },
+      ]},
+      { title: "6 · Settings", items: [
+        { label: "Settings index", w: 402, h: 874, render: () => S.SettingsIndex && <S.SettingsIndex /> },
+        { label: "API Keys", w: 402, h: 874, render: () => S.APIKeys && <S.APIKeys /> },
+        { label: "Add a key", w: 402, h: 874, render: () => S.AddKey && <S.AddKey /> },
+        { label: "Models", w: 402, h: 874, render: () => S.Models && <S.Models /> },
+        { label: "System prompt", w: 402, h: 874, render: () => X2.SystemPrompt && <X2.SystemPrompt /> },
+        { label: "Appearance", w: 402, h: 874, render: () => S.Appearance && <S.Appearance /> },
+        { label: "About", w: 402, h: 874, render: () => S.About && <S.About /> },
+      ]},
+    ];
+
+    // Print scale: target ~58mm wide phone frames at 96dpi → ~220px wide.
+    // 220 / 402 = ~0.547. Use 0.55 for crispness.
+    const SCALE = 0.55;
+
+    function PrintCard({ item }) {
+      const w = item.w * SCALE;
+      const h = item.h * SCALE;
+      return (
+        <div className="card">
+          <div className="frame-shell" style={{ width: w + "px", height: h + "px" }}>
+            <div style={{
+              width: item.w + "px",
+              height: item.h + "px",
+              transform: `scale(${SCALE})`,
+              transformOrigin: "top left",
+            }}>{item.render()}</div>
+          </div>
+          <div className="label">{item.label}</div>
+        </div>
+      );
+    }
+
+    function PrintSheet() {
+      return (
+        <div className="sheet">
+          {SECTIONS.map((s, si) => (
+            <section key={si} className="section">
+              <h2 className="section-title">{s.title}</h2>
+              <div className="grid">
+                {s.items.map((it, ii) => <PrintCard key={ii} item={it} />)}
+              </div>
+            </section>
+          ))}
+        </div>
+      );
+    }
+
+    const root = origCreateRoot(document.getElementById("root"));
+    root.render(<PrintSheet />);
+
+    // Auto-print once fonts and layout are ready.
+    (async () => {
+      try { await document.fonts.ready; } catch (e) {}
+      // Give layout one paint cycle, then a small buffer.
+      await new Promise(r => requestAnimationFrame(() => r()));
+      await new Promise(r => setTimeout(r, 600));
+      if (!location.hash.includes('noprint')) window.print();
+    })();
+  </script>
+</body>
+</html>

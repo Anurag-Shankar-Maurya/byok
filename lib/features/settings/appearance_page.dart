@@ -1,0 +1,169 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/tokens.dart';
+import '../../core/widgets.dart';
+import '../../state/providers.dart';
+
+class AppearancePage extends ConsumerWidget {
+  const AppearancePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider).asData?.value;
+    if (settings == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    return Scaffold(
+      backgroundColor: AppColors.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const ScreenHeader(title: 'Appearance'),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                children: [
+                  const SectionLabel('Theme'),
+                  Row(
+                    children: [
+                      _themeCard(context, ref, 'Light', ThemeMode.light, AppColors.bg, settings.themeMode == ThemeMode.light),
+                      const SizedBox(width: 10),
+                      _themeCard(context, ref, 'Dark', ThemeMode.dark, const Color(0xFF1A1A1C), settings.themeMode == ThemeMode.dark),
+                      const SizedBox(width: 10),
+                      _themeCard(context, ref, 'System', ThemeMode.system, AppColors.bg, settings.themeMode == ThemeMode.system, gradient: true),
+                    ],
+                  ),
+                  const SectionLabel('Accent'),
+                  CardBox(
+                    padding: const EdgeInsets.all(16),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: [
+                        for (var i = 0; i < accentSwatches.length; i++)
+                          GestureDetector(
+                            onTap: () => ref.read(settingsProvider.notifier).save(settings.copyWith(accentIndex: i)),
+                            child: Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: accentSwatches[i],
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: i == settings.accentIndex ? AppColors.accent : AppColors.dividerSoft,
+                                  width: i == settings.accentIndex ? 3 : 1,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SectionLabel('Text size'),
+                  CardBox(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                    child: Row(
+                      children: [
+                        Text('A', style: AppText.body(size: 13, color: AppColors.textPlaceholder)),
+                        Expanded(
+                          child: Slider(
+                            value: settings.textScale,
+                            min: 0.85,
+                            max: 1.3,
+                            activeColor: AppColors.accent,
+                            onChanged: (v) => ref.read(settingsProvider.notifier).save(settings.copyWith(textScale: v)),
+                          ),
+                        ),
+                        Text('A', style: AppText.body(size: 22, color: AppColors.textPlaceholder)),
+                      ],
+                    ),
+                  ),
+                  const SectionLabel('Chat bubbles'),
+                  Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceTint,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(16),
+                                topRight: Radius.circular(16),
+                                bottomLeft: Radius.circular(16),
+                                bottomRight: Radius.circular(4),
+                              ),
+                            ),
+                            child: Text('Hi, how are you?', style: AppText.body(size: 14, color: Colors.white)),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(16),
+                                topRight: Radius.circular(16),
+                                bottomLeft: Radius.circular(4),
+                                bottomRight: Radius.circular(16),
+                              ),
+                            ),
+                            child: Text("Doing great — what's up?", style: AppText.body(size: 14)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _themeCard(BuildContext context, WidgetRef ref, String name, ThemeMode mode, Color bg, bool selected, {bool gradient = false}) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          final s = ref.read(settingsProvider).asData!.value;
+          ref.read(settingsProvider.notifier).save(s.copyWith(themeMode: mode));
+        },
+        child: Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? AppColors.accent : AppColors.dividerSoft, width: selected ? 2 : 1),
+            boxShadow: selected ? AppShadows.accentGlow : null,
+          ),
+          child: Column(
+            children: [
+              Container(
+                height: 86,
+                decoration: BoxDecoration(
+                  gradient: gradient
+                      ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.bg, Color(0xFF1A1A1C)])
+                      : null,
+                  color: gradient ? null : bg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(name, style: AppText.medium(size: 14)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,3226 @@
+{
+  "data": [
+    {
+      "name": "Arcee AI",
+      "displayName": "Arcee AI",
+      "slug": "arcee-ai",
+      "baseUrl": "https://api.clarifai.com/v2/ext/openai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_2zEf2QaELqm2QdK6JN1acFA0OhM"
+      ],
+      "adapterName": "ClarifaiAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.arcee.ai/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "SambaNova",
+      "displayName": "SambaNova",
+      "slug": "sambanova",
+      "baseUrl": "https://api.sambanova.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://sambanova.ai/terms-and-conditions",
+        "privacyPolicyURL": "https://sambanova.ai/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_34TptiZLZltWmnSdkKa0cAGbfcv"
+      ],
+      "adapterName": "SambaNovaAdapter",
+      "statusPageUrl": "https://status.sambanova.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://sambanova.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "Llama-3.3-Swallow-70B-Instruct-v0.4",
+        "E5-Mistral-7B-Instruct",
+        "Whisper-Large-v3",
+        "gpt-oss-120b",
+        "DeepSeek-V3.1",
+        "ALLaM-7B-Instruct-preview",
+        "DeepSeek-V3-0324-cb",
+        "DeepSeek-V3.1-cb",
+        "Qwen3-235B"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "AkashML",
+      "displayName": "AkashML",
+      "slug": "akashml",
+      "baseUrl": "https://api.akashml.com/integrations/openrouter/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://akashml.com/terms",
+        "privacyPolicyURL": "https://akashml.com/privacy"
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_3AoSnG28c18YvTYtWz9iEsZRpQs",
+        "user_3AoGC82W05OtjzXICzSTMjZlygI",
+        "user_3AoF0Vp35yiAmEZk9TNa6uixmdv"
+      ],
+      "adapterName": "AkashAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://akashml.com/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Reka",
+      "displayName": "Reka AI",
+      "slug": "reka",
+      "baseUrl": "https://api.reka.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://reka.ai/legal/terms-of-use",
+        "privacyPolicyURL": "https://reka.ai/legal/privacy-policy"
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://reka.ai&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Cerebras",
+      "displayName": "Cerebras",
+      "slug": "cerebras",
+      "baseUrl": "https://api.cerebras.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.cerebras.ai/terms-of-service",
+        "privacyPolicyURL": "https://www.cerebras.ai/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "user_34hviQyjkN4AUKW1UISrVr2jdkw",
+        "org_3Atwb7DKKdaRJYErtNEd3XeIUpT"
+      ],
+      "adapterName": "CerebrasAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.cerebras.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "deepseek-r1-distill-llama-70b",
+        "qwen-3-235b-a22b",
+        "llama-4-maverick-17b-128e-instruct",
+        "qwen-3-coder-480b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Morph",
+      "displayName": "Morph",
+      "slug": "morph",
+      "baseUrl": "https://api.morphllm.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.morphllm.com/privacy/tos",
+        "privacyPolicyURL": "https://morphllm.com/privacy"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "MorphAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://morphllm.com&size=256"
+      },
+      "ignoredProviderModels": [
+        "morph-v3-fast"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Moonshot AI",
+      "displayName": "Moonshot AI",
+      "slug": "moonshotai",
+      "baseUrl": "https://api.moonshot.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://platform.moonshot.ai/docs/agreement/modeluse",
+        "privacyPolicyURL": "https://platform.moonshot.ai/docs/agreement/userprivacy"
+      },
+      "headquarters": "SG",
+      "datacenters": [
+        "SG"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "MoonshotAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://moonshot.ai&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "OpenAI",
+      "displayName": "OpenAI",
+      "slug": "openai",
+      "baseUrl": "https://api.openai.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://openai.com/policies/row-terms-of-use/",
+        "privacyPolicyURL": "https://openai.com/policies/privacy-policy/",
+        "requiresUserIDs": true
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": true,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "OpenAIResponsesAdapter",
+      "statusPageUrl": "https://status.openai.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/OpenAI.svg",
+        "className": "invert-0 dark:invert"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_responses"
+    },
+    {
+      "name": "Z.AI",
+      "displayName": "Z.ai",
+      "slug": "z-ai",
+      "baseUrl": "https://api.z.ai/api/paas/v4",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://chat.z.ai/legal-agreement/terms-of-service",
+        "privacyPolicyURL": "https://chat.z.ai/legal-agreement/privacy-policy"
+      },
+      "headquarters": "SG",
+      "datacenters": [
+        "SG"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "ZAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://z.ai/model-api&size=256",
+        "className": "invert-0 dark:invert"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "WandB",
+      "displayName": "Weights & Biases",
+      "slug": "wandb",
+      "baseUrl": "https://api.inference.wandb.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://site.wandb.ai/terms/",
+        "privacyPolicyURL": "https://wandb.ai/site/privacy/"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_35lC0lqFZXiNrrxF1OW68kxpbX9"
+      ],
+      "adapterName": "WandbAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://wandb.ai/home&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Black Forest Labs",
+      "displayName": "Black Forest Labs",
+      "slug": "black-forest-labs",
+      "baseUrl": "https://api.bfl.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://bfl.ai/legal/terms-of-service",
+        "privacyPolicyURL": "https://bfl.ai/legal/privacy-policy"
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "BlackForestLabsAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://bfl.ai&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "bfl"
+    },
+    {
+      "name": "Ionstream",
+      "displayName": "Ionstream",
+      "slug": "ionstream",
+      "baseUrl": "https://chat.ionstream.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://ionstream.ai/terms-and-conditions/",
+        "privacyPolicyURL": "https://ionstream.ai/privacy-policy/"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_3AV0TaQxpuruS8v62PQyvmPqMar"
+      ],
+      "adapterName": "IonstreamAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://huggingface.co/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Minimax",
+      "displayName": "MiniMax",
+      "slug": "minimax",
+      "baseUrl": "https://api.minimaxi.chat/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.minimax.io/platform/protocol/terms-of-service",
+        "privacyPolicyURL": "https://www.minimax.io/platform/protocol/privacy-policy"
+      },
+      "headquarters": "SG",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "MinimaxAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://minimaxi.com/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "StepFun",
+      "displayName": "StepFun",
+      "slug": "stepfun",
+      "baseUrl": "https://api.stepfun.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_38x7nyArKRacEJKcYmSSuKJ3Ba3"
+      ],
+      "adapterName": "StepFunAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://stepfun.ai&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Featherless",
+      "displayName": "Featherless",
+      "slug": "featherless",
+      "baseUrl": "https://api.featherless.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://featherless.ai/terms",
+        "privacyPolicyURL": "https://featherless.ai/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": "https://featherless.ai/status",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://featherless.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "featherless-ai/Qwerky-72B",
+        "AlfredPros/CodeLlama-7b-Instruct-Solidity",
+        "EleutherAI/llemma_7b",
+        "featherless-ai/QRWKV-72B"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Io Net",
+      "displayName": "io.net",
+      "slug": "io-net",
+      "baseUrl": "https://api.intelligence.io.solutions/api/openrouter/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false
+      },
+      "headquarters": "US",
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_3A7gUm8QL5J9PpUvZxoy2qo7CGa"
+      ],
+      "adapterName": "IonetAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://io.net/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "AI21",
+      "displayName": "AI21",
+      "slug": "ai21",
+      "baseUrl": "https://api.ai21.com/studio/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.ai21.com/terms-of-service/",
+        "privacyPolicyURL": "https://www.ai21.com/privacy-policy/"
+      },
+      "headquarters": "IL",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "AI21Adapter",
+      "statusPageUrl": "https://status.ai21.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ai21.com/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Fireworks",
+      "displayName": "Fireworks",
+      "slug": "fireworks",
+      "baseUrl": "https://api.fireworks.ai/inference/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://fireworks.ai/terms-of-service",
+        "privacyPolicyURL": "https://fireworks.ai/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_34k70EDz4tN23XFsU2l3tSqm4wF"
+      ],
+      "adapterName": "FireworksAdapter",
+      "statusPageUrl": "https://status.fireworks.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Fireworks.png"
+      },
+      "ignoredProviderModels": [
+        "accounts/fireworks/models/qwen2-vl-72b-instruct",
+        "accounts/fireworks/models/llama4-scout-instruct-basic",
+        "accounts/scale-ai/models/arctic-text2sql-r1-7b-public",
+        "accounts/fireworks/models/qwen3-embedding-8b",
+        "accounts/fireworks/models/glm-4p5-air",
+        "accounts/fireworks/models/qwen3-30b-a3b-instruct-2507",
+        "accounts/fireworks/models/qwen3-coder-30b-a3b-instruct",
+        "accounts/lukablaskovic2000-738cce/models/bio-mistral-7b",
+        "accounts/perplexity/models/r1-1776",
+        "accounts/sentientfoundation/models/dobby-unhinged-llama-3-3-70b-new",
+        "accounts/fireworks/models/qwen3-reranker-8b",
+        "accounts/fireworks/models/deepseek-v3p1-terminus",
+        "accounts/sentientfoundation-serverless/models/dobby-mini-unhinged-plus-llama-3-1-8b",
+        "accounts/fireworks/models/deepseek-r1-basic",
+        "accounts/cogito/models/cogito-671b-v2-p1"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "BaseTen",
+      "displayName": "Baseten",
+      "slug": "baseten",
+      "baseUrl": "https://inference.baseten.co/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.baseten.co/terms-and-conditions",
+        "privacyPolicyURL": "https://www.baseten.co/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "org_39u535k7BagDmYcNLozCmyvmYv6"
+      ],
+      "adapterName": "BasetenAdapter",
+      "statusPageUrl": "https://status.baseten.co/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/baseten-favicon.svg"
+      },
+      "ignoredProviderModels": [
+        "deepseek-ai/DeepSeek-R1"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Groq",
+      "displayName": "Groq",
+      "slug": "groq",
+      "baseUrl": "https://api.groq.com/openai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://groq.com/terms-of-use/",
+        "privacyPolicyURL": "https://groq.com/privacy-policy/"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_32nX3oZexbk6tkra3WMyrbfMdcg",
+        "org_39qEfN7nDjmHkIJdiqe8dfBFala"
+      ],
+      "adapterName": "GroqAdapter",
+      "statusPageUrl": "https://status.groq.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://groq.com/&size=256"
+      },
+      "ignoredProviderModels": [
+        "groq/compound-mini",
+        "groq/compound",
+        "playai-tts-arabic",
+        "playai-tts",
+        "whisper-large-v3-turbo",
+        "meta-llama/llama-prompt-guard-2-22m",
+        "whisper-large-v3",
+        "allam-2-7b",
+        "meta-llama/llama-prompt-guard-2-86m",
+        "moonshotai/kimi-k2-instruct",
+        "canopylabs/orpheus-v1-english",
+        "canopylabs/orpheus-arabic-saudi"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "GMICloud",
+      "displayName": "GMICloud",
+      "slug": "gmicloud",
+      "baseUrl": "https://api.gmi-serving.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.gmicloud.ai/terms-and-conditions",
+        "privacyPolicyURL": "https://docs.gmicloud.ai/privacy"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "GMICloudAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://gmicloud.ai/&size=256",
+        "className": "invert-0 dark:invert"
+      },
+      "ignoredProviderModels": [
+        "deepseek-ai/DeepSeek-R1-Distill-Qwen-1.5B",
+        "meta-llama/Llama-3.3-70B-Instruct",
+        "meta-llama/Llama-3.1-8B-Instruct",
+        "Qwen/Qwen3-Coder-30B-A3B-Instruct-FP8",
+        "deepseek-ai/DeepSeek-V3.1-Terminus",
+        "allenai/olmOCR-2-7B-1025-FP8",
+        "tencent/HunyuanOCR",
+        "google/gemini-3-flash-preview",
+        "google/gemini-3-pro-preview",
+        "openai/gpt-4o",
+        "openai/gpt-5",
+        "openai/gpt-5.1",
+        "openai/gpt-5.1-chat",
+        "openai/gpt-5.2-chat",
+        "openai/gpt-5.2",
+        "openai/gpt-4o-mini",
+        "anthropic/claude-opus-4.1",
+        "anthropic/claude-3.7-sonnet",
+        "anthropic/claude-sonnet-4",
+        "anthropic/claude-opus-4",
+        "anthropic/claude-opus-4.5",
+        "anthropic/claude-sonnet-4.5",
+        "anthropic/claude-haiku-4.5",
+        "Wan-AI/Wan2.2-I2V-A14B",
+        "anthropic/claude-opus-4.6",
+        "anthropic/claude-sonnet-4.6",
+        "google/gemini-3.1-pro-preview",
+        "openai/gpt-5.2-codex",
+        "openai/gpt-5.3-codex",
+        "openai/gpt-5.4-pro",
+        "openai/gpt-5.4",
+        "openai/gpt-5.4-nano",
+        "openai/gpt-5.4-mini",
+        "google/gemini-3.1-flash-lite-preview"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Azure",
+      "displayName": "Azure",
+      "slug": "azure",
+      "baseUrl": "https://openrouter-east-us-2.openai.azure.com/openai",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.microsoft.com/en-us/legal/terms-of-use?oneroute=true",
+        "privacyPolicyURL": "https://www.microsoft.com/en-us/privacy/privacystatement"
+      },
+      "headquarters": "US",
+      "regionOverrides": {
+        "europe": {
+          "baseUrl": "https://openrouter-eu-resource.cognitiveservices.azure.com/openai"
+        }
+      },
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "AzureOpenAIAdapter",
+      "statusPageUrl": "https://status.azure.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Azure.svg"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": null
+    },
+    {
+      "name": "Cohere",
+      "displayName": "Cohere",
+      "slug": "cohere",
+      "baseUrl": "https://api.cohere.com/v2",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://cohere.com/terms-of-use",
+        "privacyPolicyURL": "https://cohere.com/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": true,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "CohereV2Adapter",
+      "statusPageUrl": "https://status.cohere.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Cohere.png"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "NextBit",
+      "displayName": "NextBit",
+      "slug": "nextbit",
+      "baseUrl": "https://api.nextbit256.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.nextbit256.com/docs/terms-of-service",
+        "privacyPolicyURL": "https://www.nextbit256.com/docs/privacy-policy"
+      },
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "org_3ADXW9bSwxd3yDMjCvLhBnVH3UP"
+      ],
+      "adapterName": "NextBitAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://nextbit256.com/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Mancer 2",
+      "displayName": "Mancer",
+      "slug": "mancer",
+      "baseUrl": "https://neuro.mancer.tech/oai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://mancer.tech/terms",
+        "privacyPolicyURL": "https://mancer.tech/privacy"
+      },
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "MancerAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://mancer.tech/&size=256"
+      },
+      "ignoredProviderModels": [
+        "mytholite",
+        "dans-pe-1.3-12b",
+        "dans-pe-1.3-24b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "mancer"
+    },
+    {
+      "name": "Crusoe",
+      "displayName": "Crusoe",
+      "slug": "crusoe",
+      "baseUrl": "https://api.crusoe.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://legal.crusoe.ai/open-router#managed-inference-tos-open-router",
+        "privacyPolicyURL": "https://legal.crusoe.ai/open-router#cloud-privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "CrusoeAdapter",
+      "statusPageUrl": "https://status.crusoecloud.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.crusoe.ai&size=256"
+      },
+      "ignoredProviderModels": [
+        "Qwen/Qwen3-Embedding-4B",
+        "openai/gpt-oss-120b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "DeepSeek",
+      "displayName": "DeepSeek",
+      "slug": "deepseek",
+      "baseUrl": "https://api.deepseek.com/beta",
+      "dataPolicy": {
+        "training": true,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://chat.deepseek.com/downloads/DeepSeek%20Terms%20of%20Use.html",
+        "privacyPolicyURL": "https://chat.deepseek.com/downloads/DeepSeek%20Privacy%20Policy.html"
+      },
+      "headquarters": "CN",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "DeepSeekAdapter",
+      "statusPageUrl": "https://status.deepseek.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/DeepSeek.png"
+      },
+      "ignoredProviderModels": [
+        "deepseek-reasoner"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "deepseek"
+    },
+    {
+      "name": "SiliconFlow",
+      "displayName": "SiliconFlow",
+      "slug": "siliconflow",
+      "baseUrl": "https://api.siliconflow.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://docs.siliconflow.com/en/legals/terms-of-service",
+        "privacyPolicyURL": "https://docs.siliconflow.com/en/legals/privacy-policy"
+      },
+      "headquarters": "SG",
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "org_3ApDsMOJYj42Hctdbe0J0XrHddj",
+        "user_3B3pCOLPyhUmiLrMPTKgKOei2pv"
+      ],
+      "adapterName": "SiliconFlowAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/SiliconFlow.svg"
+      },
+      "ignoredProviderModels": [
+        "inclusionAI/Ling-mini-2.0",
+        "inclusionAI/Ring-flash-2.0",
+        "inclusionAI/Ling-flash-2.0"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Perplexity",
+      "displayName": "Perplexity",
+      "slug": "perplexity",
+      "baseUrl": "https://api.perplexity.ai",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.perplexity.ai/hub/legal/perplexity-api-terms-of-service",
+        "privacyPolicyURL": "https://www.perplexity.ai/hub/legal/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "PerplexityAdapter",
+      "statusPageUrl": "https://status.perplexity.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Perplexity.svg"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "perplexity"
+    },
+    {
+      "name": "Novita",
+      "displayName": "NovitaAI",
+      "slug": "novita",
+      "baseUrl": "https://api.novita.ai/v3/openai",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://novita.ai/legal/terms-of-service",
+        "privacyPolicyURL": "https://novita.ai/legal/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_34P2zP0TCZwbzCC8QkH8m8o1i8M"
+      ],
+      "adapterName": "NovitaAdapter",
+      "statusPageUrl": "https://status.novita.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://novita.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "google/gemma-3-1b-it",
+        "baichuan/baichuan-m2-32b",
+        "baidu/ernie-4.5-0.3b",
+        "qwen/qwen-mt-plus",
+        "qwen/qwen3-4b-fp8",
+        "meta-llama/llama-3.2-1b-instruct",
+        "sophosympatheia/midnight-rose-70b",
+        "deepseek/deepseek-prover-v2-671b",
+        "Sao10K/L3-8B-Stheno-v3.2",
+        "thudm/glm-4-32b-0414",
+        "qwen/qwen3-omni-30b-a3b-thinking",
+        "qwen/qwen3-omni-30b-a3b-instruct",
+        "paddlepaddle/paddleocr-vl",
+        "deepseek/deepseek-ocr",
+        "skywork/r1v4-lite",
+        "baidu/ernie-4.5-vl-28b-a3b-thinking",
+        "zai-org/autoglm-phone-9b-multilingual",
+        "deepseek/deepseek-ocr-2"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Infermatic",
+      "displayName": "Infermatic",
+      "slug": "infermatic",
+      "baseUrl": "https://api.totalgpt.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://infermatic.ai/terms-and-conditions/",
+        "privacyPolicyURL": "https://infermatic.ai/privacy-policy/"
+      },
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "user_38J1V7YbWlE2QReAjpr9onFiPoU"
+      ],
+      "adapterName": "InfermaticAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://infermatic.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "Qwen2.5-72B-Instruct-Turbo",
+        "NousResearch-DeepHermes-3-Mistral-24B-Preview",
+        "deepseek-ai-DeepSeek-R1-Distill-Llama-70B",
+        "Qwen2-72B-Instruct",
+        "Meta-Llama-Guard-2-8B",
+        "TheDrummer-Anubis-70B-v1-FP8-Dynamic",
+        "anthracite-org-magnum-v2-72b-FP8-Dynamic",
+        "TheDrummer-Valkyrie-49B-v1",
+        "TTS-hexgrad-Kokoro-82M",
+        "Qwen-Qwen3-235B-A22B-Thinking-2507",
+        "TheDrummer-Anubis-70B-v1.1-FP8-Dynamic",
+        "nvidia-Llama-3.1-Nemotron-70B-Instruct-HF",
+        "Strawberrylemonade-L3-70B-v1.1-FP8-Dynamic",
+        "Mixtral-8x7B-Instruct-v0.1",
+        "Sao10K-70B-L3.3-Cirrus-x1",
+        "TheDrummer-Fallen-Llama-3.3-R1-70B-v1",
+        "Doctor-Shotgun-L3.3-70B-Magnum-v4-SE",
+        "Qwen-Qwen3-30B-A3B",
+        "Midnight-Miqu-70B-v1.5",
+        "Sao10K-72B-Qwen2.5-Kunou-v1-FP8-Dynamic",
+        "intfloat-multilingual-e5-base",
+        "Llama-3.2-11B-Vision-Instruct",
+        "anthracite-org-magnum-v4-72b-FP8-Dynamic",
+        "Sao10K-L3.3-70B-Euryale-v2.3-FP8-Dynamic",
+        "rAIfle-SorcererLM-8x22b-bf16"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "xAI",
+      "displayName": "xAI",
+      "slug": "xai",
+      "baseUrl": "https://api.x.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://x.ai/legal/terms-of-service-enterprise",
+        "privacyPolicyURL": "https://x.ai/legal/privacy-policy",
+        "requiresUserIDs": true
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_3ArX7HqyYgUMydwZfe5BKu5KVz6"
+      ],
+      "adapterName": "XAIResponsesAdapter",
+      "statusPageUrl": "https://status.x.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://x.ai/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "xai_responses"
+    },
+    {
+      "name": "Switchpoint",
+      "displayName": "Switchpoint",
+      "slug": "switchpoint",
+      "baseUrl": "https://www.switchpoint.dev/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://switchpoint.dev/&size=256"
+      },
+      "ignoredProviderModels": [
+        "openrouter/switchpoint-router"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Inflection",
+      "displayName": "Inflection",
+      "slug": "inflection",
+      "baseUrl": "https://api.inflection.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://developers.inflection.ai/tos",
+        "privacyPolicyURL": "https://inflection.ai/privacy-policy"
+      },
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "InflectionAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://inflection.ai/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Sourceful",
+      "displayName": "Sourceful",
+      "slug": "sourceful",
+      "baseUrl": "https://design-api.sourceful.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.sourceful.com/legal/spring-terms-of-use",
+        "privacyPolicyURL": "https://www.sourceful.com/legal/privacy-policy"
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "SourcefulAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.sourceful.com&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "sourceful"
+    },
+    {
+      "name": "Xiaomi",
+      "displayName": "Xiaomi",
+      "slug": "xiaomi",
+      "baseUrl": "https://api.xiaomimimo.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://platform.xiaomimimo.com/#/docs/terms/user-agreement",
+        "privacyPolicyURL": "https://platform.xiaomimimo.com/#/docs/terms/privacy-policy",
+        "requiresUserIDs": true
+      },
+      "headquarters": "CN",
+      "datacenters": [
+        "SG",
+        "NL"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "user_353qok8CmkPxVcEtDuGZzQOEu4u",
+        "user_35F3bTvDBxn8U8NlFRLtIufJNlD",
+        "user_36vqlXmXNo4fc4k6musIPTdL7Sj"
+      ],
+      "adapterName": "XiaomiAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.mi.com/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "DeepInfra",
+      "displayName": "DeepInfra",
+      "slug": "deepinfra",
+      "baseUrl": "https://api.deepinfra.com/v1/openai",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://deepinfra.com/terms",
+        "privacyPolicyURL": "https://deepinfra.com/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "org_38GSfr7NVq111kyg6iXh1TTpKuz"
+      ],
+      "adapterName": "DeepInfraAdapter",
+      "statusPageUrl": "https://status.deepinfra.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/DeepInfra.webp"
+      },
+      "ignoredProviderModels": [
+        "anthropic/claude-4-opus",
+        "anthropic/claude-4-sonnet",
+        "deepseek-ai/DeepSeek-R1-0528-Turbo",
+        "meta-llama/Llama-2-70b-chat-hf",
+        "mistralai/Mixtral-8x22B-Instruct-v0.1",
+        "google/gemma-1.1-7b-it",
+        "microsoft/Phi-3-medium-4k-instruct",
+        "google/gemma-2-27b-it",
+        "microsoft/WizardLM-2-7B",
+        "mattshumer/Reflection-Llama-3.1-70B",
+        "Sao10K/L3-8B-Lunaris-v1",
+        "openbmb/MiniCPM-Llama3-V-2_5",
+        "Qwen/QVQ-72B-Preview",
+        "deepinfra/airoboros-70b",
+        "Qwen/QwQ-32B-Preview",
+        "Phind/Phind-CodeLlama-34B-v2",
+        "lizpreciatior/lzlv_70b_fp16_hf",
+        "mistralai/Mistral-7B-Instruct-v0.2",
+        "cognitivecomputations/dolphin-2.6-mixtral-8x7b",
+        "cognitivecomputations/dolphin-2.9.1-llama-3-70b",
+        "Qwen/Qwen2-72B-Instruct",
+        "Qwen/Qwen2-7B-Instruct",
+        "google/gemma-2-9b-it",
+        "Sao10K/L3-70B-Euryale-v2.1",
+        "google/codegemma-7b-it",
+        "mistralai/Mistral-7B-Instruct-v0.1",
+        "KoboldAI/LLaMA2-13B-Tiefighter",
+        "meta-llama/Llama-2-13b-chat-hf",
+        "openchat/openchat_3.5",
+        "openchat/openchat-3.6-8b",
+        "bigcode/starcoder2-15b-instruct-v0.1",
+        "Gryphe/MythoMax-L2-13b-turbo",
+        "Austism/chronos-hermes-13b-v2",
+        "Qwen/Qwen2.5-Coder-7B",
+        "moonshotai/Kimi-K2-Instruct",
+        "google/gemini-1.5-flash",
+        "google/gemini-2.5-flash",
+        "google/gemini-2.0-flash-001",
+        "anthropic/claude-3-7-sonnet-latest",
+        "google/gemini-1.5-flash-8b",
+        "google/gemini-2.5-pro",
+        "NovaSky-AI/Sky-T1-32B-Preview",
+        "allenai/olmOCR-7B-0725-FP8",
+        "allenai/olmOCR-7B-0825",
+        "deepseek-ai/DeepSeek-V3-0324-Turbo",
+        "PaddlePaddle/PaddleOCR-VL-0.9B",
+        "allenai/olmOCR-7B-1025",
+        "allenai/olmOCR-2-7B-1025",
+        "allenai/olmOCR-2",
+        "deepseek-ai/DeepSeek-OCR",
+        "meta-llama/Llama-3.2-1B-Instruct",
+        "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+        "shibing624/text2vec-base-chinese",
+        "sentence-transformers/clip-ViT-B-32",
+        "BAAI/bge-en-icl",
+        "Qwen/Qwen3-Embedding-8B-batch",
+        "Qwen/Qwen3-Embedding-4B-batch",
+        "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+        "meta-llama/Meta-Llama-3.1-405B-Instruct",
+        "BAAI/bge-m3-multi",
+        "google/embeddinggemma-300m",
+        "Qwen/Qwen3-Embedding-0.6B-batch",
+        "meta-llama/Llama-4-Maverick-17B-128E-Instruct-Turbo",
+        "microsoft/Phi-4-multimodal-instruct",
+        "deepseek-ai/DeepSeek-V3.2-Exp",
+        "meta-llama/Llama-3.2-90B-Vision-Instruct",
+        "meta-llama/Meta-Llama-3-70B-Instruct",
+        "deepseek-ai/DeepSeek-R1-Distill-Qwen-32B",
+        "Qwen/Qwen3-Max",
+        "ByteDance/Seed-1.8",
+        "ByteDance/Seed-2.0-mini",
+        "Qwen/Qwen3-Max-Thinking"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Inception",
+      "displayName": "Inception",
+      "slug": "inception",
+      "baseUrl": "https://api.inceptionlabs.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.inceptionlabs.ai/terms",
+        "privacyPolicyURL": "https://www.inceptionlabs.ai/terms#privacy-policy"
+      },
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "InceptionAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.inceptionlabs.ai/&size=256",
+        "className": "invert-0 dark:invert"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Alibaba",
+      "displayName": "Alibaba Cloud Int.",
+      "slug": "alibaba",
+      "baseUrl": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-product-terms-of-service-v-3-8-0",
+        "privacyPolicyURL": "https://www.alibabacloud.com/help/en/legal/latest/alibaba-cloud-international-website-privacy-policy"
+      },
+      "headquarters": "SG",
+      "datacenters": [
+        "SG",
+        "CN"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "AlibabaAdapter",
+      "statusPageUrl": "https://status.alibabacloud.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.alibabacloud.com/&size=256"
+      },
+      "ignoredProviderModels": [
+        "qwen2.5-omni-7b",
+        "qwen2.5-vl-32b-instruct",
+        "qwen2.5-7b-instruct-1m",
+        "qwen2.5-14b-instruct-1m",
+        "qwen2.5-vl-7b-instruct",
+        "qwen2.5-vl-3b-instruct",
+        "qwen2.5-vl-72b-instruct",
+        "qwen2.5-72b-instruct",
+        "qwen2.5-7b-instruct",
+        "qwen2.5-14b-instruct",
+        "qwen2.5-32b-instruct",
+        "qwen-flash-character",
+        "qwen3-omni-flash-2025-12-01",
+        "wan2.6-image",
+        "qwen-mt-lite",
+        "qwen-mt-flash",
+        "qwen-mt-plus",
+        "qwen-plus-character",
+        "qwen3-vl-flash-2026-01-22",
+        "qwen3-omni-flash-realtime-2025-12-01",
+        "qwen-plus-2025-12-01",
+        "qwen-mt-turbo",
+        "qwen3-vl-32b-thinking",
+        "qwen-plus-latest",
+        "qwen-plus-2025-09-11",
+        "qwen-vl-plus-latest",
+        "qwen3-0.6b",
+        "qwen-vl-max",
+        "qwen-vl-plus-2025-08-15",
+        "qwen-plus-2025-07-14",
+        "qwen-omni-turbo",
+        "qwen-omni-turbo-realtime",
+        "qwen-vl-max-latest",
+        "qvq-max",
+        "qwen-turbo-latest",
+        "qwen3-vl-plus-2025-12-19",
+        "qwen3-vl-flash",
+        "qwen3-coder-plus-2025-09-23",
+        "qwen3-vl-plus",
+        "qwen3-omni-flash",
+        "qwen3-omni-flash-realtime",
+        "qwen3-max-preview",
+        "text-embedding-v4",
+        "qwen-flash",
+        "qwen-omni-turbo-latest",
+        "qwen-omni-turbo-realtime-latest",
+        "qwen-vl-plus-2025-05-07",
+        "qwen-vl-max-2025-04-08",
+        "qwen-turbo-2025-04-28",
+        "qwen-plus-2025-04-28",
+        "qvq-max-latest",
+        "qwen-max-latest",
+        "qwen3-vl-flash-2025-10-15",
+        "qwen3-max-2025-09-23",
+        "qwen3-vl-plus-2025-09-23",
+        "qwen3-omni-flash-2025-09-15",
+        "qwen3-omni-flash-realtime-2025-09-15",
+        "qwen-flash-2025-07-28",
+        "qwen3-coder-flash-2025-07-28",
+        "qwen3-coder-plus-2025-07-22",
+        "qwen-plus-character-ja",
+        "qwen-omni-turbo-2025-03-26",
+        "qwen-omni-turbo-realtime-2025-05-08",
+        "qwen-vl-plus-2025-01-25",
+        "qwen3-1.7b",
+        "qvq-max-2025-03-25",
+        "qwq-plus",
+        "qwen-turbo-2024-11-01",
+        "qwen-plus-2025-01-25",
+        "qwen-max-2025-01-25",
+        "text-embedding-v3",
+        "z-image-turbo",
+        "qwen3.5-plus",
+        "qwen3.5-flash",
+        "qwen3.6-plus-preview"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "alibaba"
+    },
+    {
+      "name": "Nvidia",
+      "displayName": "NVIDIA",
+      "slug": "nvidia",
+      "baseUrl": "https://74819e7c-e3e6-4497-8fdb-5f5fdc17dc85.invocation.api.nvcf.nvidia.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf",
+        "privacyPolicyURL": "https://www.nvidia.com/en-us/about-nvidia/privacy-policy/"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "user_2zzFfst7y4QMhMLqFTIsrTPsW3p",
+        "org_37G44VbtYmFQ3sUjou76Okgx5oA"
+      ],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.nvidia.com/en-us/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Friendli",
+      "displayName": "Friendli",
+      "slug": "friendli",
+      "baseUrl": "https://api.friendli.ai/serverless/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://friendli.ai/terms-of-service",
+        "privacyPolicyURL": "https://friendli.ai/privacypolicy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "org_30UbH62SiHlw3NXfTBapW8Lg5k3"
+      ],
+      "adapterName": "FriendliAdapter",
+      "statusPageUrl": "https://status.friendli.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://friendli.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "LGAI-EXAONE/EXAONE-4.0-32B",
+        "LGAI-EXAONE/EXAONE-4.0.1-32B",
+        "LGAI-EXAONE/K-EXAONE-236B-A23B",
+        "meta-llama-3.3-70b-instruct",
+        "meta-llama-3.1-8b-instruct",
+        "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+        "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+        "Qwen/Qwen3-32B",
+        "Qwen/Qwen3-30B-A3B"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Mistral",
+      "displayName": "Mistral",
+      "slug": "mistral",
+      "baseUrl": "https://api.mistral.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://mistral.ai/terms/#terms-of-use",
+        "privacyPolicyURL": "https://mistral.ai/terms/#privacy-policy"
+      },
+      "headquarters": "FR",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "MistralAdapter",
+      "statusPageUrl": "https://status.mistral.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Mistral.png"
+      },
+      "ignoredProviderModels": [
+        "mistral-moderation-2411-all",
+        "voxtral-mini-2507",
+        "voxtral-small-2507",
+        "voxtral-mini-transcribe-2507",
+        "mistral-medium",
+        "mistral-tiny",
+        "mistral-tiny-2312",
+        "open-mistral-nemo",
+        "mistral-tiny-2407",
+        "open-mixtral-8x7b",
+        "mistral-small",
+        "mistral-small-2312",
+        "open-mixtral-8x22b-2404",
+        "mistral-large-pixtral-2411",
+        "codestral-2412",
+        "codestral-2411-rc5",
+        "pixtral-12b",
+        "mistral-moderation-2411",
+        "mistral-ocr-2503",
+        "mistral-ocr-2505",
+        "mistral-saba-2502",
+        "open-mixtral-8x22b",
+        "mistral-large-2407",
+        "magistral-medium-2507",
+        "mistral-embed",
+        "codestral-embed",
+        "codestral-2501",
+        "mistral-small-2501",
+        "mistral-ocr-2512",
+        "labs-devstral-small-2512",
+        "mistral-vibe-cli-with-tools",
+        "voxtral-mini-2602",
+        "mistral-vibe-cli-fast",
+        "labs-leanstral-2603"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "mistral"
+    },
+    {
+      "name": "Cloudflare",
+      "displayName": "Cloudflare",
+      "slug": "cloudflare",
+      "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{accountId}/ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.cloudflare.com/service-specific-terms-developer-platform/#developer-platform-terms",
+        "privacyPolicyURL": "https://developers.cloudflare.com/workers-ai/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "CloudflareAdapter",
+      "statusPageUrl": "https://www.cloudflarestatus.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.cloudflare.com/&size=256"
+      },
+      "ignoredProviderModels": [
+        "@cf/openai/gpt-oss-20b",
+        "@cf/meta/llama-2-7b-chat-fp16",
+        "@cf/meta/llama-2-7b-chat-int8",
+        "@cf/meta/llama-3.1-8b-instruct-awq",
+        "@cf/meta/llama-3-8b-instruct-awq",
+        "@hf/meta-llama/meta-llama-3-8b-instruct",
+        "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+        "@cf/meta/llama-4-scout-17b-16e-instruct",
+        "@cf/qwen/qwq-32b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Nebius",
+      "displayName": "Nebius Token Factory",
+      "slug": "nebius",
+      "baseUrl": "https://api.studio.nebius.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://docs.nebius.com/legal/studio/terms-of-use/",
+        "privacyPolicyURL": "https://docs.nebius.com/legal/studio/privacy/"
+      },
+      "headquarters": "NL",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_38IQyXcgfBXsG7mGiURlUC1vqxL",
+        "user_38ZpKrcXXJGkZ6nXTzP6xo17vp5"
+      ],
+      "adapterName": "NebiusAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://docs.nebius.com/&size=256",
+        "className": "invert-0 dark:invert"
+      },
+      "ignoredProviderModels": [
+        "Qwen/Qwen3-Embedding-8B",
+        "BAAI/bge-en-icl",
+        "BAAI/bge-multilingual-gemma2",
+        "intfloat/e5-mistral-7b-instruct",
+        "Qwen/Qwen3-235B-A22B-Thinking-2507",
+        "black-forest-labs/flux-dev",
+        "black-forest-labs/flux-schnell",
+        "google/gemma-2-2b-it",
+        "NousResearch/Hermes-4-70B",
+        "NousResearch/Hermes-4-405B"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "AionLabs",
+      "displayName": "AionLabs",
+      "slug": "aion-labs",
+      "baseUrl": "https://api.aionlabs.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.aionlabs.ai/terms/",
+        "privacyPolicyURL": "https://www.aionlabs.ai/privacy-policy/"
+      },
+      "headquarters": "IL",
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.aionlabs.ai/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Liquid",
+      "displayName": "Liquid",
+      "slug": "liquid",
+      "baseUrl": "https://router.liquid.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.liquid.ai/terms-conditions",
+        "privacyPolicyURL": "https://www.liquid.ai/privacy-policy"
+      },
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.liquid.ai/&size=256",
+        "className": "invert-0 dark:invert"
+      },
+      "ignoredProviderModels": [
+        "lfm-40b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Relace",
+      "displayName": "Relace",
+      "slug": "relace",
+      "baseUrl": "https://instantapply.endpoint.relace.run/v1/apply",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.relace.ai/terms-of-use",
+        "privacyPolicyURL": "https://www.relace.ai/privacy-policy"
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "RelaceAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://relace.ai&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "OpenInference",
+      "displayName": "OpenInference",
+      "slug": "open-inference",
+      "baseUrl": "https://openinference.ngrok.io/v1",
+      "dataPolicy": {
+        "training": true,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": true,
+        "termsOfServiceURL": "https://www.openinference.xyz/terms",
+        "privacyPolicyURL": "https://www.openinference.xyz/terms"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": true,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "OpenInferenceAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://openinference.xyz/&size=256",
+        "className": "invert dark:invert-0"
+      },
+      "ignoredProviderModels": [
+        "meta-llama/Llama-3.1-8B-Instruct",
+        "meta-llama/Llama-Guard-3-8B",
+        "Qwen/Qwen3-4B-Thinking-2507",
+        "openai/gpt-oss-120b-test",
+        "openai/gpt-oss-20b-test",
+        "Qwen/Qwen3-Coder-480B-A35B-Instruct",
+        "zai-org/GLM-4.5-Air"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Parasail",
+      "displayName": "Parasail",
+      "slug": "parasail",
+      "baseUrl": "https://api.parasail.io/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.parasail.io/legal/terms",
+        "privacyPolicyURL": "https://www.parasail.io/legal/privacy-policy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_34P5Ca01in28Ek1oxb5OtfZdEjQ",
+        "user_37qaJKhqfUEFgVF46sarwDHxE50"
+      ],
+      "adapterName": "ParasailAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.parasail.io/&size=256"
+      },
+      "ignoredProviderModels": [
+        "parasail-olmo-2-1124-7b-instruct",
+        "parasail-qwen3-omni-30b-a3b-thinking",
+        "parasail-qwen3-omni-30b-a3b-instruct",
+        "parasail-dots-ocr",
+        "parasail-auto-glm-9b-multilingual",
+        "parasail-olmo-3-32b-think"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Phala",
+      "displayName": "Phala",
+      "slug": "phala",
+      "baseUrl": "https://api.redpill.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://red-pill.ai/terms",
+        "privacyPolicyURL": "https://red-pill.ai/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "user_35L3mosJLS7VsWBeyMo7pdH3GE6",
+        "org_36exlufMqlqSWEj9d9rW6x5eOdE"
+      ],
+      "adapterName": "PhalaAdapter",
+      "statusPageUrl": "https://status.phala.network/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://phala.network/&size=256"
+      },
+      "ignoredProviderModels": [
+        "phala/uncensored-24b",
+        "phala/qwen2.5-vl-72b-instruct"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Cirrascale",
+      "displayName": "Cirrascale",
+      "slug": "cirrascale",
+      "baseUrl": "https://ai2endpoints.cirrascale.ai/api",
+      "dataPolicy": {
+        "training": true,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.cirrascale.com/terms-of-service",
+        "privacyPolicyURL": "https://www.cirrascale.com/privacy-policy"
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "user_33CUof3bWv2XGq864tVAwcxLCVN"
+      ],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.cirrascale.com&size=256"
+      },
+      "ignoredProviderModels": [
+        "OLMo-2-0425-1B-Instruct",
+        "OLMo-2-1124-7B-Instruct",
+        "Llama-3.1-Tulu-3.1-8B",
+        "Llama-3.1-Tulu-3-70B",
+        "OLMo-2-1124-13B-Instruct",
+        "Molmo-7B-D-0924",
+        "olmOCR-2-7B-1025",
+        "Olmo-3-7B-Think",
+        "Olmo-3-32B-Think",
+        "Olmo-3-7B-Instruct",
+        "Olmo-3.1-32B-Instruct",
+        "Olmo-3.1-32B-Think"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "ModelRun",
+      "displayName": "ModelRun",
+      "slug": "modelrun",
+      "baseUrl": "https://api2.runmodelrun.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.runmodelrun.com/TOS.html",
+        "privacyPolicyURL": "https://www.runmodelrun.com/privacy-policy.html"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_398AY9gETwDQkj8n6SXr9rA6HL0"
+      ],
+      "adapterName": "ModelRunAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://api.runmodelrun.com&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Amazon Bedrock",
+      "displayName": "Amazon Bedrock",
+      "slug": "amazon-bedrock",
+      "baseUrl": "not_used",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://aws.amazon.com/service-terms/",
+        "privacyPolicyURL": "https://aws.amazon.com/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {
+        "europe": {
+          "baseUrl": "dummy-value"
+        }
+      },
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": true,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_39b6V1QWwN007RTEQkmKy4KCs4k"
+      ],
+      "adapterName": "AmazonBedrockConverseAdapter",
+      "statusPageUrl": "https://health.aws.amazon.com/health/status",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Bedrock.svg"
+      },
+      "ignoredProviderModels": [
+        "us.amazon.nova-micro-v1:0",
+        "us.amazon.nova-lite-v1:0",
+        "openai.gpt-oss-20b-1:0",
+        "openai.gpt-oss-120b-1:0",
+        "qwen.qwen3-coder-30b-a3b-v1:0",
+        "us.anthropic.claude-3-haiku-20240307-v1:0",
+        "us.amazon.nova-2-lite-v1:0",
+        "us.writer.palmyra-x5-v1:0",
+        "us.amazon.nova-pro-v1:0",
+        "us.anthropic.claude-3-5-haiku-20241022-v1:0",
+        "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+        "us.amazon.nova-premier-v1:0\t",
+        "global.anthropic.claude-sonnet-4-6",
+        "global.anthropic.claude-opus-4-5-20251101-v1:0",
+        "global.anthropic.claude-opus-4-6-v1",
+        "us.anthropic.claude-3-5-sonnet-20241022-v2:0",
+        "us.anthropic.claude-opus-4-1-20250805-v1:0",
+        "us.anthropic.claude-opus-4-20250514-v1:0",
+        "us.anthropic.claude-sonnet-4-20250514-v1:0",
+        "us.anthropic.claude-3-7-sonnet-20250219-v1:0",
+        "global.anthropic.claude-sonnet-4-5-20250929-v1:0"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": null
+    },
+    {
+      "name": "Seed",
+      "displayName": "Seed",
+      "slug": "seed",
+      "baseUrl": "https://ark.ap-southeast.bytepluses.com/api/v3",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://docs.byteplus.com/en/docs/legal/docs-terms-of-service",
+        "privacyPolicyURL": "https://docs.byteplus.com/en/docs/legal/docs-privacy-policy"
+      },
+      "headquarters": "SG",
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "BytePlusAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://avatars.githubusercontent.com/u/4158466?v=4&size=256"
+      },
+      "ignoredProviderModels": [
+        "seedance-1-5-pro-251215",
+        "ep-20251223020539-6m7wz"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "byteplus"
+    },
+    {
+      "name": "Anthropic",
+      "displayName": "Anthropic",
+      "slug": "anthropic",
+      "baseUrl": "https://api.anthropic.com/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 30,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.anthropic.com/legal/commercial-terms",
+        "privacyPolicyURL": "https://www.anthropic.com/legal/privacy",
+        "requiresUserIDs": true
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": true,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "AnthropicMessageAdapter",
+      "statusPageUrl": "https://status.anthropic.com/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/Anthropic.svg"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "anthropic"
+    },
+    {
+      "name": "Clarifai",
+      "displayName": "Clarifai",
+      "slug": "clarifai",
+      "baseUrl": "https://api.clarifai.com/v2/ext/openai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.clarifai.com/company/terms",
+        "privacyPolicyURL": "https://www.clarifai.com/company/privacy-policy"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_35IKZ8qKVkCQ9KdPxter2Tqq44Z"
+      ],
+      "adapterName": "ClarifaiAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.clarifai.com/&size=256"
+      },
+      "ignoredProviderModels": [
+        "qwen/qwenLM/models/Qwen3-30B-A3B-Instruct-2507",
+        "qwen/qwenLM/models/Qwen3-30B-A3B-Thinking-2507",
+        "qwen/qwen3/models/qwen3-next-80B-A3B-Thinking",
+        "arcee_ai/AFM/models/trinity-nano-6b",
+        "arcee_ai/AFM/models/trinity-mini-26b",
+        "openai/chat-completion/models/gpt-oss-120b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Venice",
+      "displayName": "Venice",
+      "slug": "venice",
+      "baseUrl": "https://api.venice.ai/api/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://venice.ai/legal/tos",
+        "privacyPolicyURL": "https://venice.ai/legal/privacy-policy"
+      },
+      "headquarters": "US",
+      "datacenters": [
+        "US"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_357i4Lz67htGP3XCPQMGJx43x5C"
+      ],
+      "adapterName": "VeniceAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://venice.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "dolphin-2.9.2-qwen2-72b",
+        "google-gemma-3-27b-it",
+        "openai-gpt-oss-120b",
+        "grok-41-fast",
+        "gemini-3-pro-preview",
+        "claude-opus-45",
+        "openai-gpt-52",
+        "gemini-3-flash-preview",
+        "grok-code-fast-1",
+        "claude-sonnet-45",
+        "openai-gpt-52-codex",
+        "olafangensan-glm-4.7-flash-heretic",
+        "venice-uncensored",
+        "qwen3-4b",
+        "mistral-31-24b",
+        "qwen3-next-80b",
+        "qwen3-coder-480b-a35b-instruct",
+        "hermes-3-llama-3.1-405b",
+        "llama-3.2-3b",
+        "llama-3.3-70b"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "AtlasCloud",
+      "displayName": "AtlasCloud",
+      "slug": "atlas-cloud",
+      "baseUrl": "https://api.atlascloud.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "privacyPolicyURL": "https://www.atlascloud.ai/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_39WrnTg9d06n60qtHgSCiitxrVq"
+      ],
+      "adapterName": "AtlasCloudAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.atlascloud.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "gemini-2.5-pro-thinking",
+        "gemini-2.5-pro-preview-06-05",
+        "gemini-2.5-flash-preview-05-20",
+        "gemini-2.5-flash-lite-preview-06-17",
+        "gemini-2.5-flash",
+        "gemini-2.5-pro",
+        "gemini-2.5-flash-thinking",
+        "gemini-2.5-flash-lite",
+        "claude-opus-4-1-20250805-thinking",
+        "claude-opus-4-1-20250805",
+        "claude-opus-4-20250514-thinking",
+        "claude-opus-4-20250514",
+        "claude-sonnet-4-20250514-thinking",
+        "claude-sonnet-4-20250514",
+        "claude-3-7-sonnet-20250219-thinking",
+        "claude-3-7-sonnet-20250219",
+        "claude-3-5-sonnet-20241022",
+        "claude-3-5-haiku-20241022",
+        "gemini-2.5-flash-image-preview",
+        "gpt-4.1",
+        "gpt-4.1-mini",
+        "gpt-4o",
+        "gpt-4o-mini",
+        "gpt-5",
+        "gpt-5-nano",
+        "o1",
+        "o1-mini",
+        "o3",
+        "o3-mini",
+        "o4-mini",
+        "grok-3",
+        "grok-4",
+        "claude-sonnet-4-5-20250929-thinking",
+        "claude-sonnet-4-5-20250929",
+        "doubao-pro-32k",
+        "doubao-1-5-thinking-pro-250415",
+        "doubao-1-5-pro-256k-250115",
+        "doubao-seed-1-6-thinking-250715",
+        "doubao-seed-1-6-thinking-250615",
+        "doubao-pro-32k-241215",
+        "doubao-seed-1-6-flash-250615",
+        "doubao-lite-32k-character-250228",
+        "doubao-seed-1-6-250615",
+        "doubao-1-5-vision-pro-32k-250115",
+        "doubao-pro-32k-character-241215",
+        "doubao-1-5-vision-pro-250328",
+        "doubao-1-5-ui-tars-250428",
+        "doubao-1-5-thinking-vision-pro-250428",
+        "doubao-1-5-thinking-pro-m-250428",
+        "doubao-1.5-pro-256k",
+        "doubao-1.5-pro-32k",
+        "doubao-1-5-pro-32k-250115",
+        "claude-haiku-4-5-20251001-thinking",
+        "claude-haiku-4-5-20251001",
+        "gemini-2.5-flash-lite-preview-09-2025-enterprise",
+        "gemini-2.5-flash-enterprise",
+        "gemini-2.5-flash-preview-09-2025-enterprise",
+        "gemini-2.5-flash-lite-enterprise",
+        "gemini-2.5-flash-preview-09-2025",
+        "gemini-2.5-flash-lite-preview-09-2025",
+        "grok-3-mini-enterprise",
+        "grok-3-enterprise",
+        "google/gemini-3-pro-preview",
+        "OpenAI/gpt-5",
+        "OpenAI/gpt-5-pro",
+        "OpenAI/gpt-5-chat",
+        "OpenAI/gpt-5-codex",
+        "OpenAI/gpt-5-mini",
+        "OpenAI/gpt-5-nano",
+        "google/gemini-2.5-pro-developer",
+        "google/gemini-2.5-pro-preview-06-05-developer",
+        "google/gemini-2.5-flash-preview-05-20-developer",
+        "google/gemini-2.5-flash-lite-preview-06-17-developer",
+        "google/gemini-2.5-flash-developer",
+        "google/gemini-2.5-flash-lite-developer",
+        "xai/grok-3-mini",
+        "xai/grok-3",
+        "anthropic/claude-haiku-4.5-20251001-thinking-developer",
+        "anthropic/claude-haiku-4.5-20251001-developer",
+        "xai/grok-4-developer",
+        "google/gemini-2.5-flash-image-preview-developer",
+        "google/gemini-2.5-flash-preview-202509-developer",
+        "google/gemini-2.5-flash",
+        "google/gemini-2.5-flash-preview-202509",
+        "google/gemini-2.5-flash-lite",
+        "google/gemini-2.5-flash-lite-preview-202509",
+        "google/gemini-2.5-flash-lite-preview-202509-developer",
+        "anthropic/claude-sonnet-4-20250514-thinking-developer",
+        "anthropic/claude-sonnet-4-20250514-developer",
+        "anthropic/claude-sonnet-4.5-20250929-developer",
+        "google/gemini-2.5-pro-preview-0605-developer",
+        "google/gemini-2.5-flash-preview-0520-developer",
+        "google/gemini-2.5-flash-lite-preview-0617-developer",
+        "xai/grok-3-developer",
+        "anthropic/claude-sonnet-4.5-20250929-thinking-developer",
+        "anthropic/claude-sonnet-3.7-20250219-thinking-developer",
+        "anthropic/claude-sonnet-3.7-20250219-developer",
+        "anthropic/claude-sonnet-3.5-20241022-developer",
+        "anthropic/claude-haiku-3.5-20241022-developer",
+        "openai/gpt-5.1",
+        "openai/gpt-5.1-chat",
+        "openai/gpt-5.1-codex",
+        "openai/gpt-5.1-codex-mini",
+        "google/gemini-3-pro-preview-thinking-developer",
+        "google/gemini-3-pro-preview-developer",
+        "openai/gpt-5-developer",
+        "openai/gpt-5-nano-developer",
+        "openai/gpt-4o-developer",
+        "openai/gpt-4o-mini-developer",
+        "openai/o1-developer",
+        "openai/o1-mini-developer",
+        "openai/o3-developer",
+        "openai/o3-mini-developer",
+        "openai/o4-mini-developer",
+        "openai/gpt-4.1-developer",
+        "openai/gpt-4.1-mini-developer",
+        "openai/o3-pro",
+        "openai/o4-mini",
+        "openai/o3-mini",
+        "openai/o3",
+        "openai/o1",
+        "openai/gpt-4.1",
+        "openai/gpt-4.1-mini",
+        "openai/gpt-4.1-nano",
+        "openai/gpt-4o",
+        "openai/gpt-4o-mini",
+        "anthropic/claude-opus-4.5-20251101-developer",
+        "openai/gpt-5.1-codex-developer",
+        "openai/gpt-5.1-chat-developer",
+        "openai/gpt-5.1-developer",
+        "anthropic/claude-sonnet-4-20250514",
+        "anthropic/claude-haiku-4.5-20251001",
+        "anthropic/claude-sonnet-4.5-20250929",
+        "anthropic/claude-opus-4.1-20250805",
+        "anthropic/claude-3.7-sonnet-20250219",
+        "anthropic/claude-opus-4-20250514",
+        "openai/gpt-5.1-codex-mini-developer",
+        "openai/gpt-5-pro-developer",
+        "openai/gpt-5-mini-developer",
+        "openai/gpt-5-codex-developer",
+        "anthropic/claude-opus-4-20250514-developer",
+        "openai/gpt-4.1-nano-developer",
+        "kwaipilot/kat-coder-air",
+        "kwaipilot/kat-coder-exp-72b-1010",
+        "openai/gpt-5",
+        "openai/gpt-5-chat",
+        "openai/gpt-5-codex",
+        "openai/gpt-5-mini",
+        "openai/gpt-5-nano",
+        "openai/gpt-5-pro",
+        "openai/gpt-5.1-codex-max",
+        "openai/gpt-5.2",
+        "openai/gpt-5.2-chat",
+        "google/gemini-2.5-pro",
+        "openai/gpt-5.2-developer",
+        "anthropic/claude-opus-4.5-20251101",
+        "openai/gpt-image-1-developer",
+        "google/gemini-3-flash-preview-developer",
+        "google/gemini-3-flash-preview",
+        "google/gemini-2.0-flash",
+        "google/gemini-2.0-flash-lite",
+        "deepseek-ai/deepseek-ocr",
+        "google/gemini-2.5-flash-image",
+        "google/gemini-3-pro-image-preview",
+        "xai/grok-4.1-fast-non-reasoning-developer",
+        "xai/grok-4.1-fast-reasoning-developer",
+        "xai/grok-4-fast-non-reasoning-developer",
+        "xai/grok-4-fast-reasoning-developer",
+        "xai/grok-4-0709",
+        "xai/grok-4-fast-reasoning",
+        "xai/grok-4-fast-non-reasoning",
+        "xai/grok-4.1-fast-reasoning",
+        "xai/grok-4.1-fast-non-reasoning",
+        "qwen/qwen3-max-2026-01-23",
+        "anthropic/claude-opus-4.6",
+        "google/gemini-3.1-pro-preview",
+        "anthropic/claude-sonnet-4.6",
+        "moonshotai/Kimi-K2-Instruct",
+        "google/gemini-3.1-flash-lite-preview",
+        "openai/gpt-5.2-codex",
+        "openai/gpt-5.3-codex",
+        "qwen/qwen3-32b-promote",
+        "qwen/qwen3-coder-promote",
+        "qwen/qwen3-235b-a22b-instruct-2507-promote",
+        "qwen/qwen3-next-80b-a3b-instruct-promote",
+        "qwen/qwen3-next-80b-a3b-thinking-promote",
+        "qwen/qwen3-30b-a3b-instruct-2507-promote",
+        "qwen/qwen3-vl-235b-a22b-instruct-promote",
+        "qwen/qwen3-8b-promote",
+        "qwen/qwen3-235b-a22b-thinking-2507-promote",
+        "qwen/qwen3-vl-235b-a22b-thinking-promote",
+        "qwen/qwen3-30b-a3b-thinking-2507-promote",
+        "qwen/qwen2.5-7b-instruct-promote",
+        "qwen/qwen3.5-397b-a17b-promote",
+        "qwen/qwen3-coder-next-promote",
+        "qwen/qwen3.5-122b-a10b-promote",
+        "qwen/qwen3.5-35b-a3b-promote",
+        "qwen/qwen3.5-27b-promote",
+        "qwen/qwen3-30b-a3b-promote",
+        "qwen/qwen3-max-promote",
+        "qwen/qwen3.5-plus-promote",
+        "qwen/qwen3.5-flash-promote",
+        "openai/gpt-5.4",
+        "google/gemini-3.1-flash-image-preview",
+        "alibaba/wan-2.6"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Ambient",
+      "displayName": "Ambient",
+      "slug": "ambient",
+      "baseUrl": "https://api.ambient.xyz/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_38tjIOWJWZx8DLy4eBFPZOj8iQe"
+      ],
+      "adapterName": "AmbientAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://ambient.xyz/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Google AI Studio",
+      "displayName": "Google AI Studio",
+      "slug": "google-ai-studio",
+      "baseUrl": "https://generativelanguage.googleapis.com/v1beta",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "retentionDays": 55,
+        "canPublish": false,
+        "termsOfServiceURL": "https://cloud.google.com/terms/",
+        "privacyPolicyURL": "https://cloud.google.com/terms/cloud-privacy-notice"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "GoogleAIStudioGeminiAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/GoogleAIStudio.svg"
+      },
+      "ignoredProviderModels": [
+        "gemini-2.5-pro-1p",
+        "gemini-2.5-pro-1p-recitation-off",
+        "gemini-2.5-flash-1p",
+        "gemini-2.5-flash-1p-recitation-off",
+        "gemini-2.5-flash-lite-preview-06-11-summarized",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-lite-preview-06-17",
+        "gemini-2.5-flash-lite",
+        "gemini-1.5-pro-latest",
+        "gemini-1.5-pro",
+        "gemini-1.5-flash-latest",
+        "gemini-1.5-flash",
+        "gemini-1.5-flash-8b",
+        "gemini-1.5-flash-8b-latest",
+        "gemini-2.5-pro-preview-03-25",
+        "gemini-2.0-flash",
+        "gemini-2.0-flash-lite",
+        "gemini-2.0-flash-lite-preview",
+        "gemini-2.0-pro-exp",
+        "gemini-2.0-flash-thinking-exp",
+        "gemini-2.5-flash-preview-tts",
+        "gemini-2.5-pro-preview-tts",
+        "learnlm-2.0-flash-experimental",
+        "gracefulgolem",
+        "gemini-2.5-flash-preview-05-20",
+        "gemini-2.5-pro-preview-06-05",
+        "gemini-2.0-flash-exp-image-generation",
+        "gemini-2.0-flash-preview-image-generation",
+        "gemini-2.0-flash-lite-preview-02-05",
+        "gemini-2.0-pro-exp-02-05",
+        "gemini-exp-1206",
+        "gemini-2.0-flash-thinking-exp-01-21",
+        "gemini-2.0-flash-thinking-exp-1219",
+        "gemma-3-1b-it",
+        "gemini-flash-latest",
+        "gemini-flash-lite-latest",
+        "gemini-pro-latest",
+        "gemini-robotics-er-1.5-preview",
+        "gemini-embedding-001",
+        "riftrunner-fst-rewind",
+        "gemini-3-pro-image-preview",
+        "nano-banana-pro-preview",
+        "fiercefalcon",
+        "fiercefalcon-inline-citation",
+        "fiercefalcon-blocked-sites"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "gemini"
+    },
+    {
+      "name": "Upstage",
+      "displayName": "Upstage",
+      "slug": "upstage",
+      "baseUrl": "https://api.upstage.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false
+      },
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_3B4DZxSH95AdTOk0Z4flpBV3sXH"
+      ],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://upstage.ai&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Together",
+      "displayName": "Together",
+      "slug": "together",
+      "baseUrl": "https://api.together.xyz/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.together.ai/terms-of-service",
+        "privacyPolicyURL": "https://www.together.ai/privacy"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}",
+        "org_3Ao0BoKhwwioO3iArOjbkWR0jD0"
+      ],
+      "adapterName": "TogetherAdapter",
+      "statusPageUrl": "https://status.together.ai/",
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.together.ai/&size=256"
+      },
+      "ignoredProviderModels": [
+        "mixedbread-ai/Mxbai-Rerank-Large-V2",
+        "BAAI/bge-base-en-v1.5-vllm",
+        "scb10x/scb10x-typhoon-2-1-gemma3-12b",
+        "arcee-ai/AFM-4.5B-Preview",
+        "deepseek-ai/DeepSeek-R1-0528-tput",
+        "black-forest-labs/FLUX.1-kontext-dev",
+        "google/gemma-3-27b-it",
+        "Qwen/Qwen3-32B-FP8",
+        "openai/whisper-large-v3",
+        "eddie/Qwen3-32B",
+        "eddiehou/meta-llama/Llama-3.1-405B",
+        "yan/deepseek-ai-deepseek-v3",
+        "moz/Llama-3.3-70B-Instruct-Turbo",
+        "serverless-qwen-qwen3-32b-fp8",
+        "qwen-qwen3-32b-fp8-serverless",
+        "moz-llama-3-3-70b-instruct-turbo",
+        "moonshotai/Kimi-K2-Instruct-tgl-testing",
+        "VirtueAIxTogether/VirtueGuard-Text-Lite",
+        "Virtue-AI/VirtueGuard-Text-Lite",
+        "black-forest-labs/FLUX.1-krea-dev",
+        "prosus/qwen-qwen3-32b-fp8-long-context",
+        "meta-llama/Llama-4-Scout-17B-16E-Instruct-batch",
+        "deepseek-ai/DeepSeek-R1-DE",
+        "arize-ai/qwen-2-1.5b-instruct",
+        "openai/gpt-oss-120b",
+        "meta-llama/Llama-3-70b-hf",
+        "Qwen/Qwen2.5-72B-Instruct",
+        "meta-llama/Meta-Llama-3.1-70B-Instruct-Reference",
+        "meta-llama/Llama-3.2-1B-Instruct",
+        "meta-llama/Meta-Llama-3.1-8B-Instruct-Reference",
+        "meta-llama/Meta-Llama-3-8B-Instruct",
+        "meta-llama/Llama-3.1-405B-Instruct",
+        "cartesia/sonic",
+        "cartesia/sonic-2",
+        "togethercomputer/MoA-1",
+        "Salesforce/Llama-Rank-V1",
+        "black-forest-labs/FLUX.1-schnell",
+        "lgai/exaone-3-5-32b-instruct",
+        "lgai/exaone-deep-32b",
+        "black-forest-labs/FLUX.1-dev",
+        "marin-community/marin-8b-instruct",
+        "togethercomputer/Refuel-Llm-V2-Small",
+        "meta-llama/Llama-3-70b-chat-hf",
+        "Alibaba-NLP/gte-modernbert-base",
+        "black-forest-labs/FLUX.1-pro",
+        "black-forest-labs/FLUX.1.1-pro",
+        "togethercomputer/MoA-1-Turbo",
+        "black-forest-labs/FLUX.1-dev-lora",
+        "meta-llama/Llama-2-70b-hf",
+        "togethercomputer/m2-bert-80M-32k-retrieval",
+        "togethercomputer/Refuel-Llm-V2",
+        "intfloat/multilingual-e5-large-instruct",
+        "black-forest-labs/FLUX.1-kontext-max",
+        "black-forest-labs/FLUX.1-schnell-Free",
+        "black-forest-labs/FLUX.1-kontext-pro",
+        "BAAI/bge-large-en-v1.5",
+        "BAAI/bge-base-en-v1.5",
+        "Qwen/Qwen3-Next-80B-A3B-Instruct",
+        "ServiceNow-AI/Apriel-1.5-15b-Thinker",
+        "openai/whisper-large-v3-test",
+        "codellama/CodeLlama-34b-Instruct-hf",
+        "meta-llama/Llama-2-13b-chat-hf",
+        "togethercomputer/m2-bert-80M-8k-retrieval",
+        "WhereIsAI/UAE-Large-V1",
+        "meta-llama/Meta-Llama-3.1-405B-Instruct-Lite-Pro",
+        "togethercomputer/m2-bert-80M-2k-retrieval",
+        "meta-llama/Meta-Llama-3-70B-Instruct-Lite",
+        "Meta-Llama/Llama-Guard-7b",
+        "Gryphe/MythoMax-L2-13b-Lite",
+        "upstage/SOLAR-10.7B-Instruct-v1.0",
+        "Qwen/Qwen2.5-14B-Instruct",
+        "meta-llama/Llama-3.3-70B-Instruct-Turbo-Free",
+        "deepseek-ai/DeepSeek-R1-Distill-Llama-70B-free",
+        "zai-org/GLM-4.5-Air-FP8",
+        "kwaivgI/kling-1.6-standard",
+        "HiDream-ai/HiDream-I1-Full",
+        "ByteDance-Seed/Seedream-3.0",
+        "ByteDance-Seed/Seedream-4.0",
+        "Lykon/DreamShaper",
+        "HiDream-ai/HiDream-I1-Dev",
+        "Qwen/Qwen-Image",
+        "RunDiffusion/Juggernaut-pro-flux",
+        "google/imagen-4.0-preview",
+        "google/imagen-4.0-ultra",
+        "google/veo-3.0",
+        "minimax/hailuo-02",
+        "stabilityai/stable-diffusion-3-medium",
+        "black-forest-labs/FLUX.1-Canny-pro",
+        "google/imagen-4.0-fast",
+        "minimax/video-01-director",
+        "HiDream-ai/HiDream-I1-Fast",
+        "Wan-AI/Wan2.2-T2V-A14B",
+        "ByteDance/Seedance-1.0-pro",
+        "google/veo-3.0-fast-audio",
+        "vidu/vidu-q1",
+        "kwaivgI/kling-2.1-master",
+        "google/veo-3.0-audio",
+        "Rundiffusion/Juggernaut-Lightning-Flux",
+        "Wan-AI/Wan2.2-I2V-A14B",
+        "google/flash-image-2.5",
+        "google/veo-2.0",
+        "openai/sora-2",
+        "google/veo-3.0-fast",
+        "ideogram/ideogram-3.0",
+        "kwaivgI/kling-2.0-master",
+        "kwaivgI/kling-2.1-standard",
+        "pixverse/pixverse-v5",
+        "stabilityai/stable-diffusion-xl-base-1.0",
+        "openai/sora-2-pro",
+        "ByteDance/Seedance-1.0-lite",
+        "kwaivgI/kling-1.6-pro",
+        "vidu/vidu-2.0",
+        "kwaivgI/kling-2.1-pro",
+        "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+        "canopylabs/orpheus-3b-0.1-ft",
+        "hexgrad/Kokoro-82M",
+        "eddie/gemma-2b-it",
+        "mistralai/Voxtral-Mini-3B-2507",
+        "arcee-ai/coder-large",
+        "arcee-ai/virtuoso-large",
+        "arcee-ai/maestro-reasoning",
+        "deepcogito/cogito-v2-1-671b",
+        "arcee_ai/arcee-spotlight",
+        "google/gemini-3-pro-image",
+        "mercor/cwm",
+        "black-forest-labs/FLUX.2-flex",
+        "keith-aditya/kimi-k2-instruct",
+        "pangram/mistral-small-2501",
+        "black-forest-labs/FLUX.2-pro",
+        "black-forest-labs/FLUX.2-dev",
+        "ServiceNow-AI/Apriel-1.6-15b-Thinker",
+        "cartesia/sonic-3",
+        "Wan-AI/Wan2.6-image",
+        "pixverse/pixverse-v5.6",
+        "LiquidAI/LFM2-24B-A2B-Preview",
+        "black-forest-labs/FLUX.2-max",
+        "nvidia/parakeet-tdt-0.6b-v3",
+        "openai/gpt-image-1.5",
+        "Qwen/Qwen-Image-2.0-Pro",
+        "google/flash-image-3.1",
+        "Qwen/Qwen-Image-2.0"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "StreamLake",
+      "displayName": "StreamLake",
+      "slug": "streamlake",
+      "baseUrl": "https://vanchin.streamlake.ai/api/gateway/v1/endpoints",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.streamlake.ai/document/DOC/mgkchnd89grpt1961fw",
+        "privacyPolicyURL": "https://www.streamlake.ai/document/DOC/mgkci47q13qr66h9i54"
+      },
+      "headquarters": "CN",
+      "datacenters": [],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [],
+      "adapterName": "OpenAIAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": false,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.streamlake.com/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Inceptron",
+      "displayName": "Inceptron",
+      "slug": "inceptron",
+      "baseUrl": "https://api.inceptron.io/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://www.inceptron.io/termsofservice",
+        "privacyPolicyURL": "https://www.inceptron.io/privacy"
+      },
+      "headquarters": "SE",
+      "datacenters": [
+        "FI"
+      ],
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [],
+      "owners": [
+        "org_38eVjOI3LvUE8oMUJreSPcIggIs"
+      ],
+      "adapterName": "InceptronAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://www.inceptron.io&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    },
+    {
+      "name": "Google",
+      "displayName": "Google Vertex",
+      "slug": "google-vertex",
+      "baseUrl": "not_used",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": false,
+        "canPublish": false,
+        "termsOfServiceURL": "https://cloud.google.com/terms/",
+        "privacyPolicyURL": "https://cloud.google.com/terms/cloud-privacy-notice",
+        "requiresUserIDs": true
+      },
+      "headquarters": "US",
+      "regionOverrides": {
+        "europe": {
+          "baseUrl": "not-used"
+        }
+      },
+      "hasChatCompletions": true,
+      "hasCompletions": false,
+      "isAbortable": false,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "{}"
+      ],
+      "adapterName": "GoogleVertexGeminiAdapter",
+      "statusPageUrl": "https://status.cloud.google.com/products/sdXM79fz1FS6ekNpu37K/history",
+      "byokEnabled": true,
+      "icon": {
+        "url": "/images/icons/GoogleVertex.svg"
+      },
+      "ignoredProviderModels": [
+        "gemini-2.5-pro-exp-03-25",
+        "gemini-2.0-flash-exp",
+        "gemini-1.5-flash-002",
+        "gemini-2.0-flash-lite-001",
+        "gemini-2.5-flash-lite-preview-06-17",
+        "gemini-2.5-flash-lite",
+        "gemini-2.0-flash-001",
+        "llama-4-scout-17b-16e-instruct-maas",
+        "qwen3-235b-a22b-instruct-2507-maas",
+        "gemini-2.5-flash",
+        "gemini-2.5-flash-image-preview",
+        "llama-4-maverick-17b-128e-instruct-maas",
+        "llama-3.3-70b-instruct-maas",
+        "claude-3-5-haiku@20241022",
+        "qwen3-coder-480b-a35b-instruct-maas",
+        "gemini-1.5-pro-002",
+        "gemini-2.5-pro-preview-06-05",
+        "gemini-2.5-pro-preview-05-06",
+        "gemini-2.5-pro",
+        "deepseek-r1-0528-maas",
+        "claude-3-7-sonnet@20250219",
+        "claude-3-5-sonnet-v2@20241022",
+        "claude-sonnet-4@20250514",
+        "claude-opus-4-1@20250805",
+        "claude-opus-4@20250514",
+        "claude-3-haiku@20240307",
+        "claude-3-5-sonnet@20240620",
+        "claude-3-opus@20240229",
+        "gemini-2.5-flash-lite-preview-09-2025",
+        "gemini-2.5-flash-preview-09-2025",
+        "gemini-2.5-flash-image",
+        "claude-sonnet-4-5@20250929",
+        "claude-haiku-4-5@20251001",
+        "minimax/minimax-m2-maas",
+        "gemini-3-pro-preview",
+        "gemini-3-pro-image-preview",
+        "claude-opus-4-5@20251101",
+        "gemini-3-flash-preview",
+        "claude-opus-4-6",
+        "claude-sonnet-4-6",
+        "gemini-3.1-pro-preview",
+        "openai/gpt-oss-20b-maas",
+        "openai/gpt-oss-120b-maas",
+        "gemini-3.1-flash-image-preview",
+        "gemini-3.1-flash-lite-preview"
+      ],
+      "sendClientIp": false,
+      "pricingStrategy": "gemini"
+    },
+    {
+      "name": "Chutes",
+      "displayName": "Chutes",
+      "slug": "chutes",
+      "baseUrl": "https://llm.chutes.ai/v1",
+      "dataPolicy": {
+        "training": false,
+        "trainingOpenRouter": false,
+        "retainsPrompts": true,
+        "canPublish": false,
+        "termsOfServiceURL": "https://chutes.ai/tos"
+      },
+      "headquarters": "US",
+      "regionOverrides": {},
+      "hasChatCompletions": true,
+      "hasCompletions": true,
+      "isAbortable": true,
+      "moderationRequired": false,
+      "editors": [
+        "{}"
+      ],
+      "owners": [
+        "org_3BFjvDfsIrd9T4oeYy2FlxqoY3I"
+      ],
+      "adapterName": "ChutesAdapter",
+      "statusPageUrl": null,
+      "byokEnabled": true,
+      "icon": {
+        "url": "https://t0.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=https://chutes.ai/&size=256"
+      },
+      "ignoredProviderModels": [],
+      "sendClientIp": false,
+      "pricingStrategy": "openai_chat_completions"
+    }
+  ]
+}

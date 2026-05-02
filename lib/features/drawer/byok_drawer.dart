@@ -125,9 +125,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         child: Row(
           children: [
             const SizedBox(width: 8),
-            Icon(icon, size: 26),
+            Icon(icon, size: 26, color: context.appColors.textPrimary),
             const SizedBox(width: 16),
-            Expanded(child: Text(label, style: AppText.medium(size: 18))),
+            Expanded(child: Text(label, style: AppText.medium(size: 18, color: context.appColors.textPrimary))),
             Icon(Symbols.chevron_right, size: 26, color: context.appColors.textPlaceholder),
           ],
         ),
@@ -176,7 +176,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.body(size: 16, color: context.appColors.textMuted)),
                     ),
-                    if (c.pinned) const Icon(Symbols.keep, size: 18),
+                    if (c.pinned) Icon(Symbols.keep, size: 18, color: context.appColors.textMuted),
                   ],
                 ),
               ),

@@ -314,7 +314,7 @@ class _AllProvidersSheetState extends State<_AllProvidersSheet> {
                 onChanged: (_) => setState(() {}),
                 decoration: InputDecoration(
                   hintText: 'Search providers',
-                  prefixIcon: const Icon(Symbols.search),
+                  prefixIcon: Icon(Symbols.search, color: context.appColors.textPlaceholder),
                   filled: true,
                   fillColor: context.appColors.bg,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),

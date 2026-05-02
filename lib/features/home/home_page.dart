@@ -120,20 +120,20 @@ class _HomePageState extends ConsumerState<HomePage> {
       child: Row(
         children: [
           Builder(builder: (c) => IconButton(
-            icon: const Icon(Symbols.menu, size: 26),
+            icon: Icon(Symbols.menu, size: 26, color: context.appColors.textPrimary),
             onPressed: () => Scaffold.of(c).openDrawer(),
           )),
           Expanded(
-            child: Center(child: Text('BYOK', style: AppText.medium(size: 20).copyWith(letterSpacing: 0.5))),
+            child: Center(child: Text('BYOK', style: AppText.medium(size: 20, color: context.appColors.textPrimary).copyWith(letterSpacing: 0.5))),
           ),
           IconButton(
-            icon: const Icon(Symbols.chat_bubble, size: 24),
+            icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary),
             onPressed: () => setState(() {
               _composer.clear();
             }),
           ),
           IconButton(
-            icon: const Icon(Symbols.settings, size: 24),
+            icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary),
             onPressed: () => context.push('/settings'),
           ),
         ],

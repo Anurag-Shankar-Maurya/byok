@@ -185,21 +185,21 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       child: Row(
         children: [
           Builder(builder: (c) => IconButton(
-            icon: const Icon(Symbols.menu, size: 26),
+            icon: Icon(Symbols.menu, size: 26, color: context.appColors.textPrimary),
             onPressed: () => Scaffold.of(c).openDrawer(),
           )),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.medium(size: 16)),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.medium(size: 16, color: context.appColors.textPrimary)),
                 const SizedBox(height: 2),
                 Text(model, style: AppText.body(size: 11, color: context.appColors.textPlaceholder)),
               ],
             ),
           ),
-          IconButton(icon: const Icon(Symbols.chat_bubble, size: 24), onPressed: () => context.go('/home')),
-          IconButton(icon: const Icon(Symbols.settings, size: 24), onPressed: () => context.push('/settings')),
+          IconButton(icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary), onPressed: () => context.go('/home')),
+          IconButton(icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary), onPressed: () => context.push('/settings')),
         ],
       ),
     );

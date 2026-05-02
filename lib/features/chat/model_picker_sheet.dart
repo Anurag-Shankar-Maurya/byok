@@ -107,7 +107,7 @@ class _ModelBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = badge == 'FAST'
         ? (context.appColors.warnBg, context.appColors.warnText)
-        : (const Color(0xFFE5F0FF), const Color(0xFF1F4FB3));
+        : (context.appColors.infoBg, context.appColors.infoText);
     return StatusBadge(text: badge, bg: colors.$1, fg: colors.$2);
   }
 }

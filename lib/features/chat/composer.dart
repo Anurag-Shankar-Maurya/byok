@@ -46,7 +46,7 @@ class Composer extends ConsumerWidget {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Symbols.attach_file, size: 22),
+                        icon: Icon(Symbols.attach_file, size: 22, color: context.appColors.textPrimary),
                         onPressed: () => showAttachSheet(context),
                       ),
                       InkWell(

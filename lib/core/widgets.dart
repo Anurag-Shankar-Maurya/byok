@@ -62,7 +62,7 @@ class SectionLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(8, 20, 8, 8),
       child: Text(label.toUpperCase(),
-          style: AppText.sectionLabel().copyWith(letterSpacing: 0.78)),
+          style: AppText.sectionLabel(color: context.appColors.textPlaceholder).copyWith(letterSpacing: 0.78)),
     );
   }
 }
@@ -353,12 +353,12 @@ class ScreenHeader extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           Center(
-            child: Text(title, style: AppText.medium(size: 22)),
+            child: Text(title, style: AppText.medium(size: 22, color: context.appColors.textPrimary)),
           ),
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: const Icon(Symbols.arrow_back, size: 26),
+              icon: Icon(Symbols.arrow_back, size: 26, color: context.appColors.textPrimary),
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             ),
           ),

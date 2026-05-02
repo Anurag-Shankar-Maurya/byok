@@ -10,14 +10,14 @@ import '../../data/adapters.dart';
 import '../../data/provider_catalog.dart';
 import '../../state/providers.dart';
 
-class AddKeyPage extends ConsumerStatefulWidget {
+class AddProviderPage extends ConsumerStatefulWidget {
   final String? initialSlug;
-  const AddKeyPage({super.key, this.initialSlug});
+  const AddProviderPage({super.key, this.initialSlug});
   @override
-  ConsumerState<AddKeyPage> createState() => _AddKeyPageState();
+  ConsumerState<AddProviderPage> createState() => _AddProviderPageState();
 }
 
-class _AddKeyPageState extends ConsumerState<AddKeyPage> {
+class _AddProviderPageState extends ConsumerState<AddProviderPage> {
   String? _slug;
   final _keyCtrl = TextEditingController();
   final _labelCtrl = TextEditingController();

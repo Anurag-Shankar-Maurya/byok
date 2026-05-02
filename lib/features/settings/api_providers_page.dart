@@ -7,8 +7,8 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 
-class ApiKeysPage extends ConsumerWidget {
-  const ApiKeysPage({super.key});
+class ApiProvidersPage extends ConsumerWidget {
+  const ApiProvidersPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

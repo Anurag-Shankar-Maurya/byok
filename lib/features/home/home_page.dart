@@ -142,7 +142,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Widget _hero() {
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 36),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

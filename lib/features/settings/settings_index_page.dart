@@ -13,7 +13,6 @@ class SettingsIndexPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final keys = ref.watch(keysProvider).asData?.value ?? [];
     final settings = ref.watch(settingsProvider).asData?.value;
-    final defaultModel = settings?.models.where((m) => m.id == settings.defaultModelId).firstOrNull;
     final enabled = settings?.models.where((m) => m.enabled).length ?? 0;
 
     return Scaffold(
@@ -52,7 +51,7 @@ class SettingsIndexPage extends ConsumerWidget {
                     child: Column(
                       children: [
                         SettingsRow(icon: Symbols.key, label: 'API Providers', value: '${keys.length}', onTap: () => context.push('/settings/keys')),
-                        SettingsRow(icon: Symbols.network_intelligence, label: 'Models', value: defaultModel?.name, onTap: () => context.push('/settings/models')),
+                        SettingsRow(icon: Symbols.network_intelligence, label: 'Models', value: '$enabled', onTap: () => context.push('/settings/models')),
                         SettingsRow(icon: Symbols.edit, label: 'System prompt', last: true, onTap: () => context.push('/settings/system-prompt')),
                       ],
                     ),
@@ -109,8 +108,4 @@ class SettingsIndexPage extends ConsumerWidget {
         ThemeMode.dark => 'Dark',
         ThemeMode.system => 'System',
       };
-}
-
-extension _FirstOrNull<T> on Iterable<T> {
-  T? get firstOrNull => isEmpty ? null : first;
 }

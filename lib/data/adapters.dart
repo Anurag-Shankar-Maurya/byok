@@ -20,9 +20,16 @@ class ChatRequest {
   String get plainModel => modelId.contains(':') ? modelId.split(':').sublist(1).join(':') : modelId;
 }
 
+class FetchedModel {
+  final String id;
+  final String name;
+  const FetchedModel({required this.id, required this.name});
+}
+
 abstract class ChatAdapter {
   Stream<ChatChunk> stream(ChatRequest req);
   Future<bool> testKey(String apiKey, String baseUrl);
+  Future<List<FetchedModel>> fetchModels(String apiKey, String baseUrl);
 }
 
 class OpenAIAdapter implements ChatAdapter {
@@ -75,6 +82,28 @@ class OpenAIAdapter implements ChatAdapter {
       return r.statusCode >= 200 && r.statusCode < 300;
     } catch (_) {
       return false;
+    }
+  }
+
+  @override
+  Future<List<FetchedModel>> fetchModels(String apiKey, String baseUrl) async {
+    try {
+      final r = await http.get(Uri.parse('$baseUrl/models'),
+          headers: {'Authorization': 'Bearer $apiKey'});
+      if (r.statusCode != 200) return [];
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final data = j['data'] as List? ?? [];
+      return data
+          .map((e) => e as Map<String, dynamic>)
+          .where((e) => e['id'] is String)
+          .map((e) {
+            final id = e['id'] as String;
+            return FetchedModel(id: id, name: id);
+          })
+          .toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+    } catch (_) {
+      return [];
     }
   }
 }
@@ -144,6 +173,31 @@ class AnthropicAdapter implements ChatAdapter {
       return false;
     }
   }
+
+  @override
+  Future<List<FetchedModel>> fetchModels(String apiKey, String baseUrl) async {
+    try {
+      final r = await http.get(
+        Uri.parse('$baseUrl/v1/models'),
+        headers: {'x-api-key': apiKey, 'anthropic-version': '2023-06-01'},
+      );
+      if (r.statusCode != 200) return [];
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final data = j['data'] as List? ?? [];
+      return data
+          .map((e) => e as Map<String, dynamic>)
+          .where((e) => e['id'] is String)
+          .map((e) {
+            final id = e['id'] as String;
+            final name = (e['display_name'] as String?) ?? id;
+            return FetchedModel(id: id, name: name);
+          })
+          .toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+    } catch (_) {
+      return [];
+    }
+  }
 }
 
 class GeminiAdapter implements ChatAdapter {
@@ -192,6 +246,29 @@ class GeminiAdapter implements ChatAdapter {
       return r.statusCode >= 200 && r.statusCode < 300;
     } catch (_) {
       return false;
+    }
+  }
+
+  @override
+  Future<List<FetchedModel>> fetchModels(String apiKey, String baseUrl) async {
+    try {
+      final r = await http.get(Uri.parse('$baseUrl/models?key=$apiKey'));
+      if (r.statusCode != 200) return [];
+      final j = jsonDecode(r.body) as Map<String, dynamic>;
+      final models = j['models'] as List? ?? [];
+      return models
+          .map((e) => e as Map<String, dynamic>)
+          .where((e) => e['name'] is String)
+          .map((e) {
+            final rawName = e['name'] as String;
+            final id = rawName.startsWith('models/') ? rawName.substring(7) : rawName;
+            final name = (e['displayName'] as String?) ?? id;
+            return FetchedModel(id: id, name: name);
+          })
+          .toList()
+        ..sort((a, b) => a.id.compareTo(b.id));
+    } catch (_) {
+      return [];
     }
   }
 }

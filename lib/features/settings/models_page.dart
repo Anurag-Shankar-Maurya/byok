@@ -1,62 +1,270 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 
-class ModelsPage extends ConsumerWidget {
+class ModelsPage extends ConsumerStatefulWidget {
   const ModelsPage({super.key});
+  @override
+  ConsumerState<ModelsPage> createState() => _ModelsPageState();
+}
+
+class _ModelsPageState extends ConsumerState<ModelsPage> {
+  final _searchCtrl = TextEditingController();
+  bool _fuzzyMode = false;
+  bool _searchVisible = false;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  bool _fuzzyMatch(String text, String query) {
+    int qi = 0;
+    for (int i = 0; i < text.length && qi < query.length; i++) {
+      if (text[i].toLowerCase() == query[qi].toLowerCase()) qi++;
+    }
+    return qi == query.length;
+  }
+
+  bool _matches(AiModel m) {
+    final q = _searchCtrl.text.trim();
+    if (q.isEmpty) return true;
+    if (_fuzzyMode) return _fuzzyMatch(m.name, q) || _fuzzyMatch(m.id, q);
+    final ql = q.toLowerCase();
+    return m.name.toLowerCase().contains(ql) || m.id.toLowerCase().contains(ql);
+  }
+
+  Map<String, List<AiModel>> _grouped(List<AiModel> models) {
+    final map = <String, List<AiModel>>{};
+    for (final m in models) {
+      if (_matches(m)) map.putIfAbsent(m.providerSlug, () => []).add(m);
+    }
+    return map;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider).asData?.value;
+    final catalog = ref.watch(providerCatalogProvider).asData?.value;
+    final keys = ref.watch(keysProvider).asData?.value ?? [];
     if (settings == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    final defaultModel = settings.models.where((m) => m.id == settings.defaultModelId).firstOrNull;
-    final available = settings.models.where((m) => m.id != settings.defaultModelId).toList();
+
+    final addedSlugs = keys.map((k) => k.providerSlug).toSet();
+    final availableModels = settings.models.where((m) => addedSlugs.contains(m.providerSlug)).toList();
+    final grouped = _grouped(availableModels);
 
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'Models'),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                children: [
-                  const SectionLabel('Default for new chats'),
-                  if (defaultModel != null)
-                    CardBox(
-                      child: _ModelRow(model: defaultModel, isDefault: true, last: true,
-                          onToggle: (_) {}, onSetDefault: () {}),
-                    ),
-                  const SectionLabel('Available · models'),
-                  CardBox(
-                    child: Column(
-                      children: [
-                        for (var i = 0; i < available.length; i++)
-                          _ModelRow(
-                            model: available[i],
-                            last: i == available.length - 1,
-                            onToggle: (v) async {
-                              final updated = settings.models
-                                  .map((m) => m.id == available[i].id ? m.copyWith(enabled: v) : m)
-                                  .toList();
-                              await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
-                            },
-                            onSetDefault: () async {
-                              await ref.read(settingsProvider.notifier).save(settings.copyWith(defaultModelId: available[i].id));
-                            },
-                          ),
-                      ],
-                    ),
+            ScreenHeader(
+              title: 'Models',
+              actions: [
+                IconButton(
+                  icon: Icon(
+                    Symbols.search,
+                    color: _searchVisible ? context.appColors.accent : context.appColors.textPlaceholder,
                   ),
-                ],
-              ),
+                  onPressed: () {
+                    setState(() {
+                      _searchVisible = !_searchVisible;
+                      if (!_searchVisible) {
+                        _searchCtrl.clear();
+                        _fuzzyMode = false;
+                      }
+                    });
+                  },
+                ),
+              ],
+            ),
+            if (_searchVisible) _searchBar(context),
+            Expanded(
+              child: availableModels.isEmpty
+                  ? _emptyState(context, keys.isNotEmpty)
+                  : grouped.isEmpty
+                      ? Center(child: Text('No models match', style: AppText.caption()))
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                          children: [
+                            for (final entry in grouped.entries) ...[
+                              _GroupHeader(
+                                providerSlug: entry.key,
+                                models: entry.value,
+                                displayName: catalog?.bySlug(entry.key)?.displayName ?? entry.key,
+                                defaultModelId: settings.defaultModelId,
+                                onSelectAll: (selectAll) async {
+                                  final updated = settings.models.map((m) {
+                                    if (m.providerSlug != entry.key) return m;
+                                    return m.copyWith(enabled: selectAll);
+                                  }).toList();
+                                  await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
+                                },
+                              ),
+                              CardBox(
+                                child: Column(
+                                  children: [
+                                    for (var i = 0; i < entry.value.length; i++)
+                                      _ModelRow(
+                                        model: entry.value[i],
+                                        isDefault: entry.value[i].id == settings.defaultModelId,
+                                        last: i == entry.value.length - 1,
+                                        onToggle: (v) async {
+                                          final updated = settings.models
+                                              .map((m) => m.id == entry.value[i].id ? m.copyWith(enabled: v) : m)
+                                              .toList();
+                                          await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
+                                        },
+                                        onSetDefault: () async {
+                                          await ref.read(settingsProvider.notifier).save(
+                                              settings.copyWith(defaultModelId: entry.value[i].id));
+                                        },
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                            ],
+                          ],
+                        ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+
+  Widget _searchBar(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Container(
+        decoration: BoxDecoration(
+          color: context.appColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: context.appColors.dividerSoft),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 12),
+            Icon(Symbols.search, size: 18, color: context.appColors.textPlaceholder),
+            const SizedBox(width: 8),
+            Expanded(
+              child: TextField(
+                controller: _searchCtrl,
+                autofocus: true,
+                style: AppText.body(size: 14),
+                decoration: InputDecoration(
+                  hintText: 'Search models',
+                  hintStyle: AppText.caption(),
+                  border: InputBorder.none,
+                  isCollapsed: true,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            GestureDetector(
+              onTap: () => setState(() => _fuzzyMode = !_fuzzyMode),
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: _fuzzyMode
+                      ? context.appColors.accent.withValues(alpha: 0.15)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _fuzzyMode ? context.appColors.accent : context.appColors.dividerSoft,
+                  ),
+                ),
+                child: Text(
+                  'fuzzy',
+                  style: AppText.medium(
+                    size: 11,
+                    color: _fuzzyMode ? context.appColors.accent : context.appColors.textPlaceholder,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyState(BuildContext context, bool hasKeys) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Symbols.model_training, size: 48, color: context.appColors.textPlaceholder),
+          const SizedBox(height: 12),
+          Text('No models yet', style: AppText.medium(size: 16)),
+          const SizedBox(height: 6),
+          Text(
+            hasKeys
+                ? 'No models were fetched for your providers.\nRe-add a provider to fetch its models.'
+                : 'Add a provider and its models will appear here.',
+            style: AppText.caption(),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  final String providerSlug;
+  final String displayName;
+  final List<AiModel> models;
+  final String? defaultModelId;
+  final ValueChanged<bool> onSelectAll;
+
+  const _GroupHeader({
+    required this.providerSlug,
+    required this.displayName,
+    required this.models,
+    required this.defaultModelId,
+    required this.onSelectAll,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final enabledCount = models.where((m) => m.enabled).length;
+    final allEnabled = enabledCount == models.length;
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+      child: Row(
+        children: [
+          ProviderDot(slug: providerSlug, letter: providerSlug[0].toUpperCase(), size: 22, radius: 6),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              displayName,
+              style: AppText.medium(size: 13, color: context.appColors.textPlaceholder)
+                  .copyWith(letterSpacing: 0.5),
+            ),
+          ),
+          Text('$enabledCount / ${models.length}',
+              style: AppText.caption()),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () => onSelectAll(!allEnabled),
+            child: Text(
+              allEnabled ? 'Disable all' : 'Enable all',
+              style: AppText.medium(size: 12, color: context.appColors.accent),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -68,7 +276,13 @@ class _ModelRow extends StatelessWidget {
   final bool last;
   final ValueChanged<bool> onToggle;
   final VoidCallback onSetDefault;
-  const _ModelRow({required this.model, this.isDefault = false, this.last = false, required this.onToggle, required this.onSetDefault});
+  const _ModelRow({
+    required this.model,
+    this.isDefault = false,
+    this.last = false,
+    required this.onToggle,
+    required this.onSetDefault,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -81,8 +295,6 @@ class _ModelRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            ProviderDot(slug: model.providerSlug, letter: model.providerSlug.substring(0, 1).toUpperCase()),
-            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,11 +306,14 @@ class _ModelRow extends StatelessWidget {
                         const SizedBox(width: 6),
                         StatusBadge(text: 'DEFAULT', bg: context.appColors.accent, fg: Colors.white),
                       ],
+                      if (model.badge != null) ...[
+                        const SizedBox(width: 6),
+                        StatusBadge(text: model.badge!, bg: context.appColors.surface, fg: context.appColors.textPlaceholder),
+                      ],
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text('${model.providerSlug}${model.badge != null ? ' · ${model.badge}' : ''}',
-                      style: AppText.caption()),
+                  Text(model.id, style: AppText.mono(size: 11).copyWith(color: context.appColors.textPlaceholder)),
                 ],
               ),
             ),
@@ -112,8 +327,4 @@ class _ModelRow extends StatelessWidget {
       ),
     );
   }
-}
-
-extension _F<T> on Iterable<T> {
-  T? get firstOrNull => isEmpty ? null : first;
 }

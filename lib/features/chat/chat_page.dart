@@ -284,7 +284,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             Row(
               children: [
                 const Text('⚠ '),
-                Text(lines.first, style: AppText.medium(size: 14, color: AppColors.dangerText)),
+                Flexible(child: Text(lines.first, style: AppText.medium(size: 14, color: AppColors.dangerText))),
               ],
             ),
             if (lines.length > 1) ...[

@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/adapters.dart';
 import '../../state/providers.dart';
 import 'composer.dart';
+import '../drawer/byok_drawer.dart';
 
 class ChatPage extends ConsumerStatefulWidget {
   final String chatId;
@@ -146,6 +147,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
     return Scaffold(
       backgroundColor: AppColors.bg,
+      drawer: const ByokDrawer(),
       body: SafeArea(
         child: Column(
           children: [
@@ -182,7 +184,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       height: 60,
       child: Row(
         children: [
-          IconButton(icon: const Icon(Symbols.arrow_back, size: 26), onPressed: () => context.go('/home')),
+          Builder(builder: (c) => IconButton(
+            icon: const Icon(Symbols.menu, size: 26),
+            onPressed: () => Scaffold.of(c).openDrawer(),
+          )),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -193,6 +198,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               ],
             ),
           ),
+          IconButton(icon: const Icon(Symbols.chat_bubble, size: 24), onPressed: () => context.go('/home')),
           IconButton(icon: const Icon(Symbols.settings, size: 24), onPressed: () => context.push('/settings')),
         ],
       ),

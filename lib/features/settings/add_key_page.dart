@@ -73,7 +73,7 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'Add a key'),
+            const ScreenHeader(title: 'Add a provider'),
             Expanded(
               child: catalog == null
                   ? const Center(child: CircularProgressIndicator())

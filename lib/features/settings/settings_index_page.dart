@@ -47,11 +47,11 @@ class SettingsIndexPage extends ConsumerWidget {
                       ],
                     ),
                   ),
-                  const SectionLabel('Models & Keys'),
+                  const SectionLabel('Models & Providers'),
                   CardBox(
                     child: Column(
                       children: [
-                        SettingsRow(icon: Symbols.key, label: 'API Keys', value: '${keys.length}', onTap: () => context.push('/settings/keys')),
+                        SettingsRow(icon: Symbols.key, label: 'API Providers', value: '${keys.length}', onTap: () => context.push('/settings/keys')),
                         SettingsRow(icon: Symbols.network_intelligence, label: 'Models', value: defaultModel?.name, onTap: () => context.push('/settings/models')),
                         SettingsRow(icon: Symbols.edit, label: 'System prompt', last: true, onTap: () => context.push('/settings/system-prompt')),
                       ],

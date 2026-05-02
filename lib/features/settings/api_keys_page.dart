@@ -19,7 +19,7 @@ class ApiKeysPage extends ConsumerWidget {
       body: SafeArea(
         child: Column(
           children: [
-            const ScreenHeader(title: 'API Keys'),
+            const ScreenHeader(title: 'API Providers'),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
@@ -66,7 +66,7 @@ class ApiKeysPage extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: PrimaryPillButton(
-                label: 'Add a key',
+                label: 'Add a provider',
                 icon: Symbols.add,
                 onTap: () => context.push('/settings/keys/add'),
               ),

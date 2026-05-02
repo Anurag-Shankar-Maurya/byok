@@ -13,20 +13,20 @@ class FirstKeyPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final catalog = ref.watch(providerCatalogProvider);
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(child: Text('Step 2 of 2', style: AppText.body(size: 13, color: AppColors.textPlaceholder))),
+              Center(child: Text('Step 2 of 2', style: AppText.body(size: 13, color: context.appColors.textPlaceholder))),
               const SizedBox(height: 26),
               Text('Add your first key.', style: AppText.medium(size: 26).copyWith(letterSpacing: -0.3)),
               const SizedBox(height: 10),
               Text(
                 'You can add more later in Settings. Pick a provider you already have an account with.',
-                style: AppText.body(size: 15, color: AppColors.textMuted, h: 1.4),
+                style: AppText.body(size: 15, color: context.appColors.textMuted, h: 1.4),
               ),
               const SizedBox(height: 24),
               Expanded(
@@ -66,7 +66,7 @@ class FirstKeyPage extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                Icon(Symbols.chevron_right, size: 22, color: AppColors.textPlaceholder),
+                                Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
                               ],
                             ),
                           ),
@@ -81,7 +81,7 @@ class FirstKeyPage extends ConsumerWidget {
                 child: TextButton(
                   onPressed: () => context.go('/home'),
                   child: Text("I'll do this later",
-                      style: AppText.medium(size: 14, color: AppColors.accent)),
+                      style: AppText.medium(size: 14, color: context.appColors.accent)),
                 ),
               ),
             ],

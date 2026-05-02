@@ -15,7 +15,7 @@ class ApiKeysPage extends ConsumerWidget {
     final keys = ref.watch(keysProvider).asData?.value ?? [];
     final catalog = ref.watch(providerCatalogProvider).asData?.value;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,15 +26,15 @@ class ApiKeysPage extends ConsumerWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(12)),
                     child: Row(
                       children: [
-                        Icon(Symbols.lock, size: 18, color: AppColors.infoText),
+                        Icon(Symbols.lock, size: 18, color: context.appColors.infoText),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             'Keys are stored in your device keystore. They never leave this phone.',
-                            style: AppText.body(size: 13, color: AppColors.infoText, h: 1.4),
+                            style: AppText.body(size: 13, color: context.appColors.infoText, h: 1.4),
                           ),
                         ),
                       ],
@@ -91,7 +91,7 @@ class _KeyRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: AppColors.dividerSofter))),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter))),
         child: Row(
           children: [
             ProviderDot(slug: apiKey.providerSlug, letter: providerName.substring(0, 1).toUpperCase()),
@@ -104,26 +104,26 @@ class _KeyRow extends StatelessWidget {
                     children: [
                       Flexible(child: Text(providerName, style: AppText.medium(size: 16))),
                       const SizedBox(width: 8),
-                      _statusBadge(apiKey.status),
+                      _statusBadge(context, apiKey.status),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(apiKey.masked, style: AppText.mono(size: 13, color: AppColors.textPlaceholder), overflow: TextOverflow.ellipsis),
+                  Text(apiKey.masked, style: AppText.mono(size: 13, color: context.appColors.textPlaceholder), overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),
-            Icon(Symbols.chevron_right, color: AppColors.textPlaceholder),
+            Icon(Symbols.chevron_right, color: context.appColors.textPlaceholder),
           ],
         ),
       ),
     );
   }
 
-  Widget _statusBadge(KeyStatus s) {
+  Widget _statusBadge(BuildContext context, KeyStatus s) {
     return switch (s) {
-      KeyStatus.active => StatusBadge(text: 'Active', bg: AppColors.successBg, fg: AppColors.success),
-      KeyStatus.error => StatusBadge(text: 'Invalid', bg: AppColors.dangerBg, fg: AppColors.danger),
-      KeyStatus.idle => StatusBadge(text: 'Idle', bg: AppColors.bg, fg: AppColors.textPlaceholder),
+      KeyStatus.active => StatusBadge(text: 'Active', bg: context.appColors.successBg, fg: context.appColors.success),
+      KeyStatus.error => StatusBadge(text: 'Invalid', bg: context.appColors.dangerBg, fg: context.appColors.danger),
+      KeyStatus.idle => StatusBadge(text: 'Idle', bg: context.appColors.bg, fg: context.appColors.textPlaceholder),
     };
   }
 }

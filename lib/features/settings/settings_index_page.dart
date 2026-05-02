@@ -17,7 +17,7 @@ class SettingsIndexPage extends ConsumerWidget {
     final enabled = settings?.models.where((m) => m.enabled).length ?? 0;
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

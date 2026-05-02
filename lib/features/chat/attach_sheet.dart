@@ -18,7 +18,7 @@ class AttachSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: const EdgeInsets.only(bottom: 32),
@@ -43,7 +43,7 @@ class AttachSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          Divider(height: 1, color: AppColors.dividerSofter, indent: 20, endIndent: 20),
+          Divider(height: 1, color: context.appColors.dividerSofter, indent: 20, endIndent: 20),
           const SizedBox(height: 4),
           _Row(icon: Symbols.edit, title: 'Continue from clipboard', subtitle: 'Paste 1.2k characters'),
           _Row(icon: Symbols.chat_bubble_outline, title: 'Reply with template', subtitle: 'Choose from saved prompts'),
@@ -66,7 +66,7 @@ class _GridButton extends StatelessWidget {
           children: [
             Container(
               height: 56,
-              decoration: BoxDecoration(color: AppColors.bg, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: context.appColors.bg, borderRadius: BorderRadius.circular(16)),
               alignment: Alignment.center,
               child: Text(emoji, style: const TextStyle(fontSize: 24)),
             ),
@@ -92,9 +92,9 @@ class _Row extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(10)),
+            decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(10)),
             alignment: Alignment.center,
-            child: Icon(icon, size: 20, color: AppColors.accent),
+            child: Icon(icon, size: 20, color: context.appColors.accent),
           ),
           const SizedBox(width: 14),
           Expanded(

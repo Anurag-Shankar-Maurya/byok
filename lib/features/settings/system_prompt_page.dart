@@ -45,7 +45,7 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
     final chars = _ctrl.text.length;
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -55,7 +55,7 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
                 children: [
                   Text('Sent at the start of every chat. Use it to set tone, persona, or constraints.',
-                      style: AppText.body(size: 13, color: AppColors.textMuted, h: 1.5)),
+                      style: AppText.body(size: 13, color: context.appColors.textMuted, h: 1.5)),
                   const SizedBox(height: 14),
                   CardBox(
                     padding: const EdgeInsets.all(16),
@@ -98,7 +98,7 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                               _ctrl.text = t.$3;
                               setState(() {});
                             },
-                            child: Text('Use', style: AppText.medium(size: 13, color: AppColors.accent)),
+                            child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
                           ),
                         ],
                       ),

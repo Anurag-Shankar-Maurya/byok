@@ -19,16 +19,25 @@ class ByokApp extends ConsumerWidget {
       ThemeMode.system => platformBrightness,
     };
 
-    AppColors.apply(brightness: brightness, accentColor: accent);
+    final appTheme = brightness == Brightness.dark
+        ? AppTheme.dark(accentColor: accent)
+        : AppTheme.light(accentColor: accent);
+
+    // Keep legacy statics in sync (used by AppShadows.accentGlow getter).
+    AppColors.accent = appTheme.accent;
+    AppColors.accentLight = appTheme.accentLight;
+    AppColors.textPrimary = appTheme.textPrimary;
+    AppColors.textPlaceholder = appTheme.textPlaceholder;
 
     final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
     final theme = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.bg,
+      scaffoldBackgroundColor: appTheme.bg,
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
+      extensions: [appTheme],
     );
 
     return MaterialApp.router(

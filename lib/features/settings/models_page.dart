@@ -16,7 +16,7 @@ class ModelsPage extends ConsumerWidget {
     final available = settings.models.where((m) => m.id != settings.defaultModelId).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -77,7 +77,7 @@ class _ModelRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          border: last ? null : Border(bottom: BorderSide(color: AppColors.dividerSofter)),
+          border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter)),
         ),
         child: Row(
           children: [
@@ -92,7 +92,7 @@ class _ModelRow extends StatelessWidget {
                       Flexible(child: Text(model.name, style: AppText.medium(size: 15))),
                       if (isDefault) ...[
                         const SizedBox(width: 6),
-                        StatusBadge(text: 'DEFAULT', bg: AppColors.accent, fg: Colors.white),
+                        StatusBadge(text: 'DEFAULT', bg: context.appColors.accent, fg: Colors.white),
                       ],
                     ],
                   ),
@@ -104,7 +104,7 @@ class _ModelRow extends StatelessWidget {
             ),
             Switch(
               value: model.enabled,
-              activeThumbColor: AppColors.accent,
+              activeThumbColor: context.appColors.accent,
               onChanged: onToggle,
             ),
           ],

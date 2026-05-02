@@ -12,7 +12,7 @@ class AppearancePage extends ConsumerWidget {
     final settings = ref.watch(settingsProvider).asData?.value;
     if (settings == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -48,7 +48,7 @@ class AppearancePage extends ConsumerWidget {
                                 color: accentSwatches[i],
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: i == settings.accentIndex ? AppColors.accent : AppColors.dividerSoft,
+                                  color: i == settings.accentIndex ? context.appColors.accent : context.appColors.dividerSoft,
                                   width: i == settings.accentIndex ? 3 : 1,
                                 ),
                               ),
@@ -62,17 +62,17 @@ class AppearancePage extends ConsumerWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                     child: Row(
                       children: [
-                        Text('A', style: AppText.body(size: 13, color: AppColors.textPlaceholder)),
+                        Text('A', style: AppText.body(size: 13, color: context.appColors.textPlaceholder)),
                         Expanded(
                           child: Slider(
                             value: settings.textScale,
                             min: 0.85,
                             max: 1.3,
-                            activeColor: AppColors.accent,
+                            activeColor: context.appColors.accent,
                             onChanged: (v) => ref.read(settingsProvider.notifier).save(settings.copyWith(textScale: v)),
                           ),
                         ),
-                        Text('A', style: AppText.body(size: 22, color: AppColors.textPlaceholder)),
+                        Text('A', style: AppText.body(size: 22, color: context.appColors.textPlaceholder)),
                       ],
                     ),
                   ),
@@ -80,7 +80,7 @@ class AppearancePage extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(18),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceTint,
+                      color: context.appColors.surfaceTint,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
@@ -91,7 +91,7 @@ class AppearancePage extends ConsumerWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: AppColors.accent,
+                              color: context.appColors.accent,
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(16),
                                 topRight: Radius.circular(16),
@@ -108,7 +108,7 @@ class AppearancePage extends ConsumerWidget {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
-                              color: AppColors.surface,
+                              color: context.appColors.surface,
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(16),
                                 topRight: Radius.circular(16),
@@ -141,9 +141,9 @@ class AppearancePage extends ConsumerWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: AppColors.surface,
+            color: context.appColors.surface,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: selected ? AppColors.accent : AppColors.dividerSoft, width: selected ? 2 : 1),
+            border: Border.all(color: selected ? context.appColors.accent : context.appColors.dividerSoft, width: selected ? 2 : 1),
             boxShadow: selected ? AppShadows.accentGlow : null,
           ),
           child: Column(

@@ -20,7 +20,7 @@ class Composer extends ConsumerWidget {
         );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: BoxDecoration(color: AppColors.bg),
+      decoration: BoxDecoration(color: context.appColors.bg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -36,7 +36,7 @@ class Composer extends ConsumerWidget {
                     style: AppText.body(size: 16),
                     decoration: InputDecoration(
                       hintText: 'Type a message',
-                      hintStyle: AppText.body(size: 16, color: AppColors.textPlaceholder),
+                      hintStyle: AppText.body(size: 16, color: context.appColors.textPlaceholder),
                       border: InputBorder.none,
                       isCollapsed: true,
                       contentPadding: const EdgeInsets.symmetric(vertical: 8),
@@ -55,7 +55,7 @@ class Composer extends ConsumerWidget {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceTint,
+                            color: context.appColors.surfaceTint,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Row(
@@ -63,10 +63,10 @@ class Composer extends ConsumerWidget {
                             children: [
                               Text(
                                 defaultModel?.name ?? 'No model',
-                                style: AppText.medium(size: 13, color: AppColors.textMuted),
+                                style: AppText.medium(size: 13, color: context.appColors.textMuted),
                               ),
                               const SizedBox(width: 4),
-                              Icon(Symbols.expand_more, size: 18, color: AppColors.textMuted),
+                              Icon(Symbols.expand_more, size: 18, color: context.appColors.textMuted),
                             ],
                           ),
                         ),
@@ -100,7 +100,7 @@ class CardBoxComposer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(24),
         boxShadow: AppShadows.elevated,
       ),
@@ -122,7 +122,7 @@ class _SendButton extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: enabled ? AppColors.accent : AppColors.divider,
+          color: enabled ? context.appColors.accent : context.appColors.divider,
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,

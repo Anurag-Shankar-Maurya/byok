@@ -10,7 +10,7 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -31,7 +31,7 @@ class AboutPage extends StatelessWidget {
                         final v = snap.data;
                         return Text(
                           v == null ? 'Version 1.0.0' : 'Version ${v.version} · build ${v.buildNumber}',
-                          style: AppText.body(size: 13, color: AppColors.textPlaceholder),
+                          style: AppText.body(size: 13, color: context.appColors.textPlaceholder),
                         );
                       },
                     ),
@@ -48,9 +48,9 @@ class AboutPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 28),
-                  Center(child: Text('Made with care.', style: AppText.body(size: 12, color: AppColors.textPlaceholder))),
+                  Center(child: Text('Made with care.', style: AppText.body(size: 12, color: context.appColors.textPlaceholder))),
                   const SizedBox(height: 4),
-                  Center(child: Text('Your keys, your data, your device.', style: AppText.body(size: 12, color: AppColors.textPlaceholder))),
+                  Center(child: Text('Your keys, your data, your device.', style: AppText.body(size: 12, color: context.appColors.textPlaceholder))),
                 ],
               ),
             ),

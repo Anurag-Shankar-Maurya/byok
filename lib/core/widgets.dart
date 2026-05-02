@@ -18,10 +18,10 @@ class ByokLogo extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.accent, AppColors.accentLight],
+          colors: [context.appColors.accent, context.appColors.accentLight],
         ),
         boxShadow: [
-          BoxShadow(color: AppColors.accent.withValues(alpha: 0.30), blurRadius: 24, offset: const Offset(0, 12)),
+          BoxShadow(color: context.appColors.accent.withValues(alpha: 0.30), blurRadius: 24, offset: const Offset(0, 12)),
         ],
       ),
       child: Center(
@@ -94,7 +94,7 @@ class SettingsRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          border: last ? null : Border(bottom: BorderSide(color: AppColors.dividerSofter)),
+          border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter)),
         ),
         child: Row(
           children: [
@@ -103,23 +103,23 @@ class SettingsRow extends StatelessWidget {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(
-                  color: danger ? AppColors.dangerBg : AppColors.infoBg,
+                  color: danger ? context.appColors.dangerBg : context.appColors.infoBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Icon(icon, size: 18, color: danger ? AppColors.danger : AppColors.accent),
+                child: Icon(icon, size: 18, color: danger ? context.appColors.danger : context.appColors.accent),
               ),
               const SizedBox(width: 14),
             ],
             Expanded(
               child: Text(label,
-                  style: AppText.body(size: 17, color: danger ? AppColors.danger : AppColors.textPrimary)),
+                  style: AppText.body(size: 17, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
             ),
             if (value != null) Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: Text(value!, style: AppText.body(size: 15, color: AppColors.textPlaceholder)),
+              child: Text(value!, style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
             ),
             if (showChevron)
-              Icon(Symbols.chevron_right, size: 22, color: AppColors.textPlaceholder),
+              Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
           ],
         ),
       ),
@@ -137,7 +137,7 @@ class CardBox extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: AppShadows.card,
       ),
@@ -162,7 +162,7 @@ class PrimaryPillButton extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.accent,
+          color: context.appColors.accent,
           borderRadius: BorderRadius.circular(height / 2),
           boxShadow: AppShadows.accentGlow,
         ),
@@ -199,9 +199,9 @@ class SecondaryPillButton extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.appColors.surface,
           borderRadius: BorderRadius.circular(height / 2),
-          border: Border.all(color: AppColors.dividerSoft),
+          border: Border.all(color: context.appColors.dividerSoft),
         ),
         alignment: Alignment.center,
         child: Row(
@@ -209,10 +209,10 @@ class SecondaryPillButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 20, color: textColor ?? AppColors.textPrimary),
+              Icon(icon, size: 20, color: textColor ?? context.appColors.textPrimary),
               const SizedBox(width: 6),
             ],
-            Text(label, style: AppText.medium(size: 16, color: textColor ?? AppColors.textPrimary)),
+            Text(label, style: AppText.medium(size: 16, color: textColor ?? context.appColors.textPrimary)),
           ],
         ),
       ),
@@ -253,7 +253,7 @@ class _BlinkingCursorState extends State<BlinkingCursor> with SingleTickerProvid
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: widget.color ?? AppColors.accent,
+            color: widget.color ?? context.appColors.accent,
             borderRadius: BorderRadius.circular(2),
           ),
         ),
@@ -299,7 +299,7 @@ class _PulsingDotState extends State<PulsingDot> with SingleTickerProviderStateM
             child: Container(
               width: widget.size,
               height: widget.size,
-              decoration: BoxDecoration(color: widget.color ?? AppColors.accent, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: widget.color ?? context.appColors.accent, shape: BoxShape.circle),
             ),
           ),
         );
@@ -332,7 +332,7 @@ class BottomSheetHandle extends StatelessWidget {
       width: 60,
       height: 5,
       decoration: BoxDecoration(
-        color: AppColors.divider,
+        color: context.appColors.divider,
         borderRadius: BorderRadius.circular(5),
       ),
     );

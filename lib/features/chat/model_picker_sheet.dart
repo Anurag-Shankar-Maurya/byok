@@ -25,7 +25,7 @@ class ModelPickerSheet extends ConsumerWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: const EdgeInsets.only(bottom: 32),
@@ -44,7 +44,7 @@ class ModelPickerSheet extends ConsumerWidget {
                     Navigator.of(context).pop();
                     context.push('/settings/models');
                   },
-                  child: Text('Manage', style: AppText.medium(size: 14, color: AppColors.accent)),
+                  child: Text('Manage', style: AppText.medium(size: 14, color: context.appColors.accent)),
                 ),
               ],
             ),
@@ -57,7 +57,7 @@ class ModelPickerSheet extends ConsumerWidget {
                 if (context.mounted) Navigator.of(context).pop();
               },
               child: Container(
-                color: m.id == settings.defaultModelId ? AppColors.infoBg : null,
+                color: m.id == settings.defaultModelId ? context.appColors.infoBg : null,
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Row(
                   children: [
@@ -86,7 +86,7 @@ class ModelPickerSheet extends ConsumerWidget {
                       Container(
                         width: 24,
                         height: 24,
-                        decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: context.appColors.accent, shape: BoxShape.circle),
                         alignment: Alignment.center,
                         child: const Icon(Icons.check, size: 14, color: Colors.white),
                       ),
@@ -106,7 +106,7 @@ class _ModelBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = badge == 'FAST'
-        ? (AppColors.warnBg, AppColors.warnText)
+        ? (context.appColors.warnBg, context.appColors.warnText)
         : (const Color(0xFFE5F0FF), const Color(0xFF1F4FB3));
     return StatusBadge(text: badge, bg: colors.$1, fg: colors.$2);
   }

@@ -32,7 +32,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         : chats.where((c) => c.title.toLowerCase().contains(query)).toList();
 
     return Drawer(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       width: MediaQuery.of(context).size.width * 0.85,
       child: SafeArea(
         child: Padding(
@@ -80,23 +80,23 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: _searching ? AppColors.surface : Colors.transparent,
+        color: _searching ? context.appColors.surface : Colors.transparent,
         borderRadius: BorderRadius.circular(18),
         boxShadow: _searching ? AppShadows.card : null,
       ),
       child: Row(
         children: [
-          Icon(Symbols.search, size: 24, color: _searching ? AppColors.accent : AppColors.textPlaceholder),
+          Icon(Symbols.search, size: 24, color: _searching ? context.appColors.accent : context.appColors.textPlaceholder),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
               controller: _searchCtrl,
               onTap: () => setState(() => _searching = true),
               onChanged: (_) => setState(() {}),
-              style: AppText.medium(size: 18, color: _searching ? AppColors.textPrimary : AppColors.textPlaceholder),
+              style: AppText.medium(size: 18, color: _searching ? context.appColors.textPrimary : context.appColors.textPlaceholder),
               decoration: InputDecoration(
                 hintText: 'Search for chats',
-                hintStyle: TextStyle(color: AppColors.textPlaceholder),
+                hintStyle: TextStyle(color: context.appColors.textPlaceholder),
                 border: InputBorder.none,
                 isCollapsed: true,
                 contentPadding: const EdgeInsets.symmetric(vertical: 16),
@@ -128,7 +128,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
             Icon(icon, size: 26),
             const SizedBox(width: 16),
             Expanded(child: Text(label, style: AppText.medium(size: 18))),
-            Icon(Symbols.chevron_right, size: 26, color: AppColors.textPlaceholder),
+            Icon(Symbols.chevron_right, size: 26, color: context.appColors.textPlaceholder),
           ],
         ),
       ),
@@ -148,7 +148,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: AppColors.bg,
+        color: context.appColors.bg,
         borderRadius: BorderRadius.circular(20),
       ),
       child: ListView.separated(
@@ -157,7 +157,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         itemBuilder: (_, i) {
           final c = chats[i];
           return Material(
-            color: AppColors.surface,
+            color: context.appColors.surface,
             borderRadius: BorderRadius.circular(8),
             child: InkWell(
               borderRadius: BorderRadius.circular(8),
@@ -174,7 +174,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                       child: Text(c.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.body(size: 16, color: AppColors.textMuted)),
+                          style: AppText.body(size: 16, color: context.appColors.textMuted)),
                     ),
                     if (c.pinned) const Icon(Symbols.keep, size: 18),
                   ],
@@ -193,7 +193,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: BoxDecoration(
-          color: AppColors.divider,
+          color: context.appColors.divider,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.only(bottom: 22),
@@ -221,9 +221,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
         child: Row(
           children: [
-            Icon(icon, size: 24, color: danger ? AppColors.danger : AppColors.textPrimary),
+            Icon(icon, size: 24, color: danger ? context.appColors.danger : context.appColors.textPrimary),
             const SizedBox(width: 16),
-            Text(label, style: AppText.medium(size: 18, color: danger ? AppColors.danger : AppColors.textPrimary)),
+            Text(label, style: AppText.medium(size: 18, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
           ],
         ),
       ),
@@ -253,7 +253,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       context: context,
       builder: (_) => Dialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.appColors.surface,
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -262,9 +262,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
               Container(
                 width: 56,
                 height: 56,
-                decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: context.appColors.dangerBg, borderRadius: BorderRadius.circular(16)),
                 alignment: Alignment.center,
-                child: Icon(Symbols.delete, color: AppColors.danger, size: 28),
+                child: Icon(Symbols.delete, color: context.appColors.danger, size: 28),
               ),
               const SizedBox(height: 14),
               Text('Delete this chat?', style: AppText.medium(size: 20)),
@@ -272,7 +272,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
               Text(
                 '"${c.title}" and all its messages will be removed from this device.\nThis cannot be undone.',
                 textAlign: TextAlign.center,
-                style: AppText.body(size: 14, color: AppColors.textMuted, h: 1.45),
+                style: AppText.body(size: 14, color: context.appColors.textMuted, h: 1.45),
               ),
               const SizedBox(height: 22),
               Row(
@@ -286,7 +286,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                       child: Container(
                         height: 48,
                         decoration: BoxDecoration(
-                          color: AppColors.danger,
+                          color: context.appColors.danger,
                           borderRadius: BorderRadius.circular(24),
                         ),
                         alignment: Alignment.center,

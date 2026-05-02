@@ -9,7 +9,7 @@ class WelcomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
@@ -20,7 +20,7 @@ class WelcomePage extends StatelessWidget {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => context.go('/home'),
-                  child: Text('Skip', style: AppText.body(size: 15, color: AppColors.textPlaceholder)),
+                  child: Text('Skip', style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
                 ),
               ),
               const SizedBox(height: 16),
@@ -32,7 +32,7 @@ class WelcomePage extends StatelessWidget {
               const SizedBox(height: 10),
               Text('Pay providers directly. No middlemen, no markup.',
                   textAlign: TextAlign.center,
-                  style: AppText.body(size: 16, color: AppColors.textMuted, h: 1.4)),
+                  style: AppText.body(size: 16, color: context.appColors.textMuted, h: 1.4)),
               const SizedBox(height: 32),
               const _Feature(emoji: '🔒', title: 'Stays on device', body: 'Keys live in your device keystore. Never sent to us.'),
               const SizedBox(height: 12),
@@ -45,11 +45,11 @@ class WelcomePage extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Container(width: 24, height: 6, decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(3))),
+                  Container(width: 24, height: 6, decoration: BoxDecoration(color: context.appColors.accent, borderRadius: BorderRadius.circular(3))),
                   const SizedBox(width: 6),
-                  Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.divider, shape: BoxShape.circle)),
+                  Container(width: 6, height: 6, decoration: BoxDecoration(color: context.appColors.divider, shape: BoxShape.circle)),
                   const SizedBox(width: 6),
-                  Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.divider, shape: BoxShape.circle)),
+                  Container(width: 6, height: 6, decoration: BoxDecoration(color: context.appColors.divider, shape: BoxShape.circle)),
                 ],
               ),
             ],
@@ -72,7 +72,7 @@ class _Feature extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(12)),
             alignment: Alignment.center,
             child: Text(emoji, style: const TextStyle(fontSize: 18)),
           ),
@@ -83,7 +83,7 @@ class _Feature extends StatelessWidget {
               children: [
                 Text(title, style: AppText.medium(size: 16)),
                 const SizedBox(height: 2),
-                Text(body, style: AppText.body(size: 13, color: AppColors.textPlaceholder, h: 1.4)),
+                Text(body, style: AppText.body(size: 13, color: context.appColors.textPlaceholder, h: 1.4)),
               ],
             ),
           ),

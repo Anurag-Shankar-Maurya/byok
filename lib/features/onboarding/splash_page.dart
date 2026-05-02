@@ -32,7 +32,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Stack(
           children: [
@@ -45,7 +45,7 @@ class _SplashPageState extends ConsumerState<SplashPage> {
                   Text('BYOK', style: AppText.medium(size: 28)),
                   const SizedBox(height: 6),
                   Text('BRING YOUR OWN KEY',
-                      style: AppText.body(size: 14, color: AppColors.textPlaceholder)
+                      style: AppText.body(size: 14, color: context.appColors.textPlaceholder)
                           .copyWith(letterSpacing: 0.84)),
                 ],
               ),
@@ -103,7 +103,7 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: AppColors.accent.withValues(alpha: 0.3 + 0.7 * v),
+            color: context.appColors.accent.withValues(alpha: 0.3 + 0.7 * v),
             shape: BoxShape.circle,
           ),
         );

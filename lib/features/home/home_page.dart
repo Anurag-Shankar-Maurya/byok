@@ -46,7 +46,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     showDialog(
       context: context,
       builder: (_) => Dialog(
-        backgroundColor: AppColors.surface,
+        backgroundColor: context.appColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -56,7 +56,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               Container(
                 width: 84,
                 height: 84,
-                decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(22)),
+                decoration: BoxDecoration(color: context.appColors.dangerBg, borderRadius: BorderRadius.circular(22)),
                 alignment: Alignment.center,
                 child: const Text('🔑', style: TextStyle(fontSize: 38)),
               ),
@@ -66,7 +66,7 @@ class _HomePageState extends ConsumerState<HomePage> {
               Text(
                 'This model needs a $slug API key. Add one to start chatting — it takes about a minute.',
                 textAlign: TextAlign.center,
-                style: AppText.body(size: 14, color: AppColors.textMuted, h: 1.5),
+                style: AppText.body(size: 14, color: context.appColors.textMuted, h: 1.5),
               ),
               const SizedBox(height: 22),
               SizedBox(
@@ -99,7 +99,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       drawer: const ByokDrawer(),
       body: SafeArea(
         child: Column(
@@ -152,7 +152,7 @@ class _HomePageState extends ConsumerState<HomePage> {
           Text('How can I help?', style: AppText.medium(size: 22)),
           const SizedBox(height: 10),
           Text('Bring your own key. Pick a model. Chat.',
-              style: AppText.body(size: 14, color: AppColors.textPlaceholder)),
+              style: AppText.body(size: 14, color: context.appColors.textPlaceholder)),
           const SizedBox(height: 28),
           GridView.count(
             shrinkWrap: true,
@@ -187,7 +187,7 @@ class _Tile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Align(
           alignment: Alignment.centerLeft,
-          child: Text(text, style: AppText.body(size: 13, color: AppColors.textMuted)),
+          child: Text(text, style: AppText.body(size: 13, color: context.appColors.textMuted)),
         ),
       ),
     );

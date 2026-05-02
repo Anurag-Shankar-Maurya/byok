@@ -146,7 +146,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         c.modelId;
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       drawer: const ByokDrawer(),
       body: SafeArea(
         child: Column(
@@ -194,7 +194,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               children: [
                 Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.medium(size: 16)),
                 const SizedBox(height: 2),
-                Text(model, style: AppText.body(size: 11, color: AppColors.textPlaceholder)),
+                Text(model, style: AppText.body(size: 11, color: context.appColors.textPlaceholder)),
               ],
             ),
           ),
@@ -215,7 +215,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isUser ? AppColors.accent : AppColors.surface,
+          color: isUser ? context.appColors.accent : context.appColors.surface,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(18),
             topRight: const Radius.circular(18),
@@ -254,7 +254,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           child: Text(code.trimRight(), style: AppText.mono(size: 12, color: AppColors.codeText)),
         ));
       } else if (parts[i].isNotEmpty) {
-        children.add(Text(parts[i], style: AppText.body(size: 15, color: isUser ? Colors.white : AppColors.textPrimary, h: 1.4)));
+        children.add(Text(parts[i], style: AppText.body(size: 15, color: isUser ? Colors.white : context.appColors.textPrimary, h: 1.4)));
       }
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
@@ -269,8 +269,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.dangerBg,
-          border: Border.all(color: AppColors.dangerBorder),
+          color: context.appColors.dangerBg,
+          border: Border.all(color: context.appColors.dangerBorder),
           borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(18),
             topRight: Radius.circular(18),
@@ -284,13 +284,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             Row(
               children: [
                 const Text('⚠ '),
-                Flexible(child: Text(lines.first, style: AppText.medium(size: 14, color: AppColors.dangerText))),
+                Flexible(child: Text(lines.first, style: AppText.medium(size: 14, color: context.appColors.dangerText))),
               ],
             ),
             if (lines.length > 1) ...[
               const SizedBox(height: 6),
               Text(lines.sublist(1).join('\n'),
-                  style: AppText.body(size: 14, color: AppColors.dangerText2, h: 1.45)),
+                  style: AppText.body(size: 14, color: context.appColors.dangerText2, h: 1.45)),
             ],
             const SizedBox(height: 10),
             Wrap(
@@ -316,11 +316,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.dangerBorder),
+        border: Border.all(color: context.appColors.dangerBorder),
       ),
-      child: Text(label, style: AppText.medium(size: 13, color: AppColors.dangerText)),
+      child: Text(label, style: AppText.medium(size: 13, color: context.appColors.dangerText)),
     );
   }
 }

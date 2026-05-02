@@ -69,7 +69,7 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
   Widget build(BuildContext context) {
     final catalog = ref.watch(providerCatalogProvider).asData?.value;
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: context.appColors.bg,
       body: SafeArea(
         child: Column(
           children: [
@@ -98,13 +98,13 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: _testResult == 'Key works' ? AppColors.successBg : AppColors.dangerBg,
+                              color: _testResult == 'Key works' ? context.appColors.successBg : context.appColors.dangerBg,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(_testResult!,
                                 style: AppText.medium(
                                     size: 14,
-                                    color: _testResult == 'Key works' ? AppColors.success : AppColors.danger)),
+                                    color: _testResult == 'Key works' ? context.appColors.success : context.appColors.danger)),
                           ),
                         ],
                       ],
@@ -148,7 +148,7 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
       };
 
   Widget _label(String s) => Text(s.toUpperCase(),
-      style: AppText.medium(size: 13, color: AppColors.textPlaceholder).copyWith(letterSpacing: 0.78));
+      style: AppText.medium(size: 13, color: context.appColors.textPlaceholder).copyWith(letterSpacing: 0.78));
 
   Widget _providerGrid(ProviderCatalog cat) {
     final featured = cat.featured;
@@ -190,10 +190,10 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
       borderRadius: BorderRadius.circular(14),
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.appColors.surface,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppColors.accent : AppColors.dividerSoft,
+            color: selected ? context.appColors.accent : context.appColors.dividerSoft,
             width: selected ? 2 : 1,
           ),
           boxShadow: selected ? AppShadows.accentGlow : null,
@@ -218,9 +218,9 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.dividerSoft),
+        border: Border.all(color: context.appColors.dividerSoft),
       ),
       child: Row(
         children: [
@@ -245,7 +245,7 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
                 setState(() {});
               }
             },
-            child: Text('Paste', style: AppText.medium(size: 13, color: AppColors.accent)),
+            child: Text('Paste', style: AppText.medium(size: 13, color: context.appColors.accent)),
           ),
         ],
       ),
@@ -256,9 +256,9 @@ class _AddKeyPageState extends ConsumerState<AddKeyPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.dividerSoft),
+        border: Border.all(color: context.appColors.dividerSoft),
       ),
       child: TextField(
         controller: _labelCtrl,
@@ -301,7 +301,7 @@ class _AllProvidersSheetState extends State<_AllProvidersSheet> {
       expand: false,
       builder: (_, scroll) => Container(
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.appColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
@@ -316,7 +316,7 @@ class _AllProvidersSheetState extends State<_AllProvidersSheet> {
                   hintText: 'Search providers',
                   prefixIcon: const Icon(Symbols.search),
                   filled: true,
-                  fillColor: AppColors.bg,
+                  fillColor: context.appColors.bg,
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
                 ),
               ),

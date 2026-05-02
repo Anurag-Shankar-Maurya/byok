@@ -68,17 +68,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final settings = ref.read(settingsProvider).asData?.value;
     if (settings == null) return;
 
-    final providerSlug = c.modelId.split(':').first;
+    final keyId = c.modelId.split(':').first;
     final keys = ref.read(keysProvider).asData?.value ?? [];
-    final apiKey = keys.firstWhere((k) => k.providerSlug == providerSlug,
-        orElse: () => ApiKey(providerSlug: providerSlug, key: ''));
+    final apiKey = keys.firstWhere((k) => k.id == keyId,
+        orElse: () => ApiKey(id: '', providerSlug: '', key: ''));
     final catalog = ref.read(providerCatalogProvider).asData?.value;
-    final provider = catalog?.bySlug(providerSlug);
+    final provider = catalog?.bySlug(apiKey.providerSlug);
     if (provider == null || apiKey.key.isEmpty) {
       c.messages.add(Message(
         id: const Uuid().v4(),
         role: MessageRole.error,
-        content: 'No API key configured for $providerSlug. Add one in Settings.',
+        content: 'No API key found for this model. Add or re-add the provider in Settings.',
       ));
       await ref.read(chatsProvider.notifier).upsert(c);
       return;
@@ -141,7 +141,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final settings = ref.watch(settingsProvider).asData?.value;
     final modelName = settings?.models.firstWhere(
           (m) => m.id == c.modelId,
-          orElse: () => AiModel(id: c.modelId, name: c.modelId, providerSlug: c.modelId.split(':').first),
+          orElse: () => AiModel(id: c.modelId, name: c.modelId, keyId: '', providerSlug: ''),
         ).name ??
         c.modelId;
 

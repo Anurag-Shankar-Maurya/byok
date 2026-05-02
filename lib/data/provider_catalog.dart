@@ -54,15 +54,5 @@ class ProviderCatalog {
 }
 
 class DefaultModels {
-  // Curated default models per provider; user can extend later.
-  static List<AiModel> initial() => [
-        AiModel(id: 'qwen:qwen-code-flash', name: 'Qwen Code Flash', providerSlug: 'qwen', badge: 'FAST', price: '\$0.30 / 1M tokens'),
-        AiModel(id: 'openai:gpt-4o', name: 'GPT-4o', providerSlug: 'openai', price: '\$2.50 / 1M tokens'),
-        AiModel(id: 'openai:gpt-4o-mini', name: 'GPT-4o mini', providerSlug: 'openai', badge: 'FAST', price: '\$0.15 / 1M tokens'),
-        AiModel(id: 'anthropic:claude-3-5-sonnet-latest', name: 'Claude 3.5 Sonnet', providerSlug: 'anthropic', badge: 'SMART', price: '\$3.00 / 1M tokens'),
-        AiModel(id: 'anthropic:claude-3-haiku-20240307', name: 'Claude 3 Haiku', providerSlug: 'anthropic', badge: 'FAST', enabled: false),
-        AiModel(id: 'qwen:qwen2.5-coder', name: 'Qwen 2.5 Coder', providerSlug: 'qwen', price: '\$0.20 / 1M tokens'),
-        AiModel(id: 'mistral:mistral-large-latest', name: 'Mistral Large', providerSlug: 'mistral', enabled: false),
-        AiModel(id: 'google-gemini:gemini-1.5-pro', name: 'Gemini 1.5 Pro', providerSlug: 'google-gemini', enabled: false),
-      ];
+  static List<AiModel> initial() => [];
 }

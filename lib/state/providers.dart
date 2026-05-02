@@ -24,13 +24,13 @@ class KeysNotifier extends AsyncNotifier<List<ApiKey>> {
     state = AsyncData(await ref.read(keyRepoProvider).list());
   }
 
-  Future<void> delete(String slug) async {
-    await ref.read(keyRepoProvider).delete(slug);
+  Future<void> delete(String id) async {
+    await ref.read(keyRepoProvider).delete(id);
     state = AsyncData(await ref.read(keyRepoProvider).list());
   }
 
-  Future<void> setStatus(String slug, KeyStatus s) async {
-    await ref.read(keyRepoProvider).setStatus(slug, s);
+  Future<void> setStatus(String id, KeyStatus s) async {
+    await ref.read(keyRepoProvider).setStatus(id, s);
     state = AsyncData(await ref.read(keyRepoProvider).list());
   }
 }

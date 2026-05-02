@@ -19,13 +19,14 @@ class _SelectableModel {
 }
 
 class AddProviderPage extends ConsumerStatefulWidget {
-  final String? initialSlug;
-  const AddProviderPage({super.key, this.initialSlug});
+  final String? initialKeyId; // non-null = edit mode
+  const AddProviderPage({super.key, this.initialKeyId});
   @override
   ConsumerState<AddProviderPage> createState() => _AddProviderPageState();
 }
 
 class _AddProviderPageState extends ConsumerState<AddProviderPage> {
+  String? _keyId; // assigned on save (create) or loaded (edit)
   String? _slug;
   final _keyCtrl = TextEditingController();
   final _labelCtrl = TextEditingController();
@@ -40,10 +41,25 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
   List<_SelectableModel> _fetchedModels = [];
   bool _fuzzySearch = false;
 
+  bool get _isEditing => widget.initialKeyId != null;
+
   @override
   void initState() {
     super.initState();
-    _slug = widget.initialSlug ?? 'openai';
+    _slug = 'openai';
+    if (_isEditing) _loadExistingKey();
+  }
+
+  Future<void> _loadExistingKey() async {
+    final key = await ref.read(keyRepoProvider).getById(widget.initialKeyId!);
+    if (key == null || !mounted) return;
+    setState(() {
+      _keyId = key.id;
+      _slug = key.providerSlug;
+      _keyCtrl.text = key.key;
+      _labelCtrl.text = key.label ?? '';
+      _keyValid = key.status == KeyStatus.active ? true : null;
+    });
   }
 
   @override
@@ -104,15 +120,18 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
       _loadingModels = false;
       _modelsFetched = true;
       _fetchedModels = models
-          .map((m) => _SelectableModel(id: '${p.slug}:${m.id}', name: m.name, selected: true))
+          .map((m) => _SelectableModel(id: m.id, name: m.name, selected: true))
           .toList();
     });
   }
 
   Future<void> _save(ProviderCatalog cat) async {
     if (_slug == null || _keyCtrl.text.isEmpty) return;
+    final keyId = _keyId ?? _generateId();
+    _keyId = keyId;
     final status = _keyValid == true ? KeyStatus.active : KeyStatus.idle;
     await ref.read(keysProvider.notifier).save(ApiKey(
+          id: keyId,
           providerSlug: _slug!,
           key: _keyCtrl.text.trim(),
           label: _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim(),
@@ -123,14 +142,21 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
       if (settings != null) {
         final selected = _fetchedModels
             .where((m) => m.selected)
-            .map((m) => AiModel(id: m.id, name: m.name, providerSlug: _slug!, enabled: true))
+            .map((m) => AiModel(id: '$keyId:${m.id}', name: m.name, keyId: keyId, providerSlug: _slug!, enabled: true))
             .toList();
-        final existing = settings.models.where((m) => m.providerSlug != _slug).toList();
-        await ref.read(settingsProvider.notifier).save(settings.copyWith(models: [...existing, ...selected]));
+        final existing = settings.models.where((m) => m.keyId != keyId).toList();
+        final newDefault = selected.isNotEmpty && settings.defaultModelId.isEmpty ? selected.first.id : settings.defaultModelId;
+        await ref.read(settingsProvider.notifier).save(settings.copyWith(models: [...existing, ...selected], defaultModelId: newDefault));
       }
     }
     if (!mounted) return;
     context.pop();
+  }
+
+  String _generateId() {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final rand = now ^ now.hashCode;
+    return rand.toRadixString(16).padLeft(12, '0');
   }
 
   List<_SelectableModel> get _filteredModels {

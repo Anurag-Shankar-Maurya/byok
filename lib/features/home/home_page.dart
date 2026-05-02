@@ -28,11 +28,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     final settings = ref.read(settingsProvider).asData?.value;
     if (settings == null) return;
     final modelId = settings.defaultModelId;
-    final providerSlug = modelId.split(':').first;
+    final keyId = modelId.split(':').first;
     final keys = ref.read(keysProvider).asData?.value ?? [];
-    final hasKey = keys.any((k) => k.providerSlug == providerSlug);
+    final hasKey = keys.any((k) => k.id == keyId);
     if (!hasKey) {
-      _showNoKey(providerSlug);
+      _showNoKey(keyId);
       return;
     }
     final chat = await ref.read(chatsProvider.notifier).create(modelId, title: text.length > 30 ? '${text.substring(0, 30)}…' : text);

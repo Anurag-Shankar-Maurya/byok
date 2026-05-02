@@ -20,6 +20,7 @@ class ModelPickerSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).asData?.value;
+    final keys = ref.watch(keysProvider).asData?.value ?? [];
     if (settings == null) return const SizedBox.shrink();
     final enabled = settings.models.where((m) => m.enabled).toList();
 
@@ -61,7 +62,7 @@ class ModelPickerSheet extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                 child: Row(
                   children: [
-                    ProviderDot(slug: m.providerSlug, letter: m.providerSlug.substring(0, 1).toUpperCase(), size: 38),
+                    ProviderDot(slug: m.providerSlug, letter: m.providerSlug.isNotEmpty ? m.providerSlug[0].toUpperCase() : '?', size: 38),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
@@ -77,8 +78,16 @@ class ModelPickerSheet extends ConsumerWidget {
                             ],
                           ),
                           const SizedBox(height: 2),
-                          Text('${m.providerSlug}${m.price != null ? ' · ${m.price}' : ''}',
-                              style: AppText.caption()),
+                          Text(
+                            () {
+                              final key = keys.where((k) => k.id == m.keyId).firstOrNull;
+                              final keyName = key?.label?.isNotEmpty == true
+                                  ? key!.label!
+                                  : m.providerSlug;
+                              return '$keyName${m.price != null ? ' · ${m.price}' : ''}';
+                            }(),
+                            style: AppText.caption(),
+                          ),
                         ],
                       ),
                     ),
@@ -98,6 +107,10 @@ class ModelPickerSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+extension _FirstOrNull<T> on Iterable<T> {
+  T? get firstOrNull => isEmpty ? null : first;
 }
 
 class _ModelBadge extends StatelessWidget {

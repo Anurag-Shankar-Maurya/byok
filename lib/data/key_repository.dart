@@ -16,10 +16,11 @@ class KeyRepository {
     final out = <ApiKey>[];
     for (final e in all.entries) {
       if (!e.key.startsWith(_prefix)) continue;
-      final slug = e.key.substring(_prefix.length);
-      final m = (meta[slug] as Map?) ?? {};
+      final id = e.key.substring(_prefix.length);
+      final m = (meta[id] as Map?) ?? {};
       out.add(ApiKey(
-        providerSlug: slug,
+        id: id,
+        providerSlug: (m['providerSlug'] as String?) ?? id,
         key: e.value,
         label: m['label'] as String?,
         status: KeyStatus.values.firstWhere((s) => s.name == (m['status'] ?? 'idle'), orElse: () => KeyStatus.idle),
@@ -28,39 +29,39 @@ class KeyRepository {
     return out;
   }
 
-  Future<ApiKey?> get(String slug) async {
-    final v = await _secure.read(key: '$_prefix$slug');
+  Future<ApiKey?> getById(String id) async {
+    final v = await _secure.read(key: '$_prefix$id');
     if (v == null) return null;
-    final list = await this.list();
-    return list.firstWhere((k) => k.providerSlug == slug, orElse: () => ApiKey(providerSlug: slug, key: v));
+    final keys = await list();
+    return keys.firstWhere((k) => k.id == id, orElse: () => ApiKey(id: id, providerSlug: id, key: v));
   }
 
   Future<void> save(ApiKey k) async {
-    await _secure.write(key: '$_prefix${k.providerSlug}', value: k.key);
+    await _secure.write(key: '$_prefix${k.id}', value: k.key);
     final prefs = await SharedPreferences.getInstance();
     final metaRaw = prefs.getString(_metaKey);
     final meta = metaRaw == null ? <String, dynamic>{} : jsonDecode(metaRaw) as Map<String, dynamic>;
-    meta[k.providerSlug] = {'label': k.label, 'status': k.status.name};
+    meta[k.id] = {'providerSlug': k.providerSlug, 'label': k.label, 'status': k.status.name};
     await prefs.setString(_metaKey, jsonEncode(meta));
   }
 
-  Future<void> setStatus(String slug, KeyStatus status) async {
+  Future<void> setStatus(String id, KeyStatus status) async {
     final prefs = await SharedPreferences.getInstance();
     final metaRaw = prefs.getString(_metaKey);
     final meta = metaRaw == null ? <String, dynamic>{} : jsonDecode(metaRaw) as Map<String, dynamic>;
-    final m = ((meta[slug] as Map?) ?? {}).cast<String, dynamic>();
+    final m = ((meta[id] as Map?) ?? {}).cast<String, dynamic>();
     m['status'] = status.name;
-    meta[slug] = m;
+    meta[id] = m;
     await prefs.setString(_metaKey, jsonEncode(meta));
   }
 
-  Future<void> delete(String slug) async {
-    await _secure.delete(key: '$_prefix$slug');
+  Future<void> delete(String id) async {
+    await _secure.delete(key: '$_prefix$id');
     final prefs = await SharedPreferences.getInstance();
     final metaRaw = prefs.getString(_metaKey);
     if (metaRaw == null) return;
     final meta = jsonDecode(metaRaw) as Map<String, dynamic>;
-    meta.remove(slug);
+    meta.remove(id);
     await prefs.setString(_metaKey, jsonEncode(meta));
   }
 

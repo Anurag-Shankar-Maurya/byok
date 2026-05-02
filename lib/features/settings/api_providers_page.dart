@@ -55,7 +55,8 @@ class ApiProvidersPage extends ConsumerWidget {
                               apiKey: keys[i],
                               providerName: catalog?.bySlug(keys[i].providerSlug)?.displayName ?? keys[i].providerSlug,
                               last: i == keys.length - 1,
-                              onTap: () => context.push('/settings/keys/add?provider=${keys[i].providerSlug}'),
+                              onTap: () => context.push('/settings/keys/add?keyId=${keys[i].id}'),
+                              onDelete: () => _confirmDelete(context, ref, keys[i]),
                             ),
                         ],
                       ),
@@ -76,6 +77,44 @@ class ApiProvidersPage extends ConsumerWidget {
       ),
     );
   }
+
+  void _confirmDelete(BuildContext context, WidgetRef ref, ApiKey key) {
+    showDialog(
+      context: context,
+      builder: (_) => AlertDialog(
+        backgroundColor: context.appColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        title: Text('Remove key?', style: AppText.medium(size: 17)),
+        content: Text(
+          'This will also remove all models associated with this key.',
+          style: AppText.body(size: 14, h: 1.4),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: AppText.medium(size: 14, color: context.appColors.textPlaceholder)),
+          ),
+          TextButton(
+            onPressed: () async {
+              Navigator.pop(context);
+              await ref.read(keysProvider.notifier).delete(key.id);
+              final settings = ref.read(settingsProvider).asData?.value;
+              if (settings != null) {
+                final updatedModels = settings.models.where((m) => m.keyId != key.id).toList();
+                final newDefault = updatedModels.isNotEmpty ? updatedModels.first.id : '';
+                final updatedDefault = updatedModels.any((m) => m.id == settings.defaultModelId)
+                    ? settings.defaultModelId
+                    : newDefault;
+                await ref.read(settingsProvider.notifier).save(
+                    settings.copyWith(models: updatedModels, defaultModelId: updatedDefault));
+              }
+            },
+            child: Text('Remove', style: AppText.medium(size: 14, color: context.appColors.danger)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _KeyRow extends StatelessWidget {
@@ -83,18 +122,27 @@ class _KeyRow extends StatelessWidget {
   final String providerName;
   final bool last;
   final VoidCallback onTap;
-  const _KeyRow({required this.apiKey, required this.providerName, this.last = false, required this.onTap});
+  final VoidCallback onDelete;
+  const _KeyRow({
+    required this.apiKey,
+    required this.providerName,
+    this.last = false,
+    required this.onTap,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final hasLabel = apiKey.label?.isNotEmpty == true;
     return InkWell(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter))),
+        decoration: BoxDecoration(
+            border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter))),
         child: Row(
           children: [
-            ProviderDot(slug: apiKey.providerSlug, letter: providerName.substring(0, 1).toUpperCase()),
+            ProviderDot(slug: apiKey.providerSlug, letter: providerName[0].toUpperCase()),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -102,15 +150,30 @@ class _KeyRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Flexible(child: Text(providerName, style: AppText.medium(size: 16))),
+                      Flexible(
+                        child: Text(
+                          hasLabel ? apiKey.label! : providerName,
+                          style: AppText.medium(size: 16),
+                        ),
+                      ),
                       const SizedBox(width: 8),
                       _statusBadge(context, apiKey.status),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  Text(apiKey.masked, style: AppText.mono(size: 13, color: context.appColors.textPlaceholder), overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 2),
+                  if (hasLabel)
+                    Text(providerName,
+                        style: AppText.caption().copyWith(color: context.appColors.textPlaceholder)),
+                  Text(apiKey.masked,
+                      style: AppText.mono(size: 13, color: context.appColors.textPlaceholder),
+                      overflow: TextOverflow.ellipsis),
                 ],
               ),
+            ),
+            IconButton(
+              icon: Icon(Symbols.delete_outline, size: 20, color: context.appColors.textPlaceholder),
+              onPressed: onDelete,
+              tooltip: 'Remove',
             ),
             Icon(Symbols.chevron_right, color: context.appColors.textPlaceholder),
           ],

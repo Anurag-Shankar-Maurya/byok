@@ -37,46 +37,54 @@ class ChatProvider {
 }
 
 class ApiKey {
+  final String id; // unique UUID per key entry
   final String providerSlug;
-  final String key; // raw, only kept transiently in memory
+  final String key;
   final String? label;
   final KeyStatus status;
-  ApiKey({required this.providerSlug, required this.key, this.label, this.status = KeyStatus.idle});
+  ApiKey({required this.id, required this.providerSlug, required this.key, this.label, this.status = KeyStatus.idle});
 
   String get masked {
     if (key.length < 8) return '••••';
     return '${key.substring(0, 3)}${'•' * 19}${key.substring(key.length - 3)}';
   }
 
+  String get displayName => label?.isNotEmpty == true ? label! : providerSlug;
+
   ApiKey copyWith({String? key, String? label, KeyStatus? status}) =>
-      ApiKey(providerSlug: providerSlug, key: key ?? this.key, label: label ?? this.label, status: status ?? this.status);
+      ApiKey(id: id, providerSlug: providerSlug, key: key ?? this.key, label: label ?? this.label, status: status ?? this.status);
 }
 
 enum KeyStatus { idle, active, error }
 
 class AiModel {
-  final String id; // provider slug + ':' + model id
+  final String id; // keyId + ':' + raw model id
   final String name;
-  final String providerSlug;
-  final String? badge; // FAST / SMART
+  final String keyId; // references ApiKey.id
+  final String providerSlug; // for adapter/catalog lookup
+  final String? badge;
   final String? price;
   final bool enabled;
 
   AiModel({
     required this.id,
     required this.name,
+    required this.keyId,
     required this.providerSlug,
     this.badge,
     this.price,
     this.enabled = true,
   });
 
+  String get rawModelId => id.contains(':') ? id.split(':').sublist(1).join(':') : id;
+
   AiModel copyWith({bool? enabled}) =>
-      AiModel(id: id, name: name, providerSlug: providerSlug, badge: badge, price: price, enabled: enabled ?? this.enabled);
+      AiModel(id: id, name: name, keyId: keyId, providerSlug: providerSlug, badge: badge, price: price, enabled: enabled ?? this.enabled);
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
+        'keyId': keyId,
         'providerSlug': providerSlug,
         'badge': badge,
         'price': price,
@@ -86,7 +94,8 @@ class AiModel {
   factory AiModel.fromJson(Map<String, dynamic> j) => AiModel(
         id: j['id'],
         name: j['name'],
-        providerSlug: j['providerSlug'],
+        keyId: j['keyId'] ?? j['providerSlug'] ?? '',
+        providerSlug: j['providerSlug'] ?? '',
         badge: j['badge'],
         price: j['price'],
         enabled: j['enabled'] ?? true,

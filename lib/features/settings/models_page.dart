@@ -42,7 +42,7 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
   Map<String, List<AiModel>> _grouped(List<AiModel> models) {
     final map = <String, List<AiModel>>{};
     for (final m in models) {
-      if (_matches(m)) map.putIfAbsent(m.providerSlug, () => []).add(m);
+      if (_matches(m)) map.putIfAbsent(m.keyId, () => []).add(m);
     }
     return map;
   }
@@ -54,8 +54,8 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
     final keys = ref.watch(keysProvider).asData?.value ?? [];
     if (settings == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
 
-    final addedSlugs = keys.map((k) => k.providerSlug).toSet();
-    final availableModels = settings.models.where((m) => addedSlugs.contains(m.providerSlug)).toList();
+    final addedKeyIds = keys.map((k) => k.id).toSet();
+    final availableModels = settings.models.where((m) => addedKeyIds.contains(m.keyId)).toList();
     final grouped = _grouped(availableModels);
 
     return Scaffold(
@@ -93,19 +93,27 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                           children: [
                             for (final entry in grouped.entries) ...[
-                              _GroupHeader(
-                                providerSlug: entry.key,
-                                models: entry.value,
-                                displayName: catalog?.bySlug(entry.key)?.displayName ?? entry.key,
-                                defaultModelId: settings.defaultModelId,
-                                onSelectAll: (selectAll) async {
-                                  final updated = settings.models.map((m) {
-                                    if (m.providerSlug != entry.key) return m;
-                                    return m.copyWith(enabled: selectAll);
-                                  }).toList();
-                                  await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
-                                },
-                              ),
+                              () {
+                                final keyId = entry.key;
+                                final apiKey = keys.where((k) => k.id == keyId).firstOrNull;
+                                final providerName = catalog?.bySlug(apiKey?.providerSlug ?? '')?.displayName
+                                    ?? apiKey?.providerSlug ?? keyId;
+                                final label = apiKey?.label?.isNotEmpty == true ? apiKey!.label! : null;
+                                return _GroupHeader(
+                                  providerSlug: apiKey?.providerSlug ?? '',
+                                  models: entry.value,
+                                  displayName: label ?? providerName,
+                                  subtitle: label != null ? providerName : null,
+                                  defaultModelId: settings.defaultModelId,
+                                  onSelectAll: (selectAll) async {
+                                    final updated = settings.models.map((m) {
+                                      if (m.keyId != keyId) return m;
+                                      return m.copyWith(enabled: selectAll);
+                                    }).toList();
+                                    await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
+                                  },
+                                );
+                              }(),
                               CardBox(
                                 child: Column(
                                   children: [
@@ -224,6 +232,7 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
 class _GroupHeader extends StatelessWidget {
   final String providerSlug;
   final String displayName;
+  final String? subtitle;
   final List<AiModel> models;
   final String? defaultModelId;
   final ValueChanged<bool> onSelectAll;
@@ -231,6 +240,7 @@ class _GroupHeader extends StatelessWidget {
   const _GroupHeader({
     required this.providerSlug,
     required this.displayName,
+    this.subtitle,
     required this.models,
     required this.defaultModelId,
     required this.onSelectAll,
@@ -245,13 +255,25 @@ class _GroupHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
       child: Row(
         children: [
-          ProviderDot(slug: providerSlug, letter: providerSlug[0].toUpperCase(), size: 22, radius: 6),
+          ProviderDot(
+            slug: providerSlug,
+            letter: providerSlug.isNotEmpty ? providerSlug[0].toUpperCase() : '?',
+            size: 22,
+            radius: 6,
+          ),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(
-              displayName,
-              style: AppText.medium(size: 13, color: context.appColors.textPlaceholder)
-                  .copyWith(letterSpacing: 0.5),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  displayName,
+                  style: AppText.medium(size: 13, color: context.appColors.textPlaceholder)
+                      .copyWith(letterSpacing: 0.5),
+                ),
+                if (subtitle != null)
+                  Text(subtitle!, style: AppText.caption()),
+              ],
             ),
           ),
           Text('$enabledCount / ${models.length}',
@@ -327,4 +349,8 @@ class _ModelRow extends StatelessWidget {
       ),
     );
   }
+}
+
+extension _FirstOrNull<T> on Iterable<T> {
+  T? get firstOrNull => isEmpty ? null : first;
 }

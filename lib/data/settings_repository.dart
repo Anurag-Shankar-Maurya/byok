@@ -15,7 +15,7 @@ class AppSettings {
     this.themeMode = ThemeMode.light,
     this.accentIndex = 0,
     this.textScale = 1.0,
-    this.defaultModelId = 'qwen:qwen-code-flash',
+    this.defaultModelId = '',
     this.models = const [],
     this.systemPrompt = 'You are a concise senior engineer.\nDefault to runnable code.\nWhen showing a command, prefer POSIX shell.\nIf a question is ambiguous, ask one clarifying question first.',
   });
@@ -50,7 +50,7 @@ class SettingsRepository {
       themeMode: ThemeMode.values.firstWhere((m) => m.name == j['themeMode'], orElse: () => ThemeMode.light),
       accentIndex: j['accentIndex'] ?? 0,
       textScale: (j['textScale'] as num?)?.toDouble() ?? 1.0,
-      defaultModelId: j['defaultModelId'] ?? 'qwen:qwen-code-flash',
+      defaultModelId: j['defaultModelId'] ?? '',
       models: ((j['models'] as List?) ?? initialModels.map((m) => m.toJson()).toList())
           .map((e) => AiModel.fromJson(e as Map<String, dynamic>))
           .toList(),

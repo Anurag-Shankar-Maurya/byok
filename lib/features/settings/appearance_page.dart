@@ -24,11 +24,11 @@ class AppearancePage extends ConsumerWidget {
                   const SectionLabel('Theme'),
                   Row(
                     children: [
-                      _themeCard(context, ref, 'Light', ThemeMode.light, AppColors.bg, settings.themeMode == ThemeMode.light),
+                      _themeCard(context, ref, 'Light', ThemeMode.light, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.light),
                       const SizedBox(width: 10),
                       _themeCard(context, ref, 'Dark', ThemeMode.dark, const Color(0xFF1A1A1C), settings.themeMode == ThemeMode.dark),
                       const SizedBox(width: 10),
-                      _themeCard(context, ref, 'System', ThemeMode.system, AppColors.bg, settings.themeMode == ThemeMode.system, gradient: true),
+                      _themeCard(context, ref, 'System', ThemeMode.system, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.system, gradient: true),
                     ],
                   ),
                   const SectionLabel('Accent'),
@@ -152,7 +152,7 @@ class AppearancePage extends ConsumerWidget {
                 height: 86,
                 decoration: BoxDecoration(
                   gradient: gradient
-                      ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.bg, Color(0xFF1A1A1C)])
+                      ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF0F0F0), Color(0xFF1A1A1C)])
                       : null,
                   color: gradient ? null : bg,
                   borderRadius: BorderRadius.circular(10),

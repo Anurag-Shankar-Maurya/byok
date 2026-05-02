@@ -94,12 +94,12 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
               onTap: () => setState(() => _searching = true),
               onChanged: (_) => setState(() {}),
               style: AppText.medium(size: 18, color: _searching ? AppColors.textPrimary : AppColors.textPlaceholder),
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Search for chats',
                 hintStyle: TextStyle(color: AppColors.textPlaceholder),
                 border: InputBorder.none,
                 isCollapsed: true,
-                contentPadding: EdgeInsets.symmetric(vertical: 16),
+                contentPadding: const EdgeInsets.symmetric(vertical: 16),
               ),
             ),
           ),
@@ -128,7 +128,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
             Icon(icon, size: 26),
             const SizedBox(width: 16),
             Expanded(child: Text(label, style: AppText.medium(size: 18))),
-            const Icon(Symbols.chevron_right, size: 26, color: AppColors.textPlaceholder),
+            Icon(Symbols.chevron_right, size: 26, color: AppColors.textPlaceholder),
           ],
         ),
       ),
@@ -192,9 +192,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       context: context,
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.divider,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.only(bottom: 22),
         child: Column(
@@ -264,7 +264,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                 height: 56,
                 decoration: BoxDecoration(color: AppColors.dangerBg, borderRadius: BorderRadius.circular(16)),
                 alignment: Alignment.center,
-                child: const Icon(Symbols.delete, color: AppColors.danger, size: 28),
+                child: Icon(Symbols.delete, color: AppColors.danger, size: 28),
               ),
               const SizedBox(height: 14),
               Text('Delete this chat?', style: AppText.medium(size: 20)),

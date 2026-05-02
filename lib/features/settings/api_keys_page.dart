@@ -29,7 +29,7 @@ class ApiKeysPage extends ConsumerWidget {
                     decoration: BoxDecoration(color: AppColors.infoBg, borderRadius: BorderRadius.circular(12)),
                     child: Row(
                       children: [
-                        const Icon(Symbols.lock, size: 18, color: AppColors.infoText),
+                        Icon(Symbols.lock, size: 18, color: AppColors.infoText),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Text(
@@ -91,7 +91,7 @@ class _KeyRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: AppColors.dividerSofter))),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: AppColors.dividerSofter))),
         child: Row(
           children: [
             ProviderDot(slug: apiKey.providerSlug, letter: providerName.substring(0, 1).toUpperCase()),
@@ -112,7 +112,7 @@ class _KeyRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Symbols.chevron_right, color: AppColors.textPlaceholder),
+            Icon(Symbols.chevron_right, color: AppColors.textPlaceholder),
           ],
         ),
       ),
@@ -121,9 +121,9 @@ class _KeyRow extends StatelessWidget {
 
   Widget _statusBadge(KeyStatus s) {
     return switch (s) {
-      KeyStatus.active => const StatusBadge(text: 'Active', bg: AppColors.successBg, fg: AppColors.success),
-      KeyStatus.error => const StatusBadge(text: 'Invalid', bg: AppColors.dangerBg, fg: AppColors.danger),
-      KeyStatus.idle => const StatusBadge(text: 'Idle', bg: AppColors.bg, fg: AppColors.textPlaceholder),
+      KeyStatus.active => StatusBadge(text: 'Active', bg: AppColors.successBg, fg: AppColors.success),
+      KeyStatus.error => StatusBadge(text: 'Invalid', bg: AppColors.dangerBg, fg: AppColors.danger),
+      KeyStatus.idle => StatusBadge(text: 'Idle', bg: AppColors.bg, fg: AppColors.textPlaceholder),
     };
   }
 }

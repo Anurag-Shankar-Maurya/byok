@@ -24,9 +24,9 @@ class ModelPickerSheet extends ConsumerWidget {
     final enabled = settings.models.where((m) => m.enabled).toList();
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: const EdgeInsets.only(bottom: 32),
       child: Column(
@@ -86,7 +86,7 @@ class ModelPickerSheet extends ConsumerWidget {
                       Container(
                         width: 24,
                         height: 24,
-                        decoration: const BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: AppColors.accent, shape: BoxShape.circle),
                         alignment: Alignment.center,
                         child: const Icon(Icons.check, size: 14, color: Colors.white),
                       ),

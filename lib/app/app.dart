@@ -11,23 +11,31 @@ class ByokApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).asData?.value;
     final accent = ref.watch(accentColorProvider);
-    final base = ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.light);
-    final dark = ColorScheme.fromSeed(seedColor: accent, brightness: Brightness.dark);
+    final mode = settings?.themeMode ?? ThemeMode.light;
+    final platformBrightness = MediaQuery.platformBrightnessOf(context);
+    final brightness = switch (mode) {
+      ThemeMode.light => Brightness.light,
+      ThemeMode.dark => Brightness.dark,
+      ThemeMode.system => platformBrightness,
+    };
+
+    AppColors.apply(brightness: brightness, accentColor: accent);
+
+    final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
+    final theme = ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: AppColors.bg,
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+    );
+
     return MaterialApp.router(
       title: 'BYOK',
-      themeMode: settings?.themeMode ?? ThemeMode.light,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: base,
-        scaffoldBackgroundColor: AppColors.bg,
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: dark,
-        scaffoldBackgroundColor: const Color(0xFF111114),
-      ),
+      themeMode: ThemeMode.light,
+      theme: theme,
+      darkTheme: theme,
       builder: (context, child) {
         final scale = settings?.textScale ?? 1.0;
         return MediaQuery(

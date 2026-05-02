@@ -300,9 +300,9 @@ class _AllProvidersSheetState extends State<_AllProvidersSheet> {
       minChildSize: 0.4,
       expand: false,
       builder: (_, scroll) => Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surface,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           children: [

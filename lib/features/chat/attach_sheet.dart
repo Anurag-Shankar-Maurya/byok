@@ -17,9 +17,9 @@ class AttachSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: const EdgeInsets.only(bottom: 32),
       child: Column(
@@ -43,7 +43,7 @@ class AttachSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Divider(height: 1, color: AppColors.dividerSofter, indent: 20, endIndent: 20),
+          Divider(height: 1, color: AppColors.dividerSofter, indent: 20, endIndent: 20),
           const SizedBox(height: 4),
           _Row(icon: Symbols.edit, title: 'Continue from clipboard', subtitle: 'Paste 1.2k characters'),
           _Row(icon: Symbols.chat_bubble_outline, title: 'Reply with template', subtitle: 'Choose from saved prompts'),

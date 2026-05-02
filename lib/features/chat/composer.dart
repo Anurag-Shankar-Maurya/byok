@@ -20,7 +20,7 @@ class Composer extends ConsumerWidget {
         );
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: const BoxDecoration(color: AppColors.bg),
+      decoration: BoxDecoration(color: AppColors.bg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -66,7 +66,7 @@ class Composer extends ConsumerWidget {
                                 style: AppText.medium(size: 13, color: AppColors.textMuted),
                               ),
                               const SizedBox(width: 4),
-                              const Icon(Symbols.expand_more, size: 18, color: AppColors.textMuted),
+                              Icon(Symbols.expand_more, size: 18, color: AppColors.textMuted),
                             ],
                           ),
                         ),

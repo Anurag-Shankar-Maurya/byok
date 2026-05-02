@@ -66,7 +66,7 @@ class FirstKeyPage extends ConsumerWidget {
                                     ],
                                   ),
                                 ),
-                                const Icon(Symbols.chevron_right, size: 22, color: AppColors.textPlaceholder),
+                                Icon(Symbols.chevron_right, size: 22, color: AppColors.textPlaceholder),
                               ],
                             ),
                           ),

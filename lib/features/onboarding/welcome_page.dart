@@ -47,9 +47,9 @@ class WelcomePage extends StatelessWidget {
                 children: [
                   Container(width: 24, height: 6, decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(3))),
                   const SizedBox(width: 6),
-                  Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.divider, shape: BoxShape.circle)),
+                  Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.divider, shape: BoxShape.circle)),
                   const SizedBox(width: 6),
-                  Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.divider, shape: BoxShape.circle)),
+                  Container(width: 6, height: 6, decoration: BoxDecoration(color: AppColors.divider, shape: BoxShape.circle)),
                 ],
               ),
             ],

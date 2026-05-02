@@ -77,7 +77,7 @@ class _ModelRow extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          border: last ? null : const Border(bottom: BorderSide(color: AppColors.dividerSofter)),
+          border: last ? null : Border(bottom: BorderSide(color: AppColors.dividerSofter)),
         ),
         child: Row(
           children: [
@@ -92,7 +92,7 @@ class _ModelRow extends StatelessWidget {
                       Flexible(child: Text(model.name, style: AppText.medium(size: 15))),
                       if (isDefault) ...[
                         const SizedBox(width: 6),
-                        const StatusBadge(text: 'DEFAULT', bg: AppColors.accent, fg: Colors.white),
+                        StatusBadge(text: 'DEFAULT', bg: AppColors.accent, fg: Colors.white),
                       ],
                     ],
                   ),

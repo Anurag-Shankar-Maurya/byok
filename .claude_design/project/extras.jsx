@@ -155,7 +155,15 @@ function ActiveChat() {
       </div>
 
       {/* messages */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 120, bottom: 169, padding: "10px 16px", overflow: "hidden" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 120, bottom: 169, padding: "10px 16px", overflowY: "auto" }}>
+        {/*
+          SCROLL BEHAVIOR:
+          1. If User Msg + AI Msg fit in viewport: Scroll User Msg to top.
+          2. If they don't fit, but AI Msg fits: Scroll so AI Msg bottom aligns with viewport bottom 
+             (showing the end of the long User Msg).
+          3. If AI Msg is taller than viewport: Scroll AI Msg top to viewport top 
+             (so the user can start reading from the beginning).
+        */}
         <div style={{ textAlign: "center", fontSize: 11, color: "#8E8E8E", margin: "8px 0 16px", letterSpacing: "0.04em" }}>TODAY · 10:34</div>
 
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>

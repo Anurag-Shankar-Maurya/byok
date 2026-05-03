@@ -25,11 +25,10 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _send(String text) async {
-    final settings = ref.read(settingsProvider).asData?.value;
-    if (settings == null) return;
+    final settings = await ref.read(settingsProvider.future);
     final modelId = settings.defaultModelId;
     final keyId = modelId.split(':').first;
-    final keys = ref.read(keysProvider).asData?.value ?? [];
+    final keys = await ref.read(keysProvider.future);
     final hasKey = keys.any((k) => k.id == keyId);
     if (!hasKey) {
       _showNoKey(keyId);

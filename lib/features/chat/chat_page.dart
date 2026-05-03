@@ -66,15 +66,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _streamReply() async {
     final c = _chat();
     if (c == null) return;
-    final settings = ref.read(settingsProvider).asData?.value;
-    if (settings == null) return;
+
+    // Await all async providers so we don't read empty/null while still loading
+    final settings = await ref.read(settingsProvider.future);
+    final keys = await ref.read(keysProvider.future);
+    final catalog = await ref.read(providerCatalogProvider.future);
 
     final keyId = c.modelId.split(':').first;
-    final keys = await ref.read(keysProvider.notifier).refresh();
     final apiKey = keys.firstWhere((k) => k.id == keyId,
         orElse: () => ApiKey(id: '', providerSlug: '', key: ''));
-    final catalog = ref.read(providerCatalogProvider).asData?.value;
-    final provider = catalog?.bySlug(apiKey.providerSlug);
+    final provider = catalog.bySlug(apiKey.providerSlug);
+
     if (provider == null || apiKey.key.isEmpty) {
       c.messages.add(Message(
         id: const Uuid().v4(),
@@ -140,6 +142,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(keysProvider);
     final c = _chat();
     if (c == null) return const Scaffold(body: Center(child: Text('Chat not found')));
     final settings = ref.watch(settingsProvider).asData?.value;

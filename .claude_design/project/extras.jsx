@@ -157,13 +157,36 @@ function ActiveChat() {
       {/* messages */}
       <div style={{ position: "absolute", left: 0, right: 0, top: 120, bottom: 169, padding: "10px 16px", overflowY: "auto" }}>
         {/*
-          SCROLL BEHAVIOR:
-          Trigger auto-scroll immediately when the user sends a message (do not wait for AI reply):
-          1. If User Msg (+ streaming AI Msg) fit in viewport: Scroll the screen so the top of the User Msg bubble is exactly at the top of the viewport.
-          2. If they don't fit, but AI Msg fits: Scroll so AI Msg bottom aligns with viewport bottom 
-             (showing the end of the long User Msg).
-          3. If AI Msg is taller than viewport: Scroll AI Msg top to viewport top 
-             (so the user can start reading from the beginning).
+          SCROLL BEHAVIOR
+
+          Auto-scroll fires the moment the user sends a message — do not wait
+          for the AI reply. Behavior is then governed by a single rule:
+
+            The TOP of the latest user message should sit at the TOP of the
+            viewport, UNLESS doing so would push the AI reply's bottom past
+            the viewport's bottom — in which case pin the AI reply's BOTTOM
+            to the viewport's BOTTOM instead (the user message scrolls off
+            the top).
+
+          The three cases this produces:
+
+            1. Just sent (no reply yet): user-msg top = viewport top.
+               Blank space may sit below it.
+            2. User msg + full AI reply fit in the viewport: auto-scroll
+               lands with the user-msg top at the viewport top (blank space
+               below the AI is allowed). The user can also manually scroll
+               DOWN until the user-msg bubble's top exactly touches the
+               viewport's top — and no further. They cannot drag past that
+               point to reveal extra blank space below the AI reply.
+            3. User msg + AI reply are taller than the viewport: AI reply's
+               bottom = viewport bottom; the user message has scrolled up
+               and partially or fully off-screen. No blank space below.
+          
+          This ensures the user message is always visible and easily referenced,
+          while maximizing the visible portion of the AI reply.
+          It also prevents the common issue of over-scrolling
+          where the user drags the conversation too far up and loses sight of 
+          their latest message.
         */}
         <div style={{ textAlign: "center", fontSize: 11, color: "#8E8E8E", margin: "8px 0 16px", letterSpacing: "0.04em" }}>TODAY · 10:34</div>
 

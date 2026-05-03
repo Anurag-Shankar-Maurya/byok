@@ -22,7 +22,11 @@ class ChatPage extends ConsumerStatefulWidget {
 class _ChatPageState extends ConsumerState<ChatPage> {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
+  final _viewportKey = GlobalKey();
+  final _lastUserKey = GlobalKey();
+  final _lastAiKey = GlobalKey();
   bool _streaming = false;
+  double _bottomSlack = 0;
 
   @override
   void initState() {
@@ -31,6 +35,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       final params = GoRouterState.of(context).uri.queryParameters;
       if (params['send'] == '1') {
         _maybeStreamLastUserMessage();
+      } else {
+        _applyScrollRule(animate: false);
       }
     });
   }
@@ -60,6 +66,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (c == null) return;
     c.messages.add(Message(id: const Uuid().v4(), role: MessageRole.user, content: text));
     await ref.read(chatsProvider.notifier).upsert(c);
+    FocusManager.instance.primaryFocus?.unfocus();
+    _applyScrollRule();
     await _streamReply();
   }
 
@@ -124,7 +132,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           assistant.content += chunk.deltaText!;
           await ref.read(chatsProvider.notifier).upsert(c);
           if (mounted) setState(() {});
-          _scrollToEnd();
+          _adjustBottomSlack();
         }
         if (chunk.done) break;
       }
@@ -135,9 +143,66 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     await ref.read(chatsProvider.notifier).upsert(c);
   }
 
-  void _scrollToEnd() {
-    if (!_scroll.hasClients) return;
-    _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+  void _adjustBottomSlack() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final viewportCtx = _viewportKey.currentContext;
+      final userCtx = _lastUserKey.currentContext;
+      if (viewportCtx == null || userCtx == null) return;
+      final vBox = viewportCtx.findRenderObject() as RenderBox;
+      final uBox = userCtx.findRenderObject() as RenderBox;
+      final vTopY = vBox.localToGlobal(Offset.zero).dy;
+      final vH = vBox.size.height;
+      final uTopY = uBox.localToGlobal(Offset.zero).dy;
+      final totalContent = _scroll.position.maxScrollExtent + vH;
+      final userTopInContent = _scroll.offset + (uTopY - vTopY);
+      final naturalAfterUser = totalContent - userTopInContent - _bottomSlack;
+      final desiredSlack = (vH - naturalAfterUser).clamp(0.0, vH);
+      if ((desiredSlack - _bottomSlack).abs() > 0.5) {
+        setState(() => _bottomSlack = desiredSlack);
+      }
+    });
+  }
+
+  Future<void> _applyScrollRule({bool animate = true}) async {
+    // Step 1: pump the bottom slack to a full viewport's worth of padding
+    // BEFORE we try to find the user-msg key. This guarantees that no matter
+    // where the user message sits in the content, there is always enough room
+    // below it for it to be scrolled to the viewport top.
+    final vH = MediaQuery.of(context).size.height;
+    if ((_bottomSlack - vH).abs() > 0.5) {
+      setState(() => _bottomSlack = vH);
+    }
+    await WidgetsBinding.instance.endOfFrame;
+
+    // Step 2: force ListView.builder to realize the last user message by
+    // jumping to maxScrollExtent until its key resolves (or we give up).
+    for (int i = 0; i < 60; i++) {
+      if (!mounted || !_scroll.hasClients) return;
+      if (_lastUserKey.currentContext != null) break;
+      final m = _scroll.position.maxScrollExtent;
+      if (m > 0 && _scroll.offset < m) _scroll.jumpTo(m);
+      await WidgetsBinding.instance.endOfFrame;
+    }
+    final userCtx = _lastUserKey.currentContext;
+    if (userCtx == null || !mounted || !_scroll.hasClients) return;
+
+    // Step 3: align the user message's top to the viewport top.
+    if (animate) {
+      await Scrollable.ensureVisible(
+        userCtx,
+        alignment: 0.0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    } else {
+      await Scrollable.ensureVisible(userCtx, alignment: 0.0);
+    }
+
+    // Step 4: trim slack down to the natural value so manual-scroll bounds
+    // match the spec (max scroll = user-msg top at vp top in cases 1/2;
+    // max scroll = AI bottom at vp bottom in case 3).
+    _adjustBottomSlack();
   }
 
   @override
@@ -160,24 +225,44 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           children: [
             _topBar(c.title, modelName),
             Expanded(
-              child: ListView.builder(
-                controller: _scroll,
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                itemCount: c.messages.length + 1,
-                itemBuilder: (_, i) {
-                  if (i == 0) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: Center(
-                        child: Text('TODAY · ${TimeOfDay.fromDateTime(c.createdAt).format(context)}',
-                            style: AppText.caption().copyWith(letterSpacing: 0.5)),
-                      ),
+              child: LayoutBuilder(builder: (ctx, constraints) {
+                int? lastUserIdx;
+                int? lastAiIdx;
+                for (var k = 0; k < c.messages.length; k++) {
+                  final r = c.messages[k].role;
+                  if (r == MessageRole.user) lastUserIdx = k;
+                  if (r == MessageRole.assistant) lastAiIdx = k;
+                }
+                return ListView.builder(
+                  key: _viewportKey,
+                  controller: _scroll,
+                  physics: const ClampingScrollPhysics(),
+                  // Bottom slack ensures the last user msg can always reach the viewport top,
+                  // even when total content is shorter than the viewport.
+                  padding: EdgeInsets.fromLTRB(16, 12, 16, _bottomSlack),
+                  itemCount: c.messages.length + 1,
+                  itemBuilder: (_, i) {
+                    if (i == 0) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Center(
+                          child: Text('TODAY · ${TimeOfDay.fromDateTime(c.createdAt).format(context)}',
+                              style: AppText.caption().copyWith(letterSpacing: 0.5)),
+                        ),
+                      );
+                    }
+                    final idx = i - 1;
+                    final m = c.messages[idx];
+                    Key? key;
+                    if (idx == lastUserIdx) key = _lastUserKey;
+                    else if (idx == lastAiIdx) key = _lastAiKey;
+                    return KeyedSubtree(
+                      key: key,
+                      child: _bubble(m, isLast: i == c.messages.length),
                     );
-                  }
-                  final m = c.messages[i - 1];
-                  return _bubble(m, isLast: i == c.messages.length);
-                },
-              ),
+                  },
+                );
+              }),
             ),
             Composer(controller: _composer, onSend: _send),
           ],

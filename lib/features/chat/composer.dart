@@ -128,6 +128,11 @@ class _FormattingBar extends StatelessWidget {
   void _insertMarkdown(String before, [String after = '']) {
     final text = controller.text;
     final selection = controller.selection;
+
+    if (selection.start < 0) {
+      return;
+    }
+
     final selectedText = text.substring(selection.start, selection.end);
 
     final newText = text.replaceRange(

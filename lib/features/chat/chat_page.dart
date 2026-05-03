@@ -209,34 +209,41 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Widget _bubble(Message m, {bool isLast = false}) {
     if (m.role == MessageRole.error) return _errorBubble(m);
     final isUser = m.role == MessageRole.user;
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: isUser ? context.appColors.accent : context.appColors.surface,
-          borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(18),
-            topRight: const Radius.circular(18),
-            bottomLeft: Radius.circular(isUser ? 18 : 4),
-            bottomRight: Radius.circular(isUser ? 4 : 18),
+
+    if (isUser) {
+      return Align(
+        alignment: Alignment.centerRight,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: context.appColors.accent,
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(18),
+              topRight: const Radius.circular(18),
+              bottomLeft: const Radius.circular(18),
+              bottomRight: const Radius.circular(4),
+            ),
           ),
-          boxShadow: isUser ? null : AppShadows.card,
+          child: _renderContent(m.content, isUser),
         ),
+      );
+    } else {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _renderContent(m.content, isUser),
-            if (!isUser && _streaming && isLast) ...[
-              const SizedBox(height: 4),
+            if (_streaming && isLast) ...[
+              const SizedBox(height: 8),
               const BlinkingCursor(),
             ],
           ],
         ),
-      ),
-    );
+      );
+    }
   }
 
   Widget _renderContent(String text, bool isUser) {

@@ -9,6 +9,7 @@ import '../../data/models.dart';
 import '../../data/adapters.dart';
 import '../../state/providers.dart';
 import 'composer.dart';
+import 'markdown_renderer.dart';
 import '../drawer/byok_drawer.dart';
 
 class ChatPage extends ConsumerStatefulWidget {
@@ -239,25 +240,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   Widget _renderContent(String text, bool isUser) {
-    final parts = text.split('```');
-    final children = <Widget>[];
-    for (var i = 0; i < parts.length; i++) {
-      if (i.isOdd) {
-        // code block
-        var code = parts[i];
-        final firstLineEnd = code.indexOf('\n');
-        if (firstLineEnd != -1 && firstLineEnd < 30) code = code.substring(firstLineEnd + 1);
-        children.add(Container(
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: AppColors.codeBg, borderRadius: BorderRadius.circular(10)),
-          child: Text(code.trimRight(), style: AppText.mono(size: 12, color: AppColors.codeText)),
-        ));
-      } else if (parts[i].isNotEmpty) {
-        children.add(Text(parts[i], style: AppText.body(size: 15, color: isUser ? Colors.white : context.appColors.textPrimary, h: 1.4)));
-      }
-    }
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: children);
+    return MarkdownRenderer(
+      text: text,
+      isUser: isUser,
+    );
   }
 
   Widget _errorBubble(Message m) {

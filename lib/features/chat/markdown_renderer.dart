@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
@@ -16,6 +17,7 @@ class MarkdownRenderer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final textColor = isUser ? Colors.white : context.appColors.textPrimary;
     return _CustomMarkdownBody(
       data: text,
       styleSheet: _buildStyleSheet(context),
@@ -25,6 +27,9 @@ class MarkdownRenderer extends StatelessWidget {
         }
       },
       extensionSet: md.ExtensionSet.gitHubFlavored,
+      builders: {
+        'a': _LinkBuilder(textColor),
+      },
     );
   }
 
@@ -82,12 +87,54 @@ class MarkdownRenderer extends StatelessWidget {
   }
 }
 
+class _LinkBuilder extends MarkdownElementBuilder {
+  final Color textColor;
+  _LinkBuilder(this.textColor);
+
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final label = element.textContent;
+    final href = element.attributes['href'];
+    final style = (preferredStyle ?? const TextStyle()).copyWith(
+      color: textColor,
+      decoration: TextDecoration.underline,
+      decorationColor: textColor,
+    );
+    final recognizer = TapGestureRecognizer()
+      ..onTap = () {
+        if (href != null && href.isNotEmpty) {
+          debugPrint('Tapped link: $href');
+        }
+      };
+    return Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(
+              padding: const EdgeInsets.only(right: 3),
+              child: Icon(Icons.link, size: 15, color: textColor),
+            ),
+          ),
+          TextSpan(text: label, style: style, recognizer: recognizer),
+        ],
+      ),
+    );
+  }
+}
+
 class _CustomMarkdownBody extends MarkdownBody {
   const _CustomMarkdownBody({
     required super.data,
     required super.styleSheet,
     required super.onTapLink,
     required super.extensionSet,
+    super.builders,
   });
 
   @override

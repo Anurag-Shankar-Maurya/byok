@@ -61,9 +61,13 @@ class Composer extends ConsumerWidget {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                defaultModel?.name ?? 'No model',
-                                style: AppText.medium(size: 13, color: context.appColors.textMuted),
+                              SizedBox(
+                                width: 120,
+                                child: Text(
+                                  defaultModel?.name ?? 'No model',
+                                  style: AppText.medium(size: 13, color: context.appColors.textMuted),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                               const SizedBox(width: 4),
                               Icon(Symbols.expand_more, size: 18, color: context.appColors.textMuted),

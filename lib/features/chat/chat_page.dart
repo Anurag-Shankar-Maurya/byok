@@ -107,6 +107,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         messages: c.messages.where((m) => m != assistant).toList(),
         apiKey: apiKey.key,
         baseUrl: provider.baseUrl,
+        systemPromptEnabled: settings.systemPromptEnabled,
       ))) {
         if (chunk.errorMessage != null && chunk.statusCode == 429) {
           c.messages.removeLast();

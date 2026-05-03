@@ -75,6 +75,8 @@ class SettingsRow extends StatelessWidget {
   final bool last;
   final VoidCallback? onTap;
   final bool showChevron;
+  final Widget? trailing;
+  final bool enabled;
 
   const SettingsRow({
     super.key,
@@ -85,42 +87,48 @@ class SettingsRow extends StatelessWidget {
     this.last = false,
     this.onTap,
     this.showChevron = true,
+    this.trailing,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-        decoration: BoxDecoration(
-          border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter)),
-        ),
-        child: Row(
-          children: [
-            if (icon != null) ...[
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: danger ? context.appColors.dangerBg : context.appColors.infoBg,
-                  borderRadius: BorderRadius.circular(8),
+      onTap: enabled ? onTap : null,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.5,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          decoration: BoxDecoration(
+            border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter)),
+          ),
+          child: Row(
+            children: [
+              if (icon != null) ...[
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: danger ? context.appColors.dangerBg : context.appColors.infoBg,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(icon, size: 18, color: danger ? context.appColors.danger : context.appColors.accent),
                 ),
-                child: Icon(icon, size: 18, color: danger ? context.appColors.danger : context.appColors.accent),
+                const SizedBox(width: 14),
+              ],
+              Expanded(
+                child: Text(label,
+                    style: AppText.body(size: 17, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
               ),
-              const SizedBox(width: 14),
+              if (value != null) Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: Text(value!, style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
+              ),
+              if (trailing != null) trailing!
+              else if (showChevron)
+                Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
             ],
-            Expanded(
-              child: Text(label,
-                  style: AppText.body(size: 17, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
-            ),
-            if (value != null) Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Text(value!, style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
-            ),
-            if (showChevron)
-              Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
-          ],
+          ),
         ),
       ),
     );

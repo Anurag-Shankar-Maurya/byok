@@ -52,7 +52,25 @@ class SettingsIndexPage extends ConsumerWidget {
                       children: [
                         SettingsRow(icon: Symbols.key, label: 'API Providers', value: '${keys.length}', onTap: () => context.push('/settings/keys')),
                         SettingsRow(icon: Symbols.network_intelligence, label: 'Models', value: '$enabled', onTap: () => context.push('/settings/models')),
-                        SettingsRow(icon: Symbols.edit, label: 'System prompt', last: true, onTap: () => context.push('/settings/system-prompt')),
+                        SettingsRow(
+                          icon: Symbols.edit,
+                          label: 'System prompt',
+                          last: true,
+                          showChevron: false,
+                          enabled: settings?.systemPromptEnabled ?? true,
+                          trailing: Switch(
+                            value: settings?.systemPromptEnabled ?? true,
+                            onChanged: (enabled) async {
+                              final s = ref.read(settingsProvider).asData?.value;
+                              if (s != null) {
+                                await ref.read(settingsProvider.notifier).save(s.copyWith(systemPromptEnabled: enabled));
+                              }
+                            },
+                          ),
+                          onTap: (settings?.systemPromptEnabled ?? true)
+                              ? () => context.push('/settings/system-prompt')
+                              : null,
+                        ),
                       ],
                     ),
                   ),

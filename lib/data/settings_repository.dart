@@ -10,6 +10,7 @@ class AppSettings {
   final String defaultModelId;
   final List<AiModel> models;
   final String systemPrompt;
+  final bool systemPromptEnabled;
 
   const AppSettings({
     this.themeMode = ThemeMode.light,
@@ -18,6 +19,7 @@ class AppSettings {
     this.defaultModelId = '',
     this.models = const [],
     this.systemPrompt = 'You are a concise senior engineer.\nDefault to runnable code.\nWhen showing a command, prefer POSIX shell.\nIf a question is ambiguous, ask one clarifying question first.',
+    this.systemPromptEnabled = true,
   });
 
   AppSettings copyWith({
@@ -27,6 +29,7 @@ class AppSettings {
     String? defaultModelId,
     List<AiModel>? models,
     String? systemPrompt,
+    bool? systemPromptEnabled,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -35,6 +38,7 @@ class AppSettings {
         defaultModelId: defaultModelId ?? this.defaultModelId,
         models: models ?? this.models,
         systemPrompt: systemPrompt ?? this.systemPrompt,
+        systemPromptEnabled: systemPromptEnabled ?? this.systemPromptEnabled,
       );
 }
 
@@ -55,6 +59,7 @@ class SettingsRepository {
           .map((e) => AiModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       systemPrompt: j['systemPrompt'] ?? const AppSettings().systemPrompt,
+      systemPromptEnabled: j['systemPromptEnabled'] ?? true,
     );
   }
 
@@ -68,6 +73,7 @@ class SettingsRepository {
         'textScale': s.textScale,
         'defaultModelId': s.defaultModelId,
         'systemPrompt': s.systemPrompt,
+        'systemPromptEnabled': s.systemPromptEnabled,
         'models': s.models.map((m) => m.toJson()).toList(),
       }),
     );

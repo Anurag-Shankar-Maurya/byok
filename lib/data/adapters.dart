@@ -9,12 +9,14 @@ class ChatRequest {
   final List<Message> messages;
   final String apiKey;
   final String baseUrl;
+  final bool systemPromptEnabled;
   ChatRequest({
     required this.modelId,
     required this.systemPrompt,
     required this.messages,
     required this.apiKey,
     required this.baseUrl,
+    this.systemPromptEnabled = true,
   });
 
   String get plainModel => modelId.contains(':') ? modelId.split(':').sublist(1).join(':') : modelId;
@@ -36,14 +38,16 @@ class OpenAIAdapter implements ChatAdapter {
   @override
   Stream<ChatChunk> stream(ChatRequest req) async* {
     final url = Uri.parse('${req.baseUrl}/chat/completions');
+    final messages = [
+      if (req.systemPromptEnabled)
+        {'role': 'system', 'content': req.systemPrompt},
+      for (final m in req.messages.where((m) => m.role != MessageRole.error))
+        {'role': m.role.name, 'content': m.content},
+    ];
     final body = jsonEncode({
       'model': req.plainModel,
       'stream': true,
-      'messages': [
-        {'role': 'system', 'content': req.systemPrompt},
-        for (final m in req.messages.where((m) => m.role != MessageRole.error))
-          {'role': m.role.name, 'content': m.content},
-      ],
+      'messages': messages,
     });
     final r = http.Request('POST', url)
       ..headers['Authorization'] = 'Bearer ${req.apiKey}'
@@ -112,16 +116,19 @@ class AnthropicAdapter implements ChatAdapter {
   @override
   Stream<ChatChunk> stream(ChatRequest req) async* {
     final url = Uri.parse('${req.baseUrl}/v1/messages');
-    final body = jsonEncode({
+    final bodyMap = {
       'model': req.plainModel,
-      'system': req.systemPrompt,
       'max_tokens': 1024,
       'stream': true,
       'messages': [
         for (final m in req.messages.where((m) => m.role != MessageRole.error))
           {'role': m.role == MessageRole.user ? 'user' : 'assistant', 'content': m.content},
       ],
-    });
+    };
+    if (req.systemPromptEnabled) {
+      bodyMap['system'] = req.systemPrompt;
+    }
+    final body = jsonEncode(bodyMap);
     final r = http.Request('POST', url)
       ..headers['x-api-key'] = req.apiKey
       ..headers['anthropic-version'] = '2023-06-01'
@@ -204,10 +211,7 @@ class GeminiAdapter implements ChatAdapter {
   @override
   Stream<ChatChunk> stream(ChatRequest req) async* {
     final url = Uri.parse('${req.baseUrl}/models/${req.plainModel}:streamGenerateContent?alt=sse&key=${req.apiKey}');
-    final body = jsonEncode({
-      'systemInstruction': {
-        'parts': [{'text': req.systemPrompt}],
-      },
+    final bodyMap = <String, dynamic>{
       'contents': [
         for (final m in req.messages.where((m) => m.role != MessageRole.error))
           {
@@ -215,7 +219,13 @@ class GeminiAdapter implements ChatAdapter {
             'parts': [{'text': m.content}],
           },
       ],
-    });
+    };
+    if (req.systemPromptEnabled) {
+      bodyMap['systemInstruction'] = {
+        'parts': [{'text': req.systemPrompt}],
+      };
+    }
+    final body = jsonEncode(bodyMap);
     final r = http.Request('POST', url)
       ..headers['Content-Type'] = 'application/json'
       ..body = body;

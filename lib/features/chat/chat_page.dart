@@ -33,10 +33,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final params = GoRouterState.of(context).uri.queryParameters;
+      _applyScrollRule(animate: false);
       if (params['send'] == '1') {
         _maybeStreamLastUserMessage();
-      } else {
-        _applyScrollRule(animate: false);
       }
     });
   }
@@ -165,6 +164,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   Future<void> _applyScrollRule({bool animate = true}) async {
+    // Skip if there is no user message to scroll to (empty/new chat) —
+    // otherwise we'd leave a screen-tall blank slack stuck at the bottom.
+    final c = _chat();
+    if (c == null || !c.messages.any((m) => m.role == MessageRole.user)) {
+      if (_bottomSlack != 0) setState(() => _bottomSlack = 0);
+      return;
+    }
+
     // Step 1: pump the bottom slack to a full viewport's worth of padding
     // BEFORE we try to find the user-msg key. This guarantees that no matter
     // where the user message sits in the content, there is always enough room

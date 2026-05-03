@@ -106,6 +106,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             role: MessageRole.error,
             content: 'Rate limit hit\n${provider.displayName} returned 429 too_many_requests. Try again in a moment, or switch model.',
           ));
+          await ref.read(chatsProvider.notifier).upsert(c);
           break;
         } else if (chunk.errorMessage != null) {
           c.messages.removeLast();
@@ -114,10 +115,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             role: MessageRole.error,
             content: '${provider.displayName} error: ${chunk.errorMessage}',
           ));
+          await ref.read(chatsProvider.notifier).upsert(c);
           break;
         }
         if (chunk.deltaText != null) {
           assistant.content += chunk.deltaText!;
+          await ref.read(chatsProvider.notifier).upsert(c);
           if (mounted) setState(() {});
           _scrollToEnd();
         }

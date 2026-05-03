@@ -55,7 +55,7 @@ class ApiProvidersPage extends ConsumerWidget {
                               apiKey: keys[i],
                               providerName: catalog?.bySlug(keys[i].providerSlug)?.displayName ?? keys[i].providerSlug,
                               last: i == keys.length - 1,
-                              onTap: () => context.push('/settings/keys/add?keyId=${keys[i].id}'),
+                              onTap: () => context.push('/settings/keys/details/${keys[i].id}'),
                               onDelete: () => _confirmDelete(context, ref, keys[i]),
                             ),
                         ],

@@ -7,6 +7,7 @@ import '../features/chat/chat_page.dart';
 import '../features/settings/settings_index_page.dart';
 import '../features/settings/api_providers_page.dart';
 import '../features/settings/add_provider_page.dart';
+import '../features/settings/provider_details_page.dart';
 import '../features/settings/models_page.dart';
 import '../features/settings/system_prompt_page.dart';
 import '../features/settings/appearance_page.dart';
@@ -23,6 +24,7 @@ final appRouter = GoRouter(
     GoRoute(path: '/settings', builder: (c, s) => const SettingsIndexPage()),
     GoRoute(path: '/settings/keys', builder: (c, s) => const ApiProvidersPage()),
     GoRoute(path: '/settings/keys/add', builder: (c, s) => AddProviderPage(initialKeyId: s.uri.queryParameters['keyId'])),
+    GoRoute(path: '/settings/keys/details/:keyId', builder: (c, s) => ProviderDetailsPage(keyId: s.pathParameters['keyId']!)),
     GoRoute(path: '/settings/models', builder: (c, s) => const ModelsPage()),
     GoRoute(path: '/settings/system-prompt', builder: (c, s) => const SystemPromptPage()),
     GoRoute(path: '/settings/appearance', builder: (c, s) => const AppearancePage()),

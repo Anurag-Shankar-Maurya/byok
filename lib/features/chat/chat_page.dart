@@ -70,7 +70,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     if (settings == null) return;
 
     final keyId = c.modelId.split(':').first;
-    final keys = ref.read(keysProvider).asData?.value ?? [];
+    final keys = await ref.read(keysProvider.notifier).refresh();
     final apiKey = keys.firstWhere((k) => k.id == keyId,
         orElse: () => ApiKey(id: '', providerSlug: '', key: ''));
     final catalog = ref.read(providerCatalogProvider).asData?.value;

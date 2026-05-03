@@ -33,6 +33,13 @@ class KeysNotifier extends AsyncNotifier<List<ApiKey>> {
     await ref.read(keyRepoProvider).setStatus(id, s);
     state = AsyncData(await ref.read(keyRepoProvider).list());
   }
+
+  Future<List<ApiKey>> refresh() async {
+    state = const AsyncValue.loading();
+    final keys = await ref.read(keyRepoProvider).list();
+    state = AsyncValue.data(keys);
+    return keys;
+  }
 }
 
 final chatsProvider = AsyncNotifierProvider<ChatsNotifier, List<Chat>>(ChatsNotifier.new);

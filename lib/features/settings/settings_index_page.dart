@@ -56,16 +56,23 @@ class SettingsIndexPage extends ConsumerWidget {
                           icon: Symbols.edit,
                           label: 'System prompt',
                           last: true,
-                          showChevron: false,
                           enabled: settings?.systemPromptEnabled ?? true,
-                          trailing: Switch(
-                            value: settings?.systemPromptEnabled ?? true,
-                            onChanged: (enabled) async {
-                              final s = ref.read(settingsProvider).asData?.value;
-                              if (s != null) {
-                                await ref.read(settingsProvider.notifier).save(s.copyWith(systemPromptEnabled: enabled));
-                              }
-                            },
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Switch(
+                                value: settings?.systemPromptEnabled ?? true,
+                                activeThumbColor: context.appColors.accent,
+                                onChanged: (enabled) async {
+                                  final s = ref.read(settingsProvider).asData?.value;
+                                  if (s != null) {
+                                    await ref.read(settingsProvider.notifier).save(s.copyWith(systemPromptEnabled: enabled));
+                                  }
+                                },
+                              ),
+                              const SizedBox(width: 8),
+                              Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
+                            ],
                           ),
                           onTap: (settings?.systemPromptEnabled ?? true)
                               ? () => context.push('/settings/system-prompt')

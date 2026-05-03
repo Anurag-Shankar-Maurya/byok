@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
+import '../../data/models.dart';
 import '../../state/providers.dart';
 import 'model_picker_sheet.dart';
 import 'attach_sheet.dart';
@@ -20,10 +21,23 @@ class Composer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(settingsProvider).asData?.value;
-    final defaultModel = settings?.models.firstWhere(
+
+    AiModel? getDefaultModel() {
+      if (settings == null || settings.models.isEmpty) return null;
+
+      if (settings.defaultModelId.isNotEmpty) {
+        final found = settings.models.firstWhere(
           (m) => m.id == settings.defaultModelId,
-          orElse: () => settings.models.isEmpty ? throw 0 : settings.models.first,
+          orElse: () => settings.models.first,
         );
+        return found;
+      }
+      return settings.models.first;
+    }
+
+    final defaultModel = getDefaultModel();
+    final hasModel = defaultModel != null;
+
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(color: context.appColors.bg),
@@ -72,7 +86,7 @@ class Composer extends ConsumerWidget {
                               SizedBox(
                                 width: 120,
                                 child: Text(
-                                  defaultModel?.name ?? 'No model',
+                                  defaultModel?.name ?? 'No model selected',
                                   style: AppText.medium(size: 13, color: context.appColors.textMuted),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -85,10 +99,10 @@ class Composer extends ConsumerWidget {
                       ),
                       const Spacer(),
                       _SendButton(
-                        enabled: controller.text.trim().isNotEmpty,
+                        enabled: controller.text.trim().isNotEmpty && hasModel,
                         onTap: () async {
                           final t = controller.text.trim();
-                          if (t.isEmpty) return;
+                          if (t.isEmpty || !hasModel) return;
                           controller.clear();
                           FocusScope.of(context).unfocus();
                           await onSend(t);

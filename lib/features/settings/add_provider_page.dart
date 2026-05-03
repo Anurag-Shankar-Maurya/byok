@@ -244,7 +244,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     final p = cat.bySlug(_slug!);
     final providerName = p?.displayName ?? _slug!;
     final filtered = _filteredModels;
-    final allSelected = _fetchedModels.every((m) => m.selected);
+    final filteredAllSelected = filtered.every((m) => m.selected);
     final selectedCount = _fetchedModels.where((m) => m.selected).length;
 
     return Column(
@@ -271,8 +271,8 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
             GestureDetector(
               onTap: () {
                 setState(() {
-                  for (final m in _fetchedModels) {
-                    m.selected = !allSelected;
+                  for (final m in filtered) {
+                    m.selected = !filteredAllSelected;
                   }
                 });
               },
@@ -280,12 +280,12 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    allSelected ? Symbols.check_box : Symbols.check_box_outline_blank,
+                    filteredAllSelected ? Symbols.check_box : Symbols.check_box_outline_blank,
                     size: 18,
                     color: context.appColors.accent,
                   ),
                   const SizedBox(width: 6),
-                  Text(allSelected ? 'Deselect all' : 'Select all',
+                  Text(filteredAllSelected ? 'Deselect all' : 'Select all',
                       style: AppText.medium(size: 13, color: context.appColors.accent)),
                 ],
               ),

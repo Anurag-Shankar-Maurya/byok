@@ -90,6 +90,7 @@ class Composer extends ConsumerWidget {
                           final t = controller.text.trim();
                           if (t.isEmpty) return;
                           controller.clear();
+                          FocusScope.of(context).unfocus();
                           await onSend(t);
                         },
                       ),

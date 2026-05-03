@@ -158,7 +158,8 @@ function ActiveChat() {
       <div style={{ position: "absolute", left: 0, right: 0, top: 120, bottom: 169, padding: "10px 16px", overflowY: "auto" }}>
         {/*
           SCROLL BEHAVIOR:
-          1. If User Msg + AI Msg fit in viewport: Scroll User Msg to top.
+          Trigger auto-scroll immediately when the user sends a message (do not wait for AI reply):
+          1. If User Msg (+ streaming AI Msg) fit in viewport: Scroll the screen so the top of the User Msg bubble is exactly at the top of the viewport.
           2. If they don't fit, but AI Msg fits: Scroll so AI Msg bottom aligns with viewport bottom 
              (showing the end of the long User Msg).
           3. If AI Msg is taller than viewport: Scroll AI Msg top to viewport top 
@@ -231,6 +232,10 @@ function ActiveChat() {
       </div>
 
       {/* composer */}
+      {/*
+        FOCUS BEHAVIOR:
+        Revoke focus from the composer immediately after a message is sent to dismiss the keyboard and maximize the reading area.
+      */}
       <Composer top={705} />
       <HomeIndicator />
     </Frame>

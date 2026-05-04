@@ -185,57 +185,62 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ScreenHeader(title: 'Add a provider'),
-            Expanded(
-              child: catalog == null
-                  ? const Center(child: CircularProgressIndicator())
-                  : ListView(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                      children: [
-                        _sectionLabel('Provider'),
-                        const SizedBox(height: 12),
-                        _providerGrid(catalog),
-                        const SizedBox(height: 24),
-                        _sectionLabel('API Key'),
-                        const SizedBox(height: 8),
-                        _keyField(catalog),
-                        const SizedBox(height: 6),
-                        Text(_helperFor(_slug!),
-                            style: AppText.caption().copyWith(height: 1.4)),
-                        const SizedBox(height: 24),
-                        _sectionLabel('Label (optional)'),
-                        const SizedBox(height: 8),
-                        _labelField(),
-                        if (_loadingModels) ...[
-                          const SizedBox(height: 24),
-                          Row(children: [
-                            const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(strokeWidth: 2)),
-                            const SizedBox(width: 10),
-                            Text('Fetching models…', style: AppText.caption()),
-                          ]),
-                        ],
-                        if (_modelsFetched) ...[
-                          const SizedBox(height: 28),
-                          _modelsSection(catalog),
-                        ],
-                      ],
-                    ),
-            ),
-            if (catalog != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                child: PrimaryPillButton(
-                  label: 'Save',
-                  height: 52,
-                  onTap: canSave ? () => _save(catalog) : null,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                const ScreenHeader(title: 'Add a provider'),
+                Expanded(
+                  child: catalog == null
+                      ? const Center(child: CircularProgressIndicator())
+                      : ListView(
+                          padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                          children: [
+                            _sectionLabel('Provider'),
+                            const SizedBox(height: 12),
+                            _providerGrid(catalog),
+                            const SizedBox(height: 24),
+                            _sectionLabel('API Key'),
+                            const SizedBox(height: 8),
+                            _keyField(catalog),
+                            const SizedBox(height: 6),
+                            Text(_helperFor(_slug!),
+                                style: AppText.caption().copyWith(height: 1.4)),
+                            const SizedBox(height: 24),
+                            _sectionLabel('Label (optional)'),
+                            const SizedBox(height: 8),
+                            _labelField(),
+                            if (_loadingModels) ...[
+                              const SizedBox(height: 24),
+                              Row(children: [
+                                const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(strokeWidth: 2)),
+                                const SizedBox(width: 10),
+                                Text('Fetching models…', style: AppText.caption()),
+                              ]),
+                            ],
+                            if (_modelsFetched) ...[
+                              const SizedBox(height: 28),
+                              _modelsSection(catalog),
+                            ],
+                          ],
+                        ),
                 ),
-              ),
-          ],
+                if (catalog != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: PrimaryPillButton(
+                      label: 'Save',
+                      height: 52,
+                      onTap: canSave ? () => _save(catalog) : null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -366,12 +371,13 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
 
   Widget _providerGrid(ProviderCatalog cat) {
     final featured = cat.featured;
+    final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return Column(
       children: [
         GridView.count(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: 4,
+          crossAxisCount: isLandscape ? 6 : 4,
           crossAxisSpacing: 10,
           mainAxisSpacing: 10,
           childAspectRatio: 1,

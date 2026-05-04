@@ -17,62 +17,67 @@ class ApiProvidersPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ScreenHeader(title: 'API Providers'),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(12)),
-                    child: Row(
-                      children: [
-                        Icon(Symbols.lock, size: 18, color: context.appColors.infoText),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Keys are stored in your device keystore. They never leave this phone.',
-                            style: AppText.body(size: 13, color: context.appColors.infoText, h: 1.4),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                const ScreenHeader(title: 'API Providers'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(12)),
+                        child: Row(
+                          children: [
+                            Icon(Symbols.lock, size: 18, color: context.appColors.infoText),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                'Keys are stored in your device keystore. They never leave this phone.',
+                                style: AppText.body(size: 13, color: context.appColors.infoText, h: 1.4),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      if (keys.isEmpty)
+                        CardBox(
+                          padding: const EdgeInsets.all(20),
+                          child: Center(child: Text('No keys yet. Add one to get started.', style: AppText.muted())),
+                        )
+                      else
+                        CardBox(
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < keys.length; i++)
+                                _KeyRow(
+                                  apiKey: keys[i],
+                                  providerName: catalog?.bySlug(keys[i].providerSlug)?.displayName ?? keys[i].providerSlug,
+                                  last: i == keys.length - 1,
+                                  onTap: () => context.push('/settings/keys/details/${keys[i].id}'),
+                                  onDelete: () => _confirmDelete(context, ref, keys[i]),
+                                ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 18),
-                  if (keys.isEmpty)
-                    CardBox(
-                      padding: const EdgeInsets.all(20),
-                      child: Center(child: Text('No keys yet. Add one to get started.', style: AppText.muted())),
-                    )
-                  else
-                    CardBox(
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < keys.length; i++)
-                            _KeyRow(
-                              apiKey: keys[i],
-                              providerName: catalog?.bySlug(keys[i].providerSlug)?.displayName ?? keys[i].providerSlug,
-                              last: i == keys.length - 1,
-                              onTap: () => context.push('/settings/keys/details/${keys[i].id}'),
-                              onDelete: () => _confirmDelete(context, ref, keys[i]),
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: PrimaryPillButton(
+                    label: 'Add a provider',
+                    icon: Symbols.add,
+                    onTap: () => context.push('/settings/keys/add'),
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: PrimaryPillButton(
-                label: 'Add a provider',
-                icon: Symbols.add,
-                onTap: () => context.push('/settings/keys/add'),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

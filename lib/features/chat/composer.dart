@@ -41,80 +41,85 @@ class Composer extends ConsumerWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
       decoration: BoxDecoration(color: context.appColors.bg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (showFormattingBar)
-            _FormattingBar(controller: controller),
-          CardBoxComposer(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
-              child: Column(
-                children: [
-                  TextField(
-                    controller: controller,
-                    minLines: 1,
-                    maxLines: 5,
-                    style: AppText.body(size: 16),
-                    decoration: InputDecoration(
-                      hintText: 'Type a message',
-                      hintStyle: AppText.body(size: 16, color: context.appColors.textPlaceholder),
-                      border: InputBorder.none,
-                      isCollapsed: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
-                    ),
-                    onChanged: (_) => (context as Element).markNeedsBuild(),
-                  ),
-                  Row(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (showFormattingBar)
+                _FormattingBar(controller: controller),
+              CardBoxComposer(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
+                  child: Column(
                     children: [
-                      IconButton(
-                        icon: Icon(Symbols.attach_file, size: 22, color: context.appColors.textPrimary),
-                        onPressed: () => showAttachSheet(context),
-                      ),
-                      InkWell(
-                        onTap: () => showModelPickerSheet(context),
-                        borderRadius: BorderRadius.circular(20),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: context.appColors.surfaceTint,
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SizedBox(
-                                width: 120,
-                                child: Text(
-                                  defaultModel?.name ?? 'No model selected',
-                                  style: AppText.medium(size: 13, color: context.appColors.textMuted),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 4),
-                              Icon(Symbols.expand_more, size: 18, color: context.appColors.textMuted),
-                            ],
-                          ),
+                      TextField(
+                        controller: controller,
+                        minLines: 1,
+                        maxLines: 5,
+                        style: AppText.body(size: 16),
+                        decoration: InputDecoration(
+                          hintText: 'Type a message',
+                          hintStyle: AppText.body(size: 16, color: context.appColors.textPlaceholder),
+                          border: InputBorder.none,
+                          isCollapsed: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 8),
                         ),
+                        onChanged: (_) => (context as Element).markNeedsBuild(),
                       ),
-                      const Spacer(),
-                      _SendButton(
-                        enabled: controller.text.trim().isNotEmpty && hasModel,
-                        onTap: () async {
-                          final t = controller.text.trim();
-                          if (t.isEmpty || !hasModel) return;
-                          controller.clear();
-                          FocusScope.of(context).unfocus();
-                          await onSend(t);
-                        },
+                      Row(
+                        children: [
+                          IconButton(
+                            icon: Icon(Symbols.attach_file, size: 22, color: context.appColors.textPrimary),
+                            onPressed: () => showAttachSheet(context),
+                          ),
+                          InkWell(
+                            onTap: () => showModelPickerSheet(context),
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: context.appColors.surfaceTint,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SizedBox(
+                                    width: 120,
+                                    child: Text(
+                                      defaultModel?.name ?? 'No model selected',
+                                      style: AppText.medium(size: 13, color: context.appColors.textMuted),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(Symbols.expand_more, size: 18, color: context.appColors.textMuted),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          _SendButton(
+                            enabled: controller.text.trim().isNotEmpty && hasModel,
+                            onTap: () async {
+                              final t = controller.text.trim();
+                              if (t.isEmpty || !hasModel) return;
+                              controller.clear();
+                              FocusScope.of(context).unfocus();
+                              await onSend(t);
+                            },
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

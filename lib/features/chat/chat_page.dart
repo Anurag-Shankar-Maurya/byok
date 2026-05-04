@@ -199,39 +199,44 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         backgroundColor: context.appColors.bg,
         drawer: const ByokDrawer(),
         body: SafeArea(
-          child: Column(
-            children: [
-              _topBar(c),
-              Expanded(
-                child: CustomScrollView(
-                  controller: _scroll,
-                  center: const ValueKey('active-area'),
-                  anchor: 0.0,
-                  physics: const ClampingScrollPhysics(),
-                  slivers: [
-                    // History grows upwards from the anchor.
-                    SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (ctx, i) {
-                          if (i == history.length) return _header(c);
-                          return _bubble(history[history.length - 1 - i], hPadding: 16);
-                        },
-                        childCount: history.length + 1,
-                      ),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 800),
+              child: Column(
+                children: [
+                  _topBar(c),
+                  Expanded(
+                    child: CustomScrollView(
+                      controller: _scroll,
+                      center: const ValueKey('active-area'),
+                      anchor: 0.0,
+                      physics: const ClampingScrollPhysics(),
+                      slivers: [
+                        // History grows upwards from the anchor.
+                        SliverList(
+                          delegate: SliverChildBuilderDelegate(
+                            (ctx, i) {
+                              if (i == history.length) return _header(c);
+                              return _bubble(history[history.length - 1 - i], hPadding: 16);
+                            },
+                            childCount: history.length + 1,
+                          ),
+                        ),
+                        // The anchor message and everything after it.
+                        SliverList(
+                          key: const ValueKey('active-area'),
+                          delegate: SliverChildBuilderDelegate(
+                            (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16),
+                            childCount: active.length,
+                          ),
+                        ),
+                      ],
                     ),
-                    // The anchor message and everything after it.
-                    SliverList(
-                      key: const ValueKey('active-area'),
-                      delegate: SliverChildBuilderDelegate(
-                        (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16),
-                        childCount: active.length,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  Composer(controller: _composer, onSend: _send),
+                ],
               ),
-              Composer(controller: _composer, onSend: _send),
-            ],
+            ),
           ),
         ),
       ),
@@ -281,6 +286,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Widget _bubble(Message m, {bool isLast = false, double hPadding = 0}) {
     if (m.role == MessageRole.error) return Padding(padding: EdgeInsets.symmetric(horizontal: hPadding), child: _errorBubble(m));
     final isUser = m.role == MessageRole.user;
+    final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
 
     Widget content;
     if (isUser) {
@@ -288,7 +294,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         alignment: Alignment.centerRight,
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.78),
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * (isLandscape ? 0.6 : 0.78)),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: context.appColors.accent,
@@ -348,11 +354,12 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
   Widget _errorBubble(Message m) {
     final lines = m.content.split('\n');
+    final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return Align(
       alignment: Alignment.centerLeft,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
+        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * (isLandscape ? 0.7 : 0.85)),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: context.appColors.dangerBg,

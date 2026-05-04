@@ -102,12 +102,17 @@ class _HomePageState extends ConsumerState<HomePage> {
       backgroundColor: context.appColors.bg,
       drawer: const ByokDrawer(),
       body: SafeArea(
-        child: Column(
-          children: [
-            _topBar(context),
-            Expanded(child: _hero()),
-            Composer(controller: _composer, onSend: _send),
-          ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                _topBar(context),
+                Expanded(child: _hero()),
+                Composer(controller: _composer, onSend: _send),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -148,12 +153,13 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Widget _hero() {
+    final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
+      padding: EdgeInsets.symmetric(horizontal: isLandscape ? 24 : 36, vertical: 20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const ByokLogo(size: 84, radius: 22, glyphSize: 40),
+          ByokLogo(size: isLandscape ? 64 : 84, radius: isLandscape ? 18 : 22, glyphSize: isLandscape ? 32 : 40),
           const SizedBox(height: 14),
           Text('How can I help?', style: AppText.medium(size: 22)),
           const SizedBox(height: 10),
@@ -163,10 +169,10 @@ class _HomePageState extends ConsumerState<HomePage> {
           GridView.count(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
+            crossAxisCount: isLandscape ? 4 : 2,
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
-            childAspectRatio: 2.4,
+            childAspectRatio: isLandscape ? 2.0 : 2.4,
             children: [
               _Tile('Explain my code', delay: 100, onTap: () => _send('Explain this code for me: ')),
               _Tile('Summarise an article', delay: 200, onTap: () => _send('Summarise this article: ')),

@@ -22,11 +22,7 @@ class ChatPage extends ConsumerStatefulWidget {
 class _ChatPageState extends ConsumerState<ChatPage> {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
-  final _viewportKey = GlobalKey();
-  final _lastUserKey = GlobalKey();
-  final _lastAiKey = GlobalKey();
   bool _streaming = false;
-  double _bottomSlack = 0;
 
   @override
   void initState() {
@@ -74,7 +70,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final c = _chat();
     if (c == null) return;
 
-    // Await all async providers so we don't read empty/null while still loading
     final settings = await ref.read(settingsProvider.future);
     final keys = await ref.read(keysProvider.future);
     final catalog = await ref.read(providerCatalogProvider.future);
@@ -132,7 +127,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           assistant.content += chunk.deltaText!;
           await ref.read(chatsProvider.notifier).upsert(c);
           if (mounted) setState(() {});
-          _adjustBottomSlack();
         }
         if (chunk.done) break;
       }
@@ -143,74 +137,29 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     await ref.read(chatsProvider.notifier).upsert(c);
   }
 
-  void _adjustBottomSlack() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_scroll.hasClients) return;
-      final viewportCtx = _viewportKey.currentContext;
-      final userCtx = _lastUserKey.currentContext;
-      if (viewportCtx == null || userCtx == null) return;
-      final vBox = viewportCtx.findRenderObject() as RenderBox;
-      final uBox = userCtx.findRenderObject() as RenderBox;
-      final vTopY = vBox.localToGlobal(Offset.zero).dy;
-      final vH = vBox.size.height;
-      final uTopY = uBox.localToGlobal(Offset.zero).dy;
-      final totalContent = _scroll.position.maxScrollExtent + vH;
-      final userTopInContent = _scroll.offset + (uTopY - vTopY);
-      final naturalAfterUser = totalContent - userTopInContent - _bottomSlack;
-      final desiredSlack = (vH - naturalAfterUser).clamp(0.0, vH);
-      if ((desiredSlack - _bottomSlack).abs() > 0.5) {
-        setState(() => _bottomSlack = desiredSlack);
-      }
-    });
-  }
-
   Future<void> _applyScrollRule({bool animate = true}) async {
-    // Skip if there is no user message to scroll to (empty/new chat) —
-    // otherwise we'd leave a screen-tall blank slack stuck at the bottom.
+    if (!mounted || !_scroll.hasClients) return;
+    
+    // Check if we have any user messages to anchor to.
     final c = _chat();
-    if (c == null || !c.messages.any((m) => m.role == MessageRole.user)) {
-      if (_bottomSlack != 0) setState(() => _bottomSlack = 0);
-      return;
-    }
+    if (c == null || !c.messages.any((m) => m.role == MessageRole.user)) return;
 
-    // Step 1: pump the bottom slack to a full viewport's worth of padding
-    // BEFORE we try to find the user-msg key. This guarantees that no matter
-    // where the user message sits in the content, there is always enough room
-    // below it for it to be scrolled to the viewport top.
-    final vH = MediaQuery.of(context).size.height;
-    if ((_bottomSlack - vH).abs() > 0.5) {
-      setState(() => _bottomSlack = vH);
-    }
-    await WidgetsBinding.instance.endOfFrame;
-
-    // Step 2: force ListView.builder to realize the last user message by
-    // jumping to maxScrollExtent until its key resolves (or we give up).
-    for (int i = 0; i < 60; i++) {
-      if (!mounted || !_scroll.hasClients) return;
-      if (_lastUserKey.currentContext != null) break;
-      final m = _scroll.position.maxScrollExtent;
-      if (m > 0 && _scroll.offset < m) _scroll.jumpTo(m);
+    // Wait for the viewport to have valid dimensions before jumping.
+    // If layout failed or hasn't run, position.hasContentDimensions will be false.
+    if (!_scroll.position.hasContentDimensions) {
       await WidgetsBinding.instance.endOfFrame;
+      if (!mounted || !_scroll.hasClients || !_scroll.position.hasContentDimensions) return;
     }
-    final userCtx = _lastUserKey.currentContext;
-    if (userCtx == null || !mounted || !_scroll.hasClients) return;
 
-    // Step 3: align the user message's top to the viewport top.
     if (animate) {
-      await Scrollable.ensureVisible(
-        userCtx,
-        alignment: 0.0,
+      await _scroll.animateTo(
+        0.0,
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeOut,
       );
     } else {
-      await Scrollable.ensureVisible(userCtx, alignment: 0.0);
+      _scroll.jumpTo(0.0);
     }
-
-    // Step 4: trim slack down to the natural value so manual-scroll bounds
-    // match the spec (max scroll = user-msg top at vp top in cases 1/2;
-    // max scroll = AI bottom at vp bottom in case 3).
-    _adjustBottomSlack();
   }
 
   @override
@@ -225,6 +174,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ).name ??
         c.modelId;
 
+    final messages = c.messages;
+    final anchorIdx = messages.lastIndexWhere((m) => m.role == MessageRole.user);
+    final effectiveAnchorIdx = anchorIdx == -1 ? 0 : anchorIdx;
+
+    final history = messages.sublist(0, effectiveAnchorIdx);
+    final active = messages.sublist(effectiveAnchorIdx);
+
     return Scaffold(
       backgroundColor: context.appColors.bg,
       drawer: const ByokDrawer(),
@@ -233,47 +189,47 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           children: [
             _topBar(c.title, modelName),
             Expanded(
-              child: LayoutBuilder(builder: (ctx, constraints) {
-                int? lastUserIdx;
-                int? lastAiIdx;
-                for (var k = 0; k < c.messages.length; k++) {
-                  final r = c.messages[k].role;
-                  if (r == MessageRole.user) lastUserIdx = k;
-                  if (r == MessageRole.assistant) lastAiIdx = k;
-                }
-                return ListView.builder(
-                  key: _viewportKey,
-                  controller: _scroll,
-                  physics: const ClampingScrollPhysics(),
-                  // Bottom slack ensures the last user msg can always reach the viewport top,
-                  // even when total content is shorter than the viewport.
-                  padding: EdgeInsets.fromLTRB(16, 12, 16, _bottomSlack),
-                  itemCount: c.messages.length + 1,
-                  itemBuilder: (_, i) {
-                    if (i == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Center(
-                          child: Text('TODAY · ${TimeOfDay.fromDateTime(c.createdAt).format(context)}',
-                              style: AppText.caption().copyWith(letterSpacing: 0.5)),
-                        ),
-                      );
-                    }
-                    final idx = i - 1;
-                    final m = c.messages[idx];
-                    Key? key;
-                    if (idx == lastUserIdx) key = _lastUserKey;
-                    else if (idx == lastAiIdx) key = _lastAiKey;
-                    return KeyedSubtree(
-                      key: key,
-                      child: _bubble(m, isLast: i == c.messages.length),
-                    );
-                  },
-                );
-              }),
+              child: CustomScrollView(
+                controller: _scroll,
+                center: const ValueKey('active-area'),
+                anchor: 0.0,
+                physics: const ClampingScrollPhysics(),
+                slivers: [
+                  // History grows upwards from the anchor.
+                  SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                      (ctx, i) {
+                        if (i == history.length) return _header(c);
+                        return _bubble(history[history.length - 1 - i], hPadding: 16);
+                      },
+                      childCount: history.length + 1,
+                    ),
+                  ),
+                  // The anchor message and everything after it.
+                  SliverList(
+                    key: const ValueKey('active-area'),
+                    delegate: SliverChildBuilderDelegate(
+                      (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16),
+                      childCount: active.length,
+                    ),
+                  ),
+                ],
+              ),
             ),
             Composer(controller: _composer, onSend: _send),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _header(Chat c) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12, top: 12),
+      child: Center(
+        child: Text(
+          'TODAY · ${TimeOfDay.fromDateTime(c.createdAt).format(context)}',
+          style: AppText.caption().copyWith(letterSpacing: 0.5),
         ),
       ),
     );
@@ -305,12 +261,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Widget _bubble(Message m, {bool isLast = false}) {
-    if (m.role == MessageRole.error) return _errorBubble(m);
+  Widget _bubble(Message m, {bool isLast = false, double hPadding = 0}) {
+    if (m.role == MessageRole.error) return Padding(padding: EdgeInsets.symmetric(horizontal: hPadding), child: _errorBubble(m));
     final isUser = m.role == MessageRole.user;
 
+    Widget content;
     if (isUser) {
-      return Align(
+      content = Align(
         alignment: Alignment.centerRight,
         child: Container(
           margin: const EdgeInsets.only(bottom: 12),
@@ -329,7 +286,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ),
       );
     } else {
-      return Padding(
+      content = Padding(
         padding: const EdgeInsets.only(bottom: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,6 +300,11 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         ),
       );
     }
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: hPadding),
+      child: content,
+    );
   }
 
   Widget _renderContent(String text, bool isUser) {

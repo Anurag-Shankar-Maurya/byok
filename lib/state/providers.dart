@@ -95,7 +95,7 @@ const accentSwatches = [
   Color(0xFFCC785C),
   Color(0xFF615CED),
   Color(0xFFFA520F),
-  Color(0xFF000000),
+  Color(0xFF2C2C2C),
 ];
 
 final accentColorProvider = Provider<Color>((ref) {

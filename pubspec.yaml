@@ -26,17 +26,16 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  flutter_launcher_icons: ^0.13.1
+  flutter_launcher_icons: ^0.14.1
 
 flutter_launcher_icons:
   android: "byoklogo"
   ios: true
-  image_path: "assets/byoklogo.svg"
+  image_path: "assets/byoklogo.png"
   adaptive_icon_background: "#0097DD"
-  adaptive_icon_foreground: "assets/byoklogo.svg"
+  adaptive_icon_foreground: "assets/byoklogo.png"
 
 flutter:
   uses-material-design: true
   assets:
     - assets/providers.json
-    - assets/byoklogo.svg

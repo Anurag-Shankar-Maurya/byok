@@ -50,12 +50,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                     label: 'New Chat',
                     icon: Symbols.add,
                     height: 54,
-                    onTap: () async {
-                      final settings = ref.read(settingsProvider).asData?.value;
-                      if (settings == null) return;
+                    onTap: () {
                       Navigator.of(context).pop();
-                      final c = await ref.read(chatsProvider.notifier).create(settings.defaultModelId);
-                      if (mounted) context.push('/chat/${c.id}');
+                      context.go('/home');
                     },
                   ),
                 ),

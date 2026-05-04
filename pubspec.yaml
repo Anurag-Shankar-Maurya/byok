@@ -32,7 +32,7 @@ flutter_launcher_icons:
   android: "byoklogo"
   ios: true
   image_path: "assets/byoklogo.png"
-  adaptive_icon_background: "#000000"
+  adaptive_icon_background: "#ffffff"
   adaptive_icon_foreground: "assets/byoklogo.png"
 
 flutter:

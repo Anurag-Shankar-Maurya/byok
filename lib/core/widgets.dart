@@ -6,29 +6,49 @@ class ByokLogo extends StatelessWidget {
   final double size;
   final double radius;
   final double glyphSize;
-  const ByokLogo({super.key, this.size = 84, this.radius = 22, this.glyphSize = 40});
+  final String? heroTag;
+  const ByokLogo({super.key, this.size = 84, this.radius = 22, this.glyphSize = 40, this.heroTag = 'brand-logo'});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(radius),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [context.appColors.accent, context.appColors.accentLight],
+    Widget logo = Material(
+      type: MaterialType.transparency,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [context.appColors.accent, context.appColors.accentLight],
+          ),
+          boxShadow: [
+            BoxShadow(color: context.appColors.accent.withValues(alpha: 0.30), blurRadius: 24, offset: const Offset(0, 12)),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(color: context.appColors.accent.withValues(alpha: 0.30), blurRadius: 24, offset: const Offset(0, 12)),
-        ],
-      ),
-      child: Center(
-        child: Text('⌘',
-            style: AppText.medium(size: glyphSize, color: Colors.white)),
+        child: Center(
+          child: Text('⌘',
+              style: AppText.medium(size: glyphSize, color: Colors.white)),
+        ),
       ),
     );
+
+    if (heroTag != null) {
+      return Hero(
+        tag: heroTag!,
+        flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) {
+          return AnimatedBuilder(
+            animation: animation,
+            builder: (context, child) {
+              return logo;
+            },
+          );
+        },
+        child: logo,
+      );
+    }
+    return logo;
   }
 }
 

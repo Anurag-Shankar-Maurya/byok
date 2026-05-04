@@ -318,9 +318,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       );
     }
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: hPadding),
-      child: content,
+    return TweenAnimationBuilder<double>(
+      key: ValueKey('anim-${m.id}'),
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 10 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: hPadding),
+        child: content,
+      ),
     );
   }
 

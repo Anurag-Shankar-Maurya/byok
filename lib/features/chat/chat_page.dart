@@ -181,12 +181,6 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     ref.watch(keysProvider);
     final c = _chat();
     if (c == null) return const Scaffold(body: Center(child: Text('Chat not found')));
-    final settings = ref.watch(settingsProvider).asData?.value;
-    final modelName = settings?.models.firstWhere(
-          (m) => m.id == c.modelId,
-          orElse: () => AiModel(id: c.modelId, name: c.modelId, keyId: '', providerSlug: ''),
-        ).name ??
-        c.modelId;
 
     final messages = c.messages;
     final anchorIdx = messages.lastIndexWhere((m) => m.role == MessageRole.user);
@@ -195,43 +189,50 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final history = messages.sublist(0, effectiveAnchorIdx);
     final active = messages.sublist(effectiveAnchorIdx);
 
-    return Scaffold(
-      backgroundColor: context.appColors.bg,
-      drawer: const ByokDrawer(),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _topBar(c),
-            Expanded(
-              child: CustomScrollView(
-                controller: _scroll,
-                center: const ValueKey('active-area'),
-                anchor: 0.0,
-                physics: const ClampingScrollPhysics(),
-                slivers: [
-                  // History grows upwards from the anchor.
-                  SliverList(
-                    delegate: SliverChildBuilderDelegate(
-                      (ctx, i) {
-                        if (i == history.length) return _header(c);
-                        return _bubble(history[history.length - 1 - i], hPadding: 16);
-                      },
-                      childCount: history.length + 1,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        context.go('/home');
+      },
+      child: Scaffold(
+        backgroundColor: context.appColors.bg,
+        drawer: const ByokDrawer(),
+        body: SafeArea(
+          child: Column(
+            children: [
+              _topBar(c),
+              Expanded(
+                child: CustomScrollView(
+                  controller: _scroll,
+                  center: const ValueKey('active-area'),
+                  anchor: 0.0,
+                  physics: const ClampingScrollPhysics(),
+                  slivers: [
+                    // History grows upwards from the anchor.
+                    SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (ctx, i) {
+                          if (i == history.length) return _header(c);
+                          return _bubble(history[history.length - 1 - i], hPadding: 16);
+                        },
+                        childCount: history.length + 1,
+                      ),
                     ),
-                  ),
-                  // The anchor message and everything after it.
-                  SliverList(
-                    key: const ValueKey('active-area'),
-                    delegate: SliverChildBuilderDelegate(
-                      (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16),
-                      childCount: active.length,
+                    // The anchor message and everything after it.
+                    SliverList(
+                      key: const ValueKey('active-area'),
+                      delegate: SliverChildBuilderDelegate(
+                        (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16),
+                        childCount: active.length,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Composer(controller: _composer, onSend: _send),
-          ],
+              Composer(controller: _composer, onSend: _send),
+            ],
+          ),
         ),
       ),
     );

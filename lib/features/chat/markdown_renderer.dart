@@ -51,12 +51,11 @@ class MarkdownRenderer extends StatelessWidget {
       strong: AppText.body(size: 15, color: textColor, w: FontWeight.w600, h: 1.5),
       del: AppText.body(size: 15, color: textColor, h: 1.5)
           .copyWith(decoration: TextDecoration.lineThrough),
-      code: AppText.mono(size: 12, color: AppColors.codeText),
-      codeblockDecoration: BoxDecoration(
-        color: AppColors.codeBg,
-        borderRadius: BorderRadius.circular(8),
+      code: AppText.mono(size: 13, color: textColor).copyWith(backgroundColor: Colors.transparent),
+      codeblockDecoration: const BoxDecoration(
+        color: Colors.transparent,
       ),
-      codeblockPadding: const EdgeInsets.all(12),
+      codeblockPadding: const EdgeInsets.symmetric(vertical: 8),
       listBullet: AppText.body(size: 15, color: textColor),
       listIndent: 16,
       blockquote: AppText.body(size: 14, color: mutedColor, h: 1.4),
@@ -147,7 +146,7 @@ class _CustomMarkdownBody extends MarkdownBody {
         final widget = entry.value;
         if (widget is Container &&
             widget.decoration is BoxDecoration &&
-            (widget.decoration as BoxDecoration).color == AppColors.codeBg) {
+            (widget.decoration as BoxDecoration).color == Colors.transparent) {
           return CodeBlockWidget(child: widget);
         }
         return widget;
@@ -192,7 +191,7 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.codeBg,
+        color: Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: context.appColors.divider, width: 0.5),
       ),
@@ -216,7 +215,7 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
             right: 0,
             child: Container(
               decoration: BoxDecoration(
-                color: AppColors.codeBg,
+                color: context.appColors.surface,
                 border: Border(
                   bottom: BorderSide(
                     color: context.appColors.divider,
@@ -235,7 +234,7 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
                   Expanded(
                     child: Text(
                       'Code',
-                      style: AppText.body(size: 12, color: AppColors.codeText),
+                      style: AppText.body(size: 12, color: context.appColors.textMuted),
                     ),
                   ),
                   InkWell(

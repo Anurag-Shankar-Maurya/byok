@@ -88,6 +88,9 @@ class AppTheme extends ThemeExtension<AppTheme> {
         .withLightness((hsl.lightness + 0.12).clamp(0.0, 1.0))
         .withSaturation((hsl.saturation + 0.05).clamp(0.0, 1.0))
         .toColor();
+    final ibg = hsl.withLightness(0.96).withSaturation((hsl.saturation * 0.4).clamp(0, 1)).toColor();
+    final itx = hsl.withLightness((hsl.lightness - 0.1).clamp(0, 0.5)).toColor();
+
     return AppTheme(
       bg: const Color(0xFFF0F0F0),
       surface: const Color(0xFFFFFFFF),
@@ -110,8 +113,8 @@ class AppTheme extends ThemeExtension<AppTheme> {
       successBg: const Color(0xFFE5F6EC),
       warnBg: const Color(0xFFFFF4D6),
       warnText: const Color(0xFF9A6E00),
-      infoBg: const Color(0xFFEAF6FD),
-      infoText: const Color(0xFF0070A8),
+      infoBg: ibg,
+      infoText: itx,
     );
   }
 
@@ -121,6 +124,9 @@ class AppTheme extends ThemeExtension<AppTheme> {
         .withLightness((hsl.lightness + 0.12).clamp(0.0, 1.0))
         .withSaturation((hsl.saturation + 0.05).clamp(0.0, 1.0))
         .toColor();
+    final ibg = hsl.withLightness(0.18).withSaturation((hsl.saturation * 0.4).clamp(0, 1)).toColor();
+    final itx = hsl.withLightness(0.7).toColor();
+
     return AppTheme(
       bg: const Color(0xFF111114),
       surface: const Color(0xFF1C1C1F),
@@ -143,8 +149,8 @@ class AppTheme extends ThemeExtension<AppTheme> {
       successBg: const Color(0xFF153A28),
       warnBg: const Color(0xFF3A2F0F),
       warnText: const Color(0xFFE8C66A),
-      infoBg: const Color(0xFF12303F),
-      infoText: const Color(0xFF7CC3E5),
+      infoBg: ibg,
+      infoText: itx,
     );
   }
 

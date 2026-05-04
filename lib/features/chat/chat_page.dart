@@ -12,6 +12,8 @@ import 'composer.dart';
 import 'markdown_renderer.dart';
 import '../drawer/byok_drawer.dart';
 
+import 'model_picker_sheet.dart';
+
 class ChatPage extends ConsumerStatefulWidget {
   final String chatId;
   const ChatPage({super.key, required this.chatId});
@@ -28,12 +30,24 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final params = GoRouterState.of(context).uri.queryParameters;
       _applyScrollRule(animate: false);
+      final params = GoRouterState.of(context).uri.queryParameters;
       if (params['send'] == '1') {
         _maybeStreamLastUserMessage();
       }
     });
+  }
+
+  @override
+  void didUpdateWidget(ChatPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.chatId != widget.chatId) {
+      _composer.clear();
+      _streaming = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _applyScrollRule(animate: false);
+      });
+    }
   }
 
   @override
@@ -187,7 +201,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       body: SafeArea(
         child: Column(
           children: [
-            _topBar(c.title, modelName),
+            _topBar(c),
             Expanded(
               child: CustomScrollView(
                 controller: _scroll,
@@ -235,7 +249,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Widget _topBar(String title, String model) {
+  Widget _topBar(Chat chat) {
     return SizedBox(
       height: 60,
       child: Row(
@@ -245,17 +259,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             onPressed: () => Scaffold.of(c).openDrawer(),
           )),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.medium(size: 16, color: context.appColors.textPrimary)),
-                const SizedBox(height: 2),
-                Text(model, style: AppText.body(size: 11, color: context.appColors.textPlaceholder)),
-              ],
+            child: Center(
+              child: Text(chat.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.medium(size: 16, color: context.appColors.textPrimary)),
             ),
           ),
-          IconButton(icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary), onPressed: () => context.go('/home')),
-          IconButton(icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary), onPressed: () => context.push('/settings')),
+          IconButton(
+              icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary),
+              onPressed: () => context.go('/home')),
+          IconButton(
+              icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary),
+              onPressed: () => context.push('/settings')),
         ],
       ),
     );
@@ -355,7 +371,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   child: _errBtn('↻ Retry'),
                 ),
                 InkWell(
-                  onTap: () => showModalBottomSheet(context: context, backgroundColor: Colors.transparent, builder: (_) => const SizedBox()),
+                  onTap: () => showModelPickerSheet(
+                    context,
+                    onModelSelected: (AiModel m) async {
+                      final chat = _chat();
+                      if (chat != null) {
+                        chat.modelId = m.id;
+                        await ref.read(chatsProvider.notifier).upsert(chat);
+                        _streamReply();
+                      }
+                    },
+                  ),
                   child: _errBtn('Switch model'),
                 ),
               ],

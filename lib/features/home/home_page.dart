@@ -7,6 +7,7 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 import '../chat/composer.dart';
+import '../chat/model_picker_sheet.dart';
 import '../drawer/byok_drawer.dart';
 
 class HomePage extends ConsumerStatefulWidget {
@@ -118,18 +119,24 @@ class _HomePageState extends ConsumerState<HomePage> {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       child: Row(
         children: [
-          Builder(builder: (c) => IconButton(
-            icon: Icon(Symbols.menu, size: 26, color: context.appColors.textPrimary),
-            onPressed: () => Scaffold.of(c).openDrawer(),
-          )),
+          Builder(
+              builder: (c) => IconButton(
+                    icon: Icon(Symbols.menu, size: 26, color: context.appColors.textPrimary),
+                    onPressed: () => Scaffold.of(c).openDrawer(),
+                  )),
           Expanded(
-            child: Center(child: Text('BYOK', style: AppText.medium(size: 20, color: context.appColors.textPrimary).copyWith(letterSpacing: 0.5))),
+            child: Center(
+              child: Text('BYOK',
+                  style: AppText.medium(size: 18, color: context.appColors.textPrimary)
+                      .copyWith(letterSpacing: 0.5)),
+            ),
           ),
           IconButton(
             icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary),
-            onPressed: () => setState(() {
+            onPressed: () {
               _composer.clear();
-            }),
+              FocusScope.of(context).unfocus();
+            },
           ),
           IconButton(
             icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary),
@@ -142,7 +149,7 @@ class _HomePageState extends ConsumerState<HomePage> {
 
   Widget _hero() {
     return SingleChildScrollView(
-      padding: const EdgeInsets.symmetric(horizontal: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 20),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -160,11 +167,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             crossAxisSpacing: 10,
             mainAxisSpacing: 10,
             childAspectRatio: 2.4,
-            children: const [
-              _Tile('Explain my code'),
-              _Tile('Summarise an article'),
-              _Tile('Plan my week'),
-              _Tile('Translate a phrase'),
+            children: [
+              _Tile('Explain my code', onTap: () => _send('Explain this code for me: ')),
+              _Tile('Summarise an article', onTap: () => _send('Summarise this article: ')),
+              _Tile('Plan my week', onTap: () => _send('Help me plan my week.')),
+              _Tile('Translate a phrase', onTap: () => _send('Translate this phrase to French: ')),
             ],
           ),
         ],
@@ -175,13 +182,12 @@ class _HomePageState extends ConsumerState<HomePage> {
 
 class _Tile extends StatelessWidget {
   final String text;
-  const _Tile(this.text);
+  final VoidCallback onTap;
+  const _Tile(this.text, {required this.onTap});
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        // Use as starter: would prefill composer; a HomePage state shortcut elided.
-      },
+      onTap: onTap,
       child: CardBox(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Align(

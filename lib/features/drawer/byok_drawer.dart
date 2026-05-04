@@ -160,7 +160,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
               borderRadius: BorderRadius.circular(8),
               onTap: () {
                 Navigator.of(context).pop();
-                context.push('/chat/${c.id}');
+                context.go('/chat/${c.id}');
               },
               onLongPress: () => _onLongPress(c),
               child: Padding(

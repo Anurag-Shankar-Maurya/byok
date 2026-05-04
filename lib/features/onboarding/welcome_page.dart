@@ -16,12 +16,22 @@ class WelcomePage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: () => context.go('/home'),
-                  child: Text('Skip', style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
-                ),
+              Stack(
+                children: [
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Text('Step 1 of 2', style: AppText.body(size: 13, color: context.appColors.textPlaceholder)),
+                    ),
+                  ),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => context.go('/home'),
+                      child: Text('Skip', style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
               const Center(child: ByokLogo(size: 120, radius: 28, glyphSize: 52)),
@@ -46,8 +56,6 @@ class WelcomePage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Container(width: 24, height: 6, decoration: BoxDecoration(color: context.appColors.accent, borderRadius: BorderRadius.circular(3))),
-                  const SizedBox(width: 6),
-                  Container(width: 6, height: 6, decoration: BoxDecoration(color: context.appColors.divider, shape: BoxShape.circle)),
                   const SizedBox(width: 6),
                   Container(width: 6, height: 6, decoration: BoxDecoration(color: context.appColors.divider, shape: BoxShape.circle)),
                 ],

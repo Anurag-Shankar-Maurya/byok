@@ -20,7 +20,8 @@ class _SelectableModel {
 
 class AddProviderPage extends ConsumerStatefulWidget {
   final String? initialKeyId; // non-null = edit mode
-  const AddProviderPage({super.key, this.initialKeyId});
+  final String? initialProviderSlug;
+  const AddProviderPage({super.key, this.initialKeyId, this.initialProviderSlug});
   @override
   ConsumerState<AddProviderPage> createState() => _AddProviderPageState();
 }
@@ -46,7 +47,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
   @override
   void initState() {
     super.initState();
-    _slug = 'openai';
+    _slug = widget.initialProviderSlug ?? 'openai';
     if (_isEditing) _loadExistingKey();
   }
 

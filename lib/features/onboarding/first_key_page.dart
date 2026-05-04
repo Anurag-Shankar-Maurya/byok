@@ -6,12 +6,25 @@ import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../state/providers.dart';
 
-class FirstKeyPage extends ConsumerWidget {
+class FirstKeyPage extends ConsumerStatefulWidget {
   const FirstKeyPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FirstKeyPage> createState() => _FirstKeyPageState();
+}
+
+class _FirstKeyPageState extends ConsumerState<FirstKeyPage> {
+  @override
+  Widget build(BuildContext context) {
     final catalog = ref.watch(providerCatalogProvider);
+    
+    // Auto-navigate to home if a key is added
+    ref.listen(keysProvider, (prev, next) {
+      if (next.asData?.value.isNotEmpty ?? false) {
+        context.go('/home');
+      }
+    });
+
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
@@ -25,7 +38,7 @@ class FirstKeyPage extends ConsumerWidget {
               Text('Add your first key.', style: AppText.medium(size: 26).copyWith(letterSpacing: -0.3)),
               const SizedBox(height: 10),
               Text(
-                'You can add more later in Settings. Pick a provider you already have an account with.',
+                'Pick a provider to get started. You can add more later in Settings.',
                 style: AppText.body(size: 15, color: context.appColors.textMuted, h: 1.4),
               ),
               const SizedBox(height: 24),
@@ -35,39 +48,44 @@ class FirstKeyPage extends ConsumerWidget {
                   error: (e, _) => Center(child: Text('$e')),
                   data: (cat) {
                     final notes = {
-                      'openai': 'Most popular',
-                      'anthropic': 'Claude models',
-                      'qwen': 'Free tier available',
-                      'google-gemini': 'Gemini',
-                      'custom': 'Bring any URL',
+                      'openai': 'Most popular, balanced models',
+                      'anthropic': 'Excellent reasoning with Claude',
+                      'google-gemini': 'Fast & high-context Gemini',
+                      'qwen': 'Top-tier open weights from Alibaba',
+                      'mistral': 'Efficient and powerful models',
+                      'custom': 'Any OpenAI-compatible endpoint',
                     };
-                    final featured = cat.featured.where((p) => p.slug != 'mistral' && p.slug != 'groq' && p.slug != 'xai').toList();
+                    final featured = cat.featured;
                     return ListView.separated(
                       itemCount: featured.length,
                       separatorBuilder: (_, __) => const SizedBox(height: 10),
                       itemBuilder: (_, i) {
                         final p = featured[i];
                         return CardBox(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: EdgeInsets.zero,
                           child: InkWell(
-                            onTap: () => context.go('/settings/keys/add?provider=${p.slug}'),
-                            child: Row(
-                              children: [
-                                ProviderDot(slug: p.slug, letter: p.letter, size: 40, radius: 11),
-                                const SizedBox(width: 14),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(p.displayName, style: AppText.medium(size: 16)),
-                                      const SizedBox(height: 2),
-                                      Text(notes[p.slug] ?? p.slug,
-                                          style: AppText.caption()),
-                                    ],
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: () => context.push('/settings/keys/add?provider=${p.slug}'),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              child: Row(
+                                children: [
+                                  ProviderDot(slug: p.slug, letter: p.letter, size: 42, radius: 12),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(p.displayName, style: AppText.medium(size: 16)),
+                                        const SizedBox(height: 2),
+                                        Text(notes[p.slug] ?? p.slug,
+                                            style: AppText.caption().copyWith(color: context.appColors.textPlaceholder)),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
-                              ],
+                                  Icon(Symbols.chevron_right, size: 20, color: context.appColors.textPlaceholder),
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -75,6 +93,15 @@ class FirstKeyPage extends ConsumerWidget {
                     );
                   },
                 ),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(width: 6, height: 6, decoration: BoxDecoration(color: context.appColors.divider, shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Container(width: 24, height: 6, decoration: BoxDecoration(color: context.appColors.accent, borderRadius: BorderRadius.circular(3))),
+                ],
               ),
               const SizedBox(height: 12),
               Center(

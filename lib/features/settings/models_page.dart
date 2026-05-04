@@ -61,87 +61,92 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            ScreenHeader(
-              title: 'Models',
-              actions: [
-                IconButton(
-                  icon: Icon(
-                    Symbols.search,
-                    color: _searchVisible ? context.appColors.accent : context.appColors.textPlaceholder,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _searchVisible = !_searchVisible;
-                      if (!_searchVisible) {
-                        _searchCtrl.clear();
-                        _fuzzyMode = false;
-                      }
-                    });
-                  },
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                ScreenHeader(
+                  title: 'Models',
+                  actions: [
+                    IconButton(
+                      icon: Icon(
+                        Symbols.search,
+                        color: _searchVisible ? context.appColors.accent : context.appColors.textPlaceholder,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _searchVisible = !_searchVisible;
+                          if (!_searchVisible) {
+                            _searchCtrl.clear();
+                            _fuzzyMode = false;
+                          }
+                        });
+                      },
+                    ),
+                  ],
+                ),
+                if (_searchVisible) _searchBar(context),
+                Expanded(
+                  child: availableModels.isEmpty
+                      ? _emptyState(context, keys.isNotEmpty)
+                      : grouped.isEmpty
+                          ? Center(child: Text('No models match', style: AppText.caption()))
+                          : ListView(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                              children: [
+                                for (final entry in grouped.entries) ...[
+                                  () {
+                                    final keyId = entry.key;
+                                    final apiKey = keys.where((k) => k.id == keyId).firstOrNull;
+                                    final providerName = catalog?.bySlug(apiKey?.providerSlug ?? '')?.displayName
+                                        ?? apiKey?.providerSlug ?? keyId;
+                                    final label = apiKey?.label?.isNotEmpty == true ? apiKey!.label! : null;
+                                    return _GroupHeader(
+                                      providerSlug: apiKey?.providerSlug ?? '',
+                                      models: entry.value,
+                                      displayName: label ?? providerName,
+                                      subtitle: label != null ? providerName : null,
+                                      defaultModelId: settings.defaultModelId,
+                                      onSelectAll: (selectAll) async {
+                                        final updated = settings.models.map((m) {
+                                          if (m.keyId != keyId) return m;
+                                          return m.copyWith(enabled: selectAll);
+                                        }).toList();
+                                        await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
+                                      },
+                                    );
+                                  }(),
+                                  CardBox(
+                                    child: Column(
+                                      children: [
+                                        for (var i = 0; i < entry.value.length; i++)
+                                          _ModelRow(
+                                            model: entry.value[i],
+                                            isDefault: entry.value[i].id == settings.defaultModelId,
+                                            last: i == entry.value.length - 1,
+                                            onToggle: (v) async {
+                                              final updated = settings.models
+                                                  .map((m) => m.id == entry.value[i].id ? m.copyWith(enabled: v) : m)
+                                                  .toList();
+                                              await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
+                                            },
+                                            onSetDefault: () async {
+                                              await ref.read(settingsProvider.notifier).save(
+                                                  settings.copyWith(defaultModelId: entry.value[i].id));
+                                            },
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                ],
+                              ],
+                            ),
                 ),
               ],
             ),
-            if (_searchVisible) _searchBar(context),
-            Expanded(
-              child: availableModels.isEmpty
-                  ? _emptyState(context, keys.isNotEmpty)
-                  : grouped.isEmpty
-                      ? Center(child: Text('No models match', style: AppText.caption()))
-                      : ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                          children: [
-                            for (final entry in grouped.entries) ...[
-                              () {
-                                final keyId = entry.key;
-                                final apiKey = keys.where((k) => k.id == keyId).firstOrNull;
-                                final providerName = catalog?.bySlug(apiKey?.providerSlug ?? '')?.displayName
-                                    ?? apiKey?.providerSlug ?? keyId;
-                                final label = apiKey?.label?.isNotEmpty == true ? apiKey!.label! : null;
-                                return _GroupHeader(
-                                  providerSlug: apiKey?.providerSlug ?? '',
-                                  models: entry.value,
-                                  displayName: label ?? providerName,
-                                  subtitle: label != null ? providerName : null,
-                                  defaultModelId: settings.defaultModelId,
-                                  onSelectAll: (selectAll) async {
-                                    final updated = settings.models.map((m) {
-                                      if (m.keyId != keyId) return m;
-                                      return m.copyWith(enabled: selectAll);
-                                    }).toList();
-                                    await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
-                                  },
-                                );
-                              }(),
-                              CardBox(
-                                child: Column(
-                                  children: [
-                                    for (var i = 0; i < entry.value.length; i++)
-                                      _ModelRow(
-                                        model: entry.value[i],
-                                        isDefault: entry.value[i].id == settings.defaultModelId,
-                                        last: i == entry.value.length - 1,
-                                        onToggle: (v) async {
-                                          final updated = settings.models
-                                              .map((m) => m.id == entry.value[i].id ? m.copyWith(enabled: v) : m)
-                                              .toList();
-                                          await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
-                                        },
-                                        onSetDefault: () async {
-                                          await ref.read(settingsProvider.notifier).save(
-                                              settings.copyWith(defaultModelId: entry.value[i].id));
-                                        },
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                            ],
-                          ],
-                        ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -14,118 +14,123 @@ class AppearancePage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ScreenHeader(title: 'Appearance'),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                children: [
-                  const SectionLabel('Theme'),
-                  Row(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                const ScreenHeader(title: 'Appearance'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                     children: [
-                      _themeCard(context, ref, 'Light', ThemeMode.light, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.light),
-                      const SizedBox(width: 10),
-                      _themeCard(context, ref, 'Dark', ThemeMode.dark, const Color(0xFF1A1A1C), settings.themeMode == ThemeMode.dark),
-                      const SizedBox(width: 10),
-                      _themeCard(context, ref, 'System', ThemeMode.system, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.system, gradient: true),
-                    ],
-                  ),
-                  const SectionLabel('Accent'),
-                  CardBox(
-                    padding: const EdgeInsets.all(16),
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        for (var i = 0; i < accentSwatches.length; i++)
-                          GestureDetector(
-                            onTap: () => ref.read(settingsProvider.notifier).save(settings.copyWith(accentIndex: i)),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: accentSwatches[i],
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(
-                                  color: i == settings.accentIndex ? context.appColors.accent : context.appColors.dividerSoft,
-                                  width: i == settings.accentIndex ? 3 : 1,
+                      const SectionLabel('Theme'),
+                      Row(
+                        children: [
+                          _themeCard(context, ref, 'Light', ThemeMode.light, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.light),
+                          const SizedBox(width: 10),
+                          _themeCard(context, ref, 'Dark', ThemeMode.dark, const Color(0xFF1A1A1C), settings.themeMode == ThemeMode.dark),
+                          const SizedBox(width: 10),
+                          _themeCard(context, ref, 'System', ThemeMode.system, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.system, gradient: true),
+                        ],
+                      ),
+                      const SectionLabel('Accent'),
+                      CardBox(
+                        padding: const EdgeInsets.all(16),
+                        child: Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            for (var i = 0; i < accentSwatches.length; i++)
+                              GestureDetector(
+                                onTap: () => ref.read(settingsProvider.notifier).save(settings.copyWith(accentIndex: i)),
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    color: accentSwatches[i],
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: i == settings.accentIndex ? context.appColors.accent : context.appColors.dividerSoft,
+                                      width: i == settings.accentIndex ? 3 : 1,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SectionLabel('Text size'),
-                  CardBox(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                    child: Row(
-                      children: [
-                        Text('A', style: AppText.body(size: 13, color: context.appColors.textPlaceholder)),
-                        Expanded(
-                          child: Slider(
-                            value: settings.textScale,
-                            min: 0.85,
-                            max: 1.3,
-                            activeColor: context.appColors.accent,
-                            onChanged: (v) => ref.read(settingsProvider.notifier).save(settings.copyWith(textScale: v)),
-                          ),
+                          ],
                         ),
-                        Text('A', style: AppText.body(size: 22, color: context.appColors.textPlaceholder)),
-                      ],
-                    ),
-                  ),
-                  const SectionLabel('Chat bubbles'),
-                  Container(
-                    padding: const EdgeInsets.all(18),
-                    decoration: BoxDecoration(
-                      color: context.appColors.surfaceTint,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: context.appColors.accent,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                topRight: Radius.circular(16),
-                                bottomLeft: Radius.circular(16),
-                                bottomRight: Radius.circular(4),
+                      ),
+                      const SectionLabel('Text size'),
+                      CardBox(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                        child: Row(
+                          children: [
+                            Text('A', style: AppText.body(size: 13, color: context.appColors.textPlaceholder)),
+                            Expanded(
+                              child: Slider(
+                                value: settings.textScale,
+                                min: 0.85,
+                                max: 1.3,
+                                activeColor: context.appColors.accent,
+                                onChanged: (v) => ref.read(settingsProvider.notifier).save(settings.copyWith(textScale: v)),
                               ),
                             ),
-                            child: Text('Hi, how are you?', style: AppText.body(size: 14, color: Colors.white)),
-                          ),
+                            Text('A', style: AppText.body(size: 22, color: context.appColors.textPlaceholder)),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: context.appColors.surface,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(16),
-                                topRight: Radius.circular(16),
-                                bottomLeft: Radius.circular(4),
-                                bottomRight: Radius.circular(16),
+                      ),
+                      const SectionLabel('Chat bubbles'),
+                      Container(
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          color: context.appColors.surfaceTint,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: context.appColors.accent,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(16),
+                                    topRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                    bottomRight: Radius.circular(4),
+                                  ),
+                                ),
+                                child: Text('Hi, how are you?', style: AppText.body(size: 14, color: Colors.white)),
                               ),
                             ),
-                            child: Text("Doing great — what's up?", style: AppText.body(size: 14)),
-                          ),
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: context.appColors.surface,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(16),
+                                    topRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(4),
+                                    bottomRight: Radius.circular(16),
+                                  ),
+                                ),
+                                child: Text("Doing great — what's up?", style: AppText.body(size: 14)),
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

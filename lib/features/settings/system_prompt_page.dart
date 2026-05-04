@@ -47,72 +47,77 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            const ScreenHeader(title: 'System prompt'),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
-                children: [
-                  Text('Sent at the start of every chat. Use it to set tone, persona, or constraints.',
-                      style: AppText.body(size: 13, color: context.appColors.textMuted, h: 1.5)),
-                  const SizedBox(height: 14),
-                  CardBox(
-                    padding: const EdgeInsets.all(16),
-                    child: TextField(
-                      controller: _ctrl,
-                      maxLines: 8,
-                      style: AppText.mono(size: 13),
-                      onChanged: (_) => setState(() {}),
-                      decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-                    child: Row(
-                      children: [
-                        Text('Plain text · $lines lines', style: AppText.caption()),
-                        const Spacer(),
-                        Text('$chars / 4000', style: AppText.caption()),
-                      ],
-                    ),
-                  ),
-                  const SectionLabel('Templates'),
-                  for (final t in _templates) ...[
-                    CardBox(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(t.$1, style: AppText.medium(size: 14)),
-                                const SizedBox(height: 1),
-                                Text(t.$2, style: AppText.caption()),
-                              ],
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              _ctrl.text = t.$3;
-                              setState(() {});
-                            },
-                            child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
-                          ),
-                        ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                const ScreenHeader(title: 'System prompt'),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    children: [
+                      Text('Sent at the start of every chat. Use it to set tone, persona, or constraints.',
+                          style: AppText.body(size: 13, color: context.appColors.textMuted, h: 1.5)),
+                      const SizedBox(height: 14),
+                      CardBox(
+                        padding: const EdgeInsets.all(16),
+                        child: TextField(
+                          controller: _ctrl,
+                          maxLines: 8,
+                          style: AppText.mono(size: 13),
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(border: InputBorder.none, isCollapsed: true),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-              ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                        child: Row(
+                          children: [
+                            Text('Plain text · $lines lines', style: AppText.caption()),
+                            const Spacer(),
+                            Text('$chars / 4000', style: AppText.caption()),
+                          ],
+                        ),
+                      ),
+                      const SectionLabel('Templates'),
+                      for (final t in _templates) ...[
+                        CardBox(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(t.$1, style: AppText.medium(size: 14)),
+                                    const SizedBox(height: 1),
+                                    Text(t.$2, style: AppText.caption()),
+                                  ],
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: () {
+                                  _ctrl.text = t.$3;
+                                  setState(() {});
+                                },
+                                child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                      ],
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: PrimaryPillButton(label: 'Save', onTap: _save, height: 52),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: PrimaryPillButton(label: 'Save', onTap: _save, height: 52),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -184,47 +184,52 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
-        child: Column(
-          children: [
-            ScreenHeader(title: providerName),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-                children: [
-                  _sectionLabel('API Key'),
-                  const SizedBox(height: 8),
-                  _keyDisplay(),
-                  const SizedBox(height: 24),
-                  _sectionLabel('Label (optional)'),
-                  const SizedBox(height: 8),
-                  _labelField(),
-                  const SizedBox(height: 24),
-                  _sectionLabel('Models'),
-                  const SizedBox(height: 8),
-                  if (_loadingModels) ...[
-                    Row(children: [
-                      const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2)),
-                      const SizedBox(width: 10),
-                      Text('Fetching models…', style: AppText.caption()),
-                    ]),
-                  ] else if (_modelsFetched) ...[
-                    _modelsSection(catalog),
-                  ],
-                ],
-              ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: Column(
+              children: [
+                ScreenHeader(title: providerName),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
+                    children: [
+                      _sectionLabel('API Key'),
+                      const SizedBox(height: 8),
+                      _keyDisplay(),
+                      const SizedBox(height: 24),
+                      _sectionLabel('Label (optional)'),
+                      const SizedBox(height: 8),
+                      _labelField(),
+                      const SizedBox(height: 24),
+                      _sectionLabel('Models'),
+                      const SizedBox(height: 8),
+                      if (_loadingModels) ...[
+                        Row(children: [
+                          const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2)),
+                          const SizedBox(width: 10),
+                          Text('Fetching models…', style: AppText.caption()),
+                        ]),
+                      ] else if (_modelsFetched) ...[
+                        _modelsSection(catalog),
+                      ],
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                  child: PrimaryPillButton(
+                    label: 'Save',
+                    height: 52,
+                    onTap: canSave ? () => _save(catalog) : null,
+                  ),
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: PrimaryPillButton(
-                label: 'Save',
-                height: 52,
-                onTap: canSave ? () => _save(catalog) : null,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -33,7 +33,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
 
     return Drawer(
       backgroundColor: context.appColors.bg,
-      width: MediaQuery.of(context).size.width * 0.85,
+      width: (MediaQuery.of(context).size.width * 0.85).clamp(280.0, 360.0),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),

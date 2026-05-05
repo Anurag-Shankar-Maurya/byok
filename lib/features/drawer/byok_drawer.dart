@@ -150,7 +150,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       ),
       child: ListView.separated(
         itemCount: chats.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 4),
+        separatorBuilder: (_, _) => const SizedBox(height: 4),
         itemBuilder: (_, i) {
           final c = chats[i];
           return Material(

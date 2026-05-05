@@ -275,7 +275,7 @@ class _BlinkingCursorState extends State<BlinkingCursor> with SingleTickerProvid
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _c,
-      builder: (_, __) => Opacity(
+      builder: (_, _) => Opacity(
         opacity: _c.value < 0.5 ? 1 : 0,
         child: Container(
           width: widget.width,
@@ -316,7 +316,7 @@ class _PulsingDotState extends State<PulsingDot> with SingleTickerProviderStateM
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _c,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = _c.value;
         final scale = 1 + 0.6 * (1 - (2 * t - 1).abs());
         final op = 1 - 0.6 * (1 - (2 * t - 1).abs());

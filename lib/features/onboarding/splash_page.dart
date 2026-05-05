@@ -96,7 +96,7 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _c,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = ((_c.value * 1200 - widget.delay) / 1200).clamp(0.0, 1.0);
         final v = (t < 0.5) ? t * 2 : (1 - (t - 0.5) * 2);
         return Container(

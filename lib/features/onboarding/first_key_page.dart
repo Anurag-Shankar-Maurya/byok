@@ -61,7 +61,7 @@ class _FirstKeyPageState extends ConsumerState<FirstKeyPage> {
                         final featured = cat.featured;
                         return ListView.separated(
                           itemCount: featured.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (_, i) {
                             final p = featured[i];
                             return CardBox(

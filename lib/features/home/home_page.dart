@@ -7,7 +7,6 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 import '../chat/composer.dart';
-import '../chat/model_picker_sheet.dart';
 import '../drawer/byok_drawer.dart';
 
 class HomePage extends ConsumerStatefulWidget {

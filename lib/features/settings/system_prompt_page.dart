@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../state/providers.dart';
+import '../../data/settings_repository.dart';
 
 class SystemPromptPage extends ConsumerStatefulWidget {
   const SystemPromptPage({super.key});
@@ -39,8 +40,78 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
     if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('System prompt saved')));
   }
 
+  Future<void> _saveAsTemplate() async {
+    final prompt = _ctrl.text.trim();
+    if (prompt.isEmpty) return;
+
+    final title = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        final c = TextEditingController();
+        return AlertDialog(
+          backgroundColor: context.appColors.bg,
+          title: Text('Save as Template', style: AppText.medium(size: 18)),
+          content: TextField(
+            controller: c,
+            autofocus: true,
+            decoration: const InputDecoration(hintText: 'Template Name (e.g. My Engineer)'),
+            style: AppText.body(),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(context, c.text.trim()),
+              child: Text('Save', style: TextStyle(color: context.appColors.accent)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (title != null && title.isNotEmpty) {
+      final s = ref.read(settingsProvider).asData?.value;
+      if (s == null) return;
+      final newPrompt = CustomPrompt(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        title: title,
+        prompt: prompt,
+      );
+      await ref.read(settingsProvider.notifier).save(s.copyWith(
+            customPrompts: [...s.customPrompts, newPrompt],
+          ));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Template saved')));
+    }
+  }
+
+  Future<void> _deleteTemplate(CustomPrompt p) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: context.appColors.bg,
+        title: Text('Delete Template?', style: AppText.medium(size: 18)),
+        content: Text('Are you sure you want to remove "${p.title}"?', style: AppText.body()),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (ok == true) {
+      final s = ref.read(settingsProvider).asData?.value;
+      if (s == null) return;
+      await ref.read(settingsProvider.notifier).save(s.copyWith(
+            customPrompts: s.customPrompts.where((x) => x.id != p.id).toList(),
+          ));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final settings = ref.watch(settingsProvider).asData?.value;
     final lines = _ctrl.text.split('\n').length;
     final chars = _ctrl.text.length;
 
@@ -76,11 +147,57 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                           children: [
                             Text('Plain text · $lines lines', style: AppText.caption()),
                             const Spacer(),
+                            TextButton(
+                              onPressed: _ctrl.text.trim().isEmpty ? null : _saveAsTemplate,
+                              child: Text('Save as template', style: AppText.medium(size: 12, color: context.appColors.accent)),
+                            ),
+                            const SizedBox(width: 8),
                             Text('$chars / 4000', style: AppText.caption()),
                           ],
                         ),
                       ),
-                      const SectionLabel('Templates'),
+                      if (settings != null && settings.customPrompts.isNotEmpty) ...[
+                        const SectionLabel('Your Templates'),
+                        for (final p in settings.customPrompts) ...[
+                          CardBox(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(p.title, style: AppText.medium(size: 14)),
+                                      const SizedBox(height: 1),
+                                      Text(
+                                        p.prompt.replaceAll('\n', ' '),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: AppText.caption(),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                IconButton(
+                                  onPressed: () => _deleteTemplate(p),
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  visualDensity: VisualDensity.compact,
+                                  color: context.appColors.textMuted,
+                                ),
+                                TextButton(
+                                  onPressed: () {
+                                    _ctrl.text = p.prompt;
+                                    setState(() {});
+                                  },
+                                  child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ],
+                      const SectionLabel('Default Templates'),
                       for (final t in _templates) ...[
                         CardBox(
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -113,7 +230,7 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  child: PrimaryPillButton(label: 'Save', onTap: _save, height: 52),
+                  child: PrimaryPillButton(label: 'Save and Use', onTap: _save, height: 52),
                 ),
               ],
             ),

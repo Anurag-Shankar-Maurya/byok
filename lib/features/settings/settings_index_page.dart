@@ -58,12 +58,12 @@ class SettingsIndexPage extends ConsumerWidget {
                               icon: Icons.edit_note,
                               label: 'System prompt',
                               last: true,
-                              enabled: settings?.systemPromptEnabled ?? true,
+                              enabled: settings?.systemPromptEnabled ?? false,
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Switch(
-                                    value: settings?.systemPromptEnabled ?? true,
+                                    value: settings?.systemPromptEnabled ?? false,
                                     activeThumbColor: context.appColors.accent,
                                     onChanged: (enabled) async {
                                       final s = ref.read(settingsProvider).asData?.value;
@@ -76,7 +76,7 @@ class SettingsIndexPage extends ConsumerWidget {
                                   Icon(Icons.chevron_right, size: 22, color: context.appColors.textPlaceholder),
                                 ],
                               ),
-                              onTap: (settings?.systemPromptEnabled ?? true)
+                              onTap: (settings?.systemPromptEnabled ?? false)
                                   ? () => context.push('/settings/system-prompt')
                                   : null,
                             ),

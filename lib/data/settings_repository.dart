@@ -3,6 +3,22 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'models.dart';
 
+class CustomPrompt {
+  final String id;
+  final String title;
+  final String prompt;
+
+  const CustomPrompt({required this.id, required this.title, required this.prompt});
+
+  Map<String, dynamic> toJson() => {'id': id, 'title': title, 'prompt': prompt};
+
+  factory CustomPrompt.fromJson(Map<String, dynamic> j) => CustomPrompt(
+        id: j['id'] ?? '',
+        title: j['title'] ?? '',
+        prompt: j['prompt'] ?? '',
+      );
+}
+
 class AppSettings {
   final ThemeMode themeMode;
   final int accentIndex; // 0..5
@@ -11,6 +27,7 @@ class AppSettings {
   final List<AiModel> models;
   final String systemPrompt;
   final bool systemPromptEnabled;
+  final List<CustomPrompt> customPrompts;
 
   const AppSettings({
     this.themeMode = ThemeMode.light,
@@ -18,8 +35,9 @@ class AppSettings {
     this.textScale = 1.0,
     this.defaultModelId = '',
     this.models = const [],
-    this.systemPrompt = 'You are a concise senior engineer.\nDefault to runnable code.\nWhen showing a command, prefer POSIX shell.\nIf a question is ambiguous, ask one clarifying question first.',
-    this.systemPromptEnabled = true,
+    this.systemPrompt = '',
+    this.systemPromptEnabled = false,
+    this.customPrompts = const [],
   });
 
   AppSettings copyWith({
@@ -30,6 +48,7 @@ class AppSettings {
     List<AiModel>? models,
     String? systemPrompt,
     bool? systemPromptEnabled,
+    List<CustomPrompt>? customPrompts,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -39,6 +58,7 @@ class AppSettings {
         models: models ?? this.models,
         systemPrompt: systemPrompt ?? this.systemPrompt,
         systemPromptEnabled: systemPromptEnabled ?? this.systemPromptEnabled,
+        customPrompts: customPrompts ?? this.customPrompts,
       );
 }
 
@@ -59,7 +79,8 @@ class SettingsRepository {
           .map((e) => AiModel.fromJson(e as Map<String, dynamic>))
           .toList(),
       systemPrompt: j['systemPrompt'] ?? const AppSettings().systemPrompt,
-      systemPromptEnabled: j['systemPromptEnabled'] ?? true,
+      systemPromptEnabled: j['systemPromptEnabled'] ?? false,
+      customPrompts: (j['customPrompts'] as List?)?.map((e) => CustomPrompt.fromJson(e as Map<String, dynamic>)).toList() ?? [],
     );
   }
 
@@ -75,6 +96,7 @@ class SettingsRepository {
         'systemPrompt': s.systemPrompt,
         'systemPromptEnabled': s.systemPromptEnabled,
         'models': s.models.map((m) => m.toJson()).toList(),
+        'customPrompts': s.customPrompts.map((m) => m.toJson()).toList(),
       }),
     );
   }

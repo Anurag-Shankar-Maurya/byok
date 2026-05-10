@@ -14,7 +14,6 @@ class ModelsPage extends ConsumerStatefulWidget {
 class _ModelsPageState extends ConsumerState<ModelsPage> {
   final _searchCtrl = TextEditingController();
   bool _fuzzyMode = false;
-  bool _searchVisible = false;
 
   @override
   void dispose() {
@@ -65,43 +64,36 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
             constraints: const BoxConstraints(maxWidth: 800),
             child: Column(
               children: [
-                ScreenHeader(
-                  title: 'Models',
-                  actions: [
-                    IconButton(
-                      icon: Icon(
-                        Icons.search,
-                        color: _searchVisible ? context.appColors.accent : context.appColors.textPlaceholder,
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          _searchVisible = !_searchVisible;
-                          if (!_searchVisible) {
-                            _searchCtrl.clear();
-                            _fuzzyMode = false;
-                          }
-                        });
-                      },
-                    ),
-                  ],
-                ),
-                if (_searchVisible) _searchBar(context),
+                const ScreenHeader(title: 'Models'),
+                _searchBar(context),
                 Expanded(
                   child: availableModels.isEmpty
                       ? _emptyState(context, keys.isNotEmpty)
                       : grouped.isEmpty
-                          ? Center(child: Text('No models match', style: AppText.caption()))
-                          : ListView(
+                          ? Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.search_off, size: 48, color: context.appColors.textPlaceholder),
+                                  const SizedBox(height: 12),
+                                  Text('No models match your search', style: AppText.body(color: context.appColors.textPlaceholder)),
+                                ],
+                              ),
+                            )
+                          : ListView.builder(
                               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                              children: [
-                                for (final entry in grouped.entries) ...[
-                                  () {
-                                    final keyId = entry.key;
-                                    final apiKey = keys.where((k) => k.id == keyId).firstOrNull;
-                                    final providerName = catalog?.bySlug(apiKey?.providerSlug ?? '')?.displayName
-                                        ?? apiKey?.providerSlug ?? keyId;
-                                    final label = apiKey?.label?.isNotEmpty == true ? apiKey!.label! : null;
-                                    return _GroupHeader(
+                              itemCount: grouped.length,
+                              itemBuilder: (context, index) {
+                                final entry = grouped.entries.elementAt(index);
+                                final keyId = entry.key;
+                                final apiKey = keys.where((k) => k.id == keyId).firstOrNull;
+                                final providerName = catalog?.bySlug(apiKey?.providerSlug ?? '')?.displayName
+                                    ?? apiKey?.providerSlug ?? keyId;
+                                final label = apiKey?.label?.isNotEmpty == true ? apiKey!.label! : null;
+
+                                return Column(
+                                  children: [
+                                    _GroupHeader(
                                       providerSlug: apiKey?.providerSlug ?? '',
                                       models: entry.value,
                                       displayName: label ?? providerName,
@@ -114,33 +106,33 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
                                         }).toList();
                                         await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
                                       },
-                                    );
-                                  }(),
-                                  CardBox(
-                                    child: Column(
-                                      children: [
-                                        for (var i = 0; i < entry.value.length; i++)
-                                          _ModelRow(
-                                            model: entry.value[i],
-                                            isDefault: entry.value[i].id == settings.defaultModelId,
-                                            last: i == entry.value.length - 1,
-                                            onToggle: (v) async {
-                                              final updated = settings.models
-                                                  .map((m) => m.id == entry.value[i].id ? m.copyWith(enabled: v) : m)
-                                                  .toList();
-                                              await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
-                                            },
-                                            onSetDefault: () async {
-                                              await ref.read(settingsProvider.notifier).save(
-                                                  settings.copyWith(defaultModelId: entry.value[i].id));
-                                            },
-                                          ),
-                                      ],
                                     ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                ],
-                              ],
+                                    CardBox(
+                                      child: Column(
+                                        children: [
+                                          for (var i = 0; i < entry.value.length; i++)
+                                            _ModelRow(
+                                              model: entry.value[i],
+                                              isDefault: entry.value[i].id == settings.defaultModelId,
+                                              last: i == entry.value.length - 1,
+                                              onToggle: (v) async {
+                                                final updated = settings.models
+                                                    .map((m) => m.id == entry.value[i].id ? m.copyWith(enabled: v) : m)
+                                                    .toList();
+                                                await ref.read(settingsProvider.notifier).save(settings.copyWith(models: updated));
+                                              },
+                                              onSetDefault: () async {
+                                                await ref.read(settingsProvider.notifier).save(
+                                                    settings.copyWith(defaultModelId: entry.value[i].id));
+                                              },
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                  ],
+                                );
+                              },
                             ),
                 ),
               ],
@@ -154,59 +146,68 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
 
   Widget _searchBar(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Container(
-        decoration: BoxDecoration(
-          color: context.appColors.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: context.appColors.dividerSoft),
-        ),
-        child: Row(
-          children: [
-            const SizedBox(width: 12),
-            Icon(Icons.search, size: 18, color: context.appColors.textPlaceholder),
-            const SizedBox(width: 8),
-            Expanded(
-              child: TextField(
-                controller: _searchCtrl,
-                autofocus: true,
-                style: AppText.body(size: 14),
-                decoration: InputDecoration(
-                  hintText: 'Search models',
-                  hintStyle: AppText.caption(),
-                  border: InputBorder.none,
-                  isCollapsed: true,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-                onChanged: (_) => setState(() {}),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 48,
+              decoration: BoxDecoration(
+                color: context.appColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: context.appColors.dividerSoft),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 14),
+                  Icon(Icons.search, size: 20, color: context.appColors.textPlaceholder),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchCtrl,
+                      style: AppText.body(size: 15),
+                      decoration: InputDecoration(
+                        hintText: 'Search models...',
+                        hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                        border: InputBorder.none,
+                        isCollapsed: true,
+                        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  if (_searchCtrl.text.isNotEmpty)
+                    IconButton(
+                      icon: Icon(Icons.close, size: 18, color: context.appColors.textPlaceholder),
+                      onPressed: () => setState(() => _searchCtrl.clear()),
+                    ),
+                ],
               ),
             ),
-            GestureDetector(
-              onTap: () => setState(() => _fuzzyMode = !_fuzzyMode),
-              child: Container(
-                margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: _fuzzyMode
-                      ? context.appColors.accent.withValues(alpha: 0.15)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: _fuzzyMode ? context.appColors.accent : context.appColors.dividerSoft,
-                  ),
+          ),
+          const SizedBox(width: 12),
+          GestureDetector(
+            onTap: () => setState(() => _fuzzyMode = !_fuzzyMode),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: _fuzzyMode ? context.appColors.accent : context.appColors.surface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _fuzzyMode ? context.appColors.accent : context.appColors.dividerSoft,
                 ),
-                child: Text(
-                  'fuzzy',
-                  style: AppText.medium(
-                    size: 11,
-                    color: _fuzzyMode ? context.appColors.accent : context.appColors.textPlaceholder,
-                  ),
+              ),
+              child: Text(
+                'Fuzzy',
+                style: AppText.medium(
+                  size: 13,
+                  color: _fuzzyMode ? Colors.white : context.appColors.textMuted,
                 ),
               ),
             ),
-            const SizedBox(width: 4),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -256,39 +257,44 @@ class _GroupHeader extends StatelessWidget {
     final allEnabled = enabledCount == models.length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
+      padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
       child: Row(
         children: [
           ProviderDot(
             slug: providerSlug,
             letter: providerSlug.isNotEmpty ? providerSlug[0].toUpperCase() : '?',
-            size: 22,
-            radius: 6,
+            size: 24,
+            radius: 7,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   displayName,
-                  style: AppText.medium(size: 13, color: context.appColors.textPlaceholder)
-                      .copyWith(letterSpacing: 0.5),
+                  style: AppText.medium(size: 14, color: context.appColors.textPrimary)
+                      .copyWith(letterSpacing: 0.3),
                 ),
                 if (subtitle != null)
-                  Text(subtitle!, style: AppText.caption()),
+                  Text(subtitle!, style: AppText.caption(color: context.appColors.textPlaceholder)),
               ],
             ),
           ),
-          Text('$enabledCount / ${models.length}',
-              style: AppText.caption()),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: () => onSelectAll(!allEnabled),
-            child: Text(
-              allEnabled ? 'Disable all' : 'Enable all',
-              style: AppText.medium(size: 12, color: context.appColors.accent),
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text('$enabledCount / ${models.length} active',
+                  style: AppText.caption(color: context.appColors.textPlaceholder)),
+              const SizedBox(height: 2),
+              GestureDetector(
+                onTap: () => onSelectAll(!allEnabled),
+                child: Text(
+                  allEnabled ? 'Disable all' : 'Enable all',
+                  style: AppText.medium(size: 12, color: context.appColors.accent),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -315,7 +321,7 @@ class _ModelRow extends StatelessWidget {
     return InkWell(
       onLongPress: onSetDefault,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter)),
         ),
@@ -327,22 +333,43 @@ class _ModelRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Flexible(child: Text(model.name, style: AppText.medium(size: 15))),
+                      Flexible(
+                        child: Text(
+                          model.name,
+                          style: AppText.medium(size: 16, color: context.appColors.textPrimary),
+                        ),
+                      ),
                       if (isDefault) ...[
-                        const SizedBox(width: 6),
-                        StatusBadge(text: 'DEFAULT', bg: context.appColors.accent, fg: Colors.white),
-                      ],
-                      if (model.badge != null) ...[
-                        const SizedBox(width: 6),
-                        StatusBadge(text: model.badge!, bg: context.appColors.surface, fg: context.appColors.textPlaceholder),
+                        const SizedBox(width: 8),
+                        StatusBadge(
+                          text: 'DEFAULT',
+                          bg: context.appColors.accent.withValues(alpha: 0.15),
+                          fg: context.appColors.accent,
+                        ),
                       ],
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(model.id, style: AppText.mono(size: 11).copyWith(color: context.appColors.textPlaceholder)),
+                  const SizedBox(height: 4),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          model.id,
+                          style: AppText.mono(size: 12, color: context.appColors.textPlaceholder),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (model.badge != null) ...[
+                        const SizedBox(width: 8),
+                        ModelBadge(badge: model.badge!),
+                      ],
+                    ],
+                  ),
                 ],
               ),
             ),
+            const SizedBox(width: 12),
             Switch(
               value: model.enabled,
               activeThumbColor: context.appColors.accent,

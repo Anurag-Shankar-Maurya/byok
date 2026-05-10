@@ -350,6 +350,18 @@ class StatusBadge extends StatelessWidget {
   }
 }
 
+class ModelBadge extends StatelessWidget {
+  final String badge;
+  const ModelBadge({super.key, required this.badge});
+  @override
+  Widget build(BuildContext context) {
+    final colors = badge == 'FAST'
+        ? (context.appColors.warnBg, context.appColors.warnText)
+        : (context.appColors.infoBg, context.appColors.infoText);
+    return StatusBadge(text: badge, bg: colors.$1, fg: colors.$2);
+  }
+}
+
 class BottomSheetHandle extends StatelessWidget {
   const BottomSheetHandle({super.key});
   @override

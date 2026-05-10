@@ -260,17 +260,18 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
             Expanded(
               child: Text(
                 'Models from $providerName'.toUpperCase(),
-                style: AppText.medium(size: 13, color: context.appColors.textPlaceholder)
-                    .copyWith(letterSpacing: 0.78),
+                style: AppText.sectionLabel(color: context.appColors.textPlaceholder),
               ),
             ),
-            Text('$selectedCount / ${_fetchedModels.length}',
-                style: AppText.caption()),
+            Text(
+              '$selectedCount / ${_fetchedModels.length} selected',
+              style: AppText.caption(color: context.appColors.textPlaceholder),
+            ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         _modelSearchBar(),
-        const SizedBox(height: 8),
+        const SizedBox(height: 12),
         Row(
           children: [
             GestureDetector(
@@ -281,30 +282,42 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
                   }
                 });
               },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    filteredAllSelected ? Icons.check_box_outlined : Icons.check_box_outline_blank,
-                    size: 18,
-                    color: context.appColors.accent,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(filteredAllSelected ? 'Deselect all' : 'Select all',
-                      style: AppText.medium(size: 13, color: context.appColors.accent)),
-                ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: context.appColors.surface,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: context.appColors.dividerSoft),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      filteredAllSelected ? Icons.check_box : Icons.check_box_outline_blank,
+                      size: 18,
+                      color: filteredAllSelected ? context.appColors.accent : context.appColors.textPlaceholder,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      filteredAllSelected ? 'Deselect all' : 'Select all',
+                      style: AppText.medium(size: 13, color: context.appColors.textPrimary),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
         CardBox(
           child: Column(
             children: [
               if (filtered.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 20),
-                  child: Text('No models match', style: AppText.caption()),
+                  padding: const EdgeInsets.symmetric(vertical: 32),
+                  child: Center(
+                    child: Text('No models match your search', style: AppText.caption()),
+                  ),
                 )
               else
                 for (var i = 0; i < filtered.length; i++)
@@ -321,38 +334,50 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
   }
 
   Widget _modelSearchBar() {
-    return Container(
-      decoration: BoxDecoration(
-        color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: context.appColors.dividerSoft),
-      ),
-      child: Row(
-        children: [
-          const SizedBox(width: 12),
-          Icon(Icons.search, size: 18, color: context.appColors.textPlaceholder),
-          const SizedBox(width: 8),
-          Expanded(
-            child: TextField(
-              controller: _modelSearchCtrl,
-              style: AppText.body(size: 14),
-              decoration: InputDecoration(
-                hintText: 'Search models',
-                hintStyle: AppText.caption(),
-                border: InputBorder.none,
-                isCollapsed: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 12),
-              ),
-              onChanged: (_) => setState(() {}),
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            height: 48,
+            decoration: BoxDecoration(
+              color: context.appColors.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: context.appColors.dividerSoft),
+            ),
+            child: Row(
+              children: [
+                const SizedBox(width: 14),
+                Icon(Icons.search, size: 20, color: context.appColors.textPlaceholder),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _modelSearchCtrl,
+                    style: AppText.body(size: 15),
+                    decoration: InputDecoration(
+                      hintText: 'Search models...',
+                      hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                      border: InputBorder.none,
+                      isCollapsed: true,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                if (_modelSearchCtrl.text.isNotEmpty)
+                  IconButton(
+                    icon: Icon(Icons.close, size: 18, color: context.appColors.textPlaceholder),
+                    onPressed: () => setState(() => _modelSearchCtrl.clear()),
+                  ),
+              ],
             ),
           ),
-          _FuzzyToggle(
-            active: _fuzzySearch,
-            onTap: () => setState(() => _fuzzySearch = !_fuzzySearch),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
+        ),
+        const SizedBox(width: 12),
+        _FuzzyToggle(
+          active: _fuzzySearch,
+          onTap: () => setState(() => _fuzzySearch = !_fuzzySearch),
+        ),
+      ],
     );
   }
 
@@ -373,22 +398,26 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return Column(
       children: [
-        GridView.count(
+        GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          crossAxisCount: isLandscape ? 6 : 4,
-          crossAxisSpacing: 10,
-          mainAxisSpacing: 10,
-          childAspectRatio: 1,
-          children: [
-            for (final p in featured) _providerTile(p.slug, p.displayName, p.letter),
-          ],
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: isLandscape ? 6 : 4,
+            crossAxisSpacing: 12,
+            mainAxisSpacing: 12,
+            childAspectRatio: 0.9,
+          ),
+          itemCount: featured.length,
+          itemBuilder: (context, i) {
+            final p = featured[i];
+            return _providerTile(p.slug, p.displayName, p.letter);
+          },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 16),
         SecondaryPillButton(
           label: 'More providers (${cat.all.length})',
           icon: Icons.expand_more,
-          height: 44,
+          height: 48,
           onTap: () async {
             final picked = await showModalBottomSheet<String>(
               context: context,
@@ -406,27 +435,40 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     final selected = _slug == slug;
     return InkWell(
       onTap: () => _selectProvider(slug),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
+      borderRadius: BorderRadius.circular(16),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: context.appColors.surface,
-          borderRadius: BorderRadius.circular(14),
+          color: selected ? context.appColors.accent.withValues(alpha: 0.05) : context.appColors.surface,
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected ? context.appColors.accent : context.appColors.dividerSoft,
             width: selected ? 2 : 1,
           ),
-          boxShadow: selected ? AppShadows.accentGlow : null,
+          boxShadow: selected ? [
+            BoxShadow(
+              color: context.appColors.accent.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            )
+          ] : null,
         ),
-        padding: const EdgeInsets.all(8),
+        padding: const EdgeInsets.all(10),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ProviderDot(slug: slug, letter: letter, size: 32, radius: 9),
-            const SizedBox(height: 6),
-            Text(name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppText.body(size: 11)),
+            ProviderDot(slug: slug, letter: letter, size: 36, radius: 10),
+            const SizedBox(height: 8),
+            Text(
+              name,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: AppText.medium(
+                size: 11,
+                color: selected ? context.appColors.accent : context.appColors.textPrimary,
+              ),
+            ),
           ],
         ),
       ),
@@ -435,16 +477,17 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
 
   Widget _keyField(ProviderCatalog cat) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       decoration: BoxDecoration(
         color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: _keyValid == true
               ? context.appColors.success
               : _keyValid == false
                   ? context.appColors.danger
                   : context.appColors.dividerSoft,
+          width: _keyValid != null ? 1.5 : 1,
         ),
       ),
       child: Row(
@@ -452,7 +495,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
           Expanded(
             child: TextField(
               controller: _keyCtrl,
-              style: AppText.mono(size: 14),
+              style: AppText.mono(size: 15),
               decoration: const InputDecoration(
                 hintText: 'sk-…',
                 border: InputBorder.none,
@@ -467,15 +510,22 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
           ),
           if (_validating)
             const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2.5),
             )
           else if (_keyValid == true)
-            Icon(Icons.check_circle_outline, color: context.appColors.success, size: 20)
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: const Duration(milliseconds: 300),
+              builder: (context, value, child) => Transform.scale(
+                scale: value,
+                child: Icon(Icons.check_circle, color: context.appColors.success, size: 22),
+              ),
+            )
           else if (_keyValid == false)
-            Icon(Icons.cancel_outlined, color: context.appColors.danger, size: 20),
-          const SizedBox(width: 4),
+            Icon(Icons.cancel, color: context.appColors.danger, size: 22),
+          const SizedBox(width: 8),
           TextButton(
             onPressed: () async {
               final cd = await Clipboard.getData('text/plain');
@@ -485,7 +535,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
                 _onKeyChanged(cat);
               }
             },
-            child: Text('Paste', style: AppText.medium(size: 13, color: context.appColors.accent)),
+            child: Text('Paste', style: AppText.medium(size: 14, color: context.appColors.accent)),
           ),
         ],
       ),

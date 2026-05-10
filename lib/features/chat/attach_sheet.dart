@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 
@@ -45,9 +44,9 @@ class AttachSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Divider(height: 1, color: context.appColors.dividerSofter, indent: 20, endIndent: 20),
           const SizedBox(height: 4),
-          _Row(icon: Symbols.edit, title: 'Continue from clipboard', subtitle: 'Paste 1.2k characters'),
-          _Row(icon: Symbols.chat_bubble_outline, title: 'Reply with template', subtitle: 'Choose from saved prompts'),
-          _Row(icon: Symbols.settings, title: 'Use a tool', subtitle: 'Web search, code interpreter…'),
+          _Row(icon: Icons.edit_note, title: 'Continue from clipboard', subtitle: 'Paste 1.2k characters'),
+          _Row(icon: Icons.chat_bubble_outline, title: 'Reply with template', subtitle: 'Choose from saved prompts'),
+          _Row(icon: Icons.settings_outlined, title: 'Use a tool', subtitle: 'Web search, code interpreter…'),
         ],
       ),
     );

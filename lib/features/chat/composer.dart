@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
@@ -71,7 +70,7 @@ class Composer extends ConsumerWidget {
                       Row(
                         children: [
                           IconButton(
-                            icon: Icon(Symbols.attach_file, size: 22, color: context.appColors.textPrimary),
+                            icon: Icon(Icons.attach_file, size: 22, color: context.appColors.textPrimary),
                             onPressed: () => showAttachSheet(context),
                           ),
                           InkWell(
@@ -95,7 +94,7 @@ class Composer extends ConsumerWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 4),
-                                  Icon(Symbols.expand_more, size: 18, color: context.appColors.textMuted),
+                                  Icon(Icons.expand_more, size: 18, color: context.appColors.textMuted),
                                 ],
                               ),
                             ),
@@ -178,55 +177,55 @@ class _FormattingBar extends StatelessWidget {
         child: Row(
           children: [
             _FormatButton(
-              icon: Symbols.format_bold,
+              icon: Icons.format_bold,
               tooltip: 'Bold',
               onPressed: () => _insertMarkdown('**'),
             ),
             _FormatButton(
-              icon: Symbols.format_italic,
+              icon: Icons.format_italic,
               tooltip: 'Italic',
               onPressed: () => _insertMarkdown('_'),
             ),
             _FormatButton(
-              icon: Symbols.strikethrough_s,
+              icon: Icons.strikethrough_s,
               tooltip: 'Strikethrough',
               onPressed: () => _insertMarkdown('~~'),
             ),
             const SizedBox(width: 8),
             _FormatButton(
-              icon: Symbols.code,
+              icon: Icons.code,
               tooltip: 'Inline Code',
               onPressed: () => _insertMarkdown('`'),
             ),
             _FormatButton(
-              icon: Symbols.dataset,
+              icon: Icons.data_object,
               tooltip: 'Code Block',
               onPressed: () => _insertMarkdown('```\n', '\n```'),
             ),
             const SizedBox(width: 8),
             _FormatButton(
-              icon: Symbols.title,
+              icon: Icons.title,
               tooltip: 'Heading',
               onPressed: () => _insertMarkdown('# '),
             ),
             _FormatButton(
-              icon: Symbols.format_list_bulleted,
+              icon: Icons.format_list_bulleted,
               tooltip: 'Bullet List',
               onPressed: () => _insertMarkdown('• '),
             ),
             _FormatButton(
-              icon: Symbols.format_list_numbered,
+              icon: Icons.format_list_numbered,
               tooltip: 'Numbered List',
               onPressed: () => _insertMarkdown('1. '),
             ),
             const SizedBox(width: 8),
             _FormatButton(
-              icon: Symbols.format_quote,
+              icon: Icons.format_quote,
               tooltip: 'Quote',
               onPressed: () => _insertMarkdown('> '),
             ),
             _FormatButton(
-              icon: Symbols.link,
+              icon: Icons.link,
               tooltip: 'Link',
               onPressed: () => _insertMarkdown('[', '](url)'),
             ),
@@ -285,7 +284,7 @@ class _SendButton extends StatelessWidget {
           shape: BoxShape.circle,
         ),
         alignment: Alignment.center,
-        child: const Icon(Symbols.arrow_upward, size: 20, color: Colors.white),
+        child: const Icon(Icons.arrow_upward, size: 20, color: Colors.white),
       ),
     );
   }

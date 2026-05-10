@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
@@ -40,13 +39,13 @@ class AboutPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 36),
-                      CardBox(
+                      const CardBox(
                         child: Column(
-                          children: const [
-                            SettingsRow(icon: Symbols.celebration, label: "What's new"),
-                            SettingsRow(icon: Symbols.feedback, label: 'Send feedback'),
-                            SettingsRow(icon: Symbols.menu_book, label: 'Open source licences'),
-                            SettingsRow(icon: Symbols.privacy_tip, label: 'Privacy policy', last: true),
+                          children: [
+                            SettingsRow(icon: Icons.celebration_outlined, label: "What's new"),
+                            SettingsRow(icon: Icons.feedback_outlined, label: 'Send feedback'),
+                            SettingsRow(icon: Icons.menu_book_outlined, label: 'Open source licences'),
+                            SettingsRow(icon: Icons.privacy_tip_outlined, label: 'Privacy policy', last: true),
                           ],
                         ),
                       ),

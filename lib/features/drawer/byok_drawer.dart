@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
@@ -48,7 +47,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                   width: 196,
                   child: PrimaryPillButton(
                     label: 'New Chat',
-                    icon: Symbols.add,
+                    icon: Icons.add,
                     height: 54,
                     onTap: () {
                       Navigator.of(context).pop();
@@ -57,11 +56,11 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                _navRow(Symbols.settings, 'Settings', onTap: () {
+                _navRow(Icons.settings_outlined, 'Settings', onTap: () {
                   Navigator.of(context).pop();
                   context.push('/settings');
                 }),
-                _navRow(Symbols.chat_bubble, 'Chats'),
+                _navRow(Icons.chat_bubble_outline, 'Chats'),
                 const SizedBox(height: 12),
               ],
               Expanded(child: _chatList(filtered)),
@@ -83,7 +82,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       ),
       child: Row(
         children: [
-          Icon(Symbols.search, size: 24, color: _searching ? context.appColors.accent : context.appColors.textPlaceholder),
+          Icon(Icons.search, size: 24, color: _searching ? context.appColors.accent : context.appColors.textPlaceholder),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -102,7 +101,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
           ),
           if (_searching)
             IconButton(
-              icon: const Icon(Symbols.close, size: 22),
+              icon: const Icon(Icons.close, size: 22),
               onPressed: () {
                 _searchCtrl.clear();
                 setState(() => _searching = false);
@@ -125,7 +124,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
             Icon(icon, size: 26, color: context.appColors.textPrimary),
             const SizedBox(width: 16),
             Expanded(child: Text(label, style: AppText.medium(size: 18, color: context.appColors.textPrimary))),
-            Icon(Symbols.chevron_right, size: 26, color: context.appColors.textPlaceholder),
+            Icon(Icons.chevron_right, size: 26, color: context.appColors.textPlaceholder),
           ],
         ),
       ),
@@ -173,7 +172,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                           overflow: TextOverflow.ellipsis,
                           style: AppText.body(size: 16, color: context.appColors.textMuted)),
                     ),
-                    if (c.pinned) Icon(Symbols.keep, size: 18, color: context.appColors.textMuted),
+                    if (c.pinned) Icon(Icons.push_pin_outlined, size: 18, color: context.appColors.textMuted),
                   ],
                 ),
               ),
@@ -198,9 +197,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const BottomSheetHandle(),
-            _action(Symbols.keep, c.pinned ? 'Unpin' : 'Pin', () => Navigator.pop(context, 'pin')),
-            _action(Symbols.edit, 'Rename', () => Navigator.pop(context, 'rename')),
-            _action(Symbols.delete, 'Delete', () => Navigator.pop(context, 'delete'), danger: true),
+            _action(Icons.push_pin_outlined, c.pinned ? 'Unpin' : 'Pin', () => Navigator.pop(context, 'pin')),
+            _action(Icons.edit_outlined, 'Rename', () => Navigator.pop(context, 'rename')),
+            _action(Icons.delete_outline, 'Delete', () => Navigator.pop(context, 'delete'), danger: true),
           ],
         ),
       ),
@@ -261,7 +260,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                 height: 56,
                 decoration: BoxDecoration(color: context.appColors.dangerBg, borderRadius: BorderRadius.circular(16)),
                 alignment: Alignment.center,
-                child: Icon(Symbols.delete, color: context.appColors.danger, size: 28),
+                child: Icon(Icons.delete_outline, color: context.appColors.danger, size: 28),
               ),
               const SizedBox(height: 14),
               Text('Delete this chat?', style: AppText.medium(size: 20)),

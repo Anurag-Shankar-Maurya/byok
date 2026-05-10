@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
-import '../../data/models.dart';
 import '../../state/providers.dart';
+import '../../data/models.dart';
 
 class ApiProvidersPage extends ConsumerWidget {
   const ApiProvidersPage({super.key});
@@ -32,7 +31,7 @@ class ApiProvidersPage extends ConsumerWidget {
                         decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(12)),
                         child: Row(
                           children: [
-                            Icon(Symbols.lock, size: 18, color: context.appColors.infoText),
+                            Icon(Icons.lock_outline, size: 18, color: context.appColors.infoText),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -71,7 +70,7 @@ class ApiProvidersPage extends ConsumerWidget {
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
                   child: PrimaryPillButton(
                     label: 'Add a provider',
-                    icon: Symbols.add,
+                    icon: Icons.add,
                     onTap: () => context.push('/settings/keys/add'),
                   ),
                 ),
@@ -176,11 +175,11 @@ class _KeyRow extends StatelessWidget {
               ),
             ),
             IconButton(
-              icon: Icon(Symbols.delete_outline, size: 20, color: context.appColors.textPlaceholder),
+              icon: Icon(Icons.delete_outline, size: 20, color: context.appColors.textPlaceholder),
               onPressed: onDelete,
               tooltip: 'Remove',
             ),
-            Icon(Symbols.chevron_right, color: context.appColors.textPlaceholder),
+            Icon(Icons.chevron_right, color: context.appColors.textPlaceholder),
           ],
         ),
       ),

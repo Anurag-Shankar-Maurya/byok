@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
@@ -72,7 +71,7 @@ class _HomePageState extends ConsumerState<HomePage> {
                 width: double.infinity,
                 child: PrimaryPillButton(
                   label: 'Add $slug key',
-                  icon: Symbols.add,
+                  icon: Icons.add,
                   height: 52,
                   onTap: () {
                     Navigator.of(context).pop();
@@ -125,7 +124,7 @@ class _HomePageState extends ConsumerState<HomePage> {
         children: [
           Builder(
               builder: (c) => IconButton(
-                    icon: Icon(Symbols.menu, size: 26, color: context.appColors.textPrimary),
+                    icon: Icon(Icons.menu, size: 26, color: context.appColors.textPrimary),
                     onPressed: () => Scaffold.of(c).openDrawer(),
                   )),
           Expanded(
@@ -136,14 +135,14 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
           ),
           IconButton(
-            icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary),
+            icon: Icon(Icons.chat_bubble_outline, size: 24, color: context.appColors.textPrimary),
             onPressed: () {
               _composer.clear();
               FocusScope.of(context).unfocus();
             },
           ),
           IconButton(
-            icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary),
+            icon: Icon(Icons.settings_outlined, size: 24, color: context.appColors.textPrimary),
             onPressed: () => context.push('/settings'),
           ),
         ],

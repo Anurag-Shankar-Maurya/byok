@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
-import '../../data/models.dart';
 import '../../state/providers.dart';
+import '../../data/models.dart';
 
 class ModelsPage extends ConsumerStatefulWidget {
   const ModelsPage({super.key});
@@ -71,7 +70,7 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
                   actions: [
                     IconButton(
                       icon: Icon(
-                        Symbols.search,
+                        Icons.search,
                         color: _searchVisible ? context.appColors.accent : context.appColors.textPlaceholder,
                       ),
                       onPressed: () {
@@ -165,7 +164,7 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
         child: Row(
           children: [
             const SizedBox(width: 12),
-            Icon(Symbols.search, size: 18, color: context.appColors.textPlaceholder),
+            Icon(Icons.search, size: 18, color: context.appColors.textPlaceholder),
             const SizedBox(width: 8),
             Expanded(
               child: TextField(
@@ -217,7 +216,7 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Symbols.model_training, size: 48, color: context.appColors.textPlaceholder),
+          Icon(Icons.smart_toy_outlined, size: 48, color: context.appColors.textPlaceholder),
           const SizedBox(height: 12),
           Text('No models yet', style: AppText.medium(size: 16)),
           const SizedBox(height: 6),

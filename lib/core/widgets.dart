@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'tokens.dart';
 
 class ByokLogo extends StatelessWidget {
@@ -146,7 +145,7 @@ class SettingsRow extends StatelessWidget {
               ),
               if (trailing != null) trailing!
               else if (showChevron)
-                Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
+                Icon(Icons.chevron_right, size: 22, color: context.appColors.textPlaceholder),
             ],
           ),
         ),
@@ -386,7 +385,7 @@ class ScreenHeader extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
-              icon: Icon(Symbols.arrow_back, size: 26, color: context.appColors.textPrimary),
+              icon: Icon(Icons.arrow_back, size: 26, color: context.appColors.textPrimary),
               onPressed: onBack ?? () => Navigator.of(context).maybePop(),
             ),
           ),

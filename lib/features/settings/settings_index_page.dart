@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../state/providers.dart';
@@ -53,10 +52,10 @@ class SettingsIndexPage extends ConsumerWidget {
                       CardBox(
                         child: Column(
                           children: [
-                            SettingsRow(icon: Symbols.key, label: 'API Providers', value: '${keys.length}', onTap: () => context.push('/settings/keys')),
-                            SettingsRow(icon: Symbols.network_intelligence, label: 'Models', value: '$enabled', onTap: () => context.push('/settings/models')),
+                            SettingsRow(icon: Icons.key_outlined, label: 'API Providers', value: '${keys.length}', onTap: () => context.push('/settings/keys')),
+                            SettingsRow(icon: Icons.smart_toy_outlined, label: 'Models', value: '$enabled', onTap: () => context.push('/settings/models')),
                             SettingsRow(
-                              icon: Symbols.edit,
+                              icon: Icons.edit_note,
                               label: 'System prompt',
                               last: true,
                               enabled: settings?.systemPromptEnabled ?? true,
@@ -74,7 +73,7 @@ class SettingsIndexPage extends ConsumerWidget {
                                     },
                                   ),
                                   const SizedBox(width: 8),
-                                  Icon(Symbols.chevron_right, size: 22, color: context.appColors.textPlaceholder),
+                                  Icon(Icons.chevron_right, size: 22, color: context.appColors.textPlaceholder),
                                 ],
                               ),
                               onTap: (settings?.systemPromptEnabled ?? true)
@@ -88,16 +87,16 @@ class SettingsIndexPage extends ConsumerWidget {
                       CardBox(
                         child: Column(
                           children: [
-                            SettingsRow(icon: Symbols.palette, label: 'Appearance', value: _themeName(settings?.themeMode ?? ThemeMode.light), onTap: () => context.push('/settings/appearance')),
-                            SettingsRow(icon: Symbols.storage, label: 'Data & storage'),
-                            SettingsRow(icon: Symbols.info, label: 'About', last: true, onTap: () => context.push('/settings/about')),
+                            SettingsRow(icon: Icons.palette_outlined, label: 'Appearance', value: _themeName(settings?.themeMode ?? ThemeMode.light), onTap: () => context.push('/settings/appearance')),
+                            SettingsRow(icon: Icons.storage_outlined, label: 'Data & storage'),
+                            SettingsRow(icon: Icons.info_outline, label: 'About', last: true, onTap: () => context.push('/settings/about')),
                           ],
                         ),
                       ),
                       const SectionLabel('Danger zone'),
                       CardBox(
                         child: SettingsRow(
-                          icon: Symbols.delete,
+                          icon: Icons.delete_forever_outlined,
                           label: 'Clear all chats',
                           danger: true,
                           last: true,

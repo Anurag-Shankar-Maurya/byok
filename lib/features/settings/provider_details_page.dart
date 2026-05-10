@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
@@ -265,9 +264,9 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
           ),
           const SizedBox(width: 8),
           if (_keyValid == true)
-            Icon(Symbols.check_circle, color: context.appColors.success, size: 20)
+            Icon(Icons.check_circle_outline, color: context.appColors.success, size: 20)
           else if (_keyValid == false)
-            Icon(Symbols.cancel, color: context.appColors.danger, size: 20),
+            Icon(Icons.cancel_outlined, color: context.appColors.danger, size: 20),
         ],
       ),
     );
@@ -311,7 +310,7 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(
-                    filteredAllSelected ? Symbols.check_box : Symbols.check_box_outline_blank,
+                    filteredAllSelected ? Icons.check_box_outlined : Icons.check_box_outline_blank,
                     size: 18,
                     color: context.appColors.accent,
                   ),
@@ -356,7 +355,7 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
       child: Row(
         children: [
           const SizedBox(width: 12),
-          Icon(Symbols.search, size: 18, color: context.appColors.textPlaceholder),
+          Icon(Icons.search, size: 18, color: context.appColors.textPlaceholder),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
@@ -426,7 +425,7 @@ class _ModelCheckRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              model.selected ? Symbols.check_box : Symbols.check_box_outline_blank,
+              model.selected ? Icons.check_box_outlined : Icons.check_box_outline_blank,
               size: 20,
               color: model.selected ? context.appColors.accent : context.appColors.textPlaceholder,
             ),

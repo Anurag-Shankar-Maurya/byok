@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
@@ -261,7 +260,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       child: Row(
         children: [
           Builder(builder: (c) => IconButton(
-            icon: Icon(Symbols.menu, size: 26, color: context.appColors.textPrimary),
+            icon: Icon(Icons.menu, size: 26, color: context.appColors.textPrimary),
             onPressed: () => Scaffold.of(c).openDrawer(),
           )),
           Expanded(
@@ -273,10 +272,10 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             ),
           ),
           IconButton(
-              icon: Icon(Symbols.chat_bubble, size: 24, color: context.appColors.textPrimary),
+              icon: Icon(Icons.chat_bubble_outline, size: 24, color: context.appColors.textPrimary),
               onPressed: () => context.go('/home')),
           IconButton(
-              icon: Icon(Symbols.settings, size: 24, color: context.appColors.textPrimary),
+              icon: Icon(Icons.settings_outlined, size: 24, color: context.appColors.textPrimary),
               onPressed: () => context.push('/settings')),
         ],
       ),

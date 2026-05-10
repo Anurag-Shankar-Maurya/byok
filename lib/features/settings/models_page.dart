@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
+import '../../core/utils.dart';
 import '../../state/providers.dart';
 import '../../data/models.dart';
 
@@ -21,18 +22,10 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
     super.dispose();
   }
 
-  bool _fuzzyMatch(String text, String query) {
-    int qi = 0;
-    for (int i = 0; i < text.length && qi < query.length; i++) {
-      if (text[i].toLowerCase() == query[qi].toLowerCase()) qi++;
-    }
-    return qi == query.length;
-  }
-
   bool _matches(AiModel m) {
     final q = _searchCtrl.text.trim();
     if (q.isEmpty) return true;
-    if (_fuzzyMode) return _fuzzyMatch(m.name, q) || _fuzzyMatch(m.id, q);
+    if (_fuzzyMode) return m.name.fuzzyMatch(q) || m.id.fuzzyMatch(q);
     final ql = q.toLowerCase();
     return m.name.toLowerCase().contains(ql) || m.id.toLowerCase().contains(ql);
   }

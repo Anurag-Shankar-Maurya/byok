@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
+import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../data/adapters.dart';
 import '../../data/provider_catalog.dart';
@@ -163,17 +164,9 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     final q = _modelSearchCtrl.text.trim();
     if (q.isEmpty) return _fetchedModels;
     if (_fuzzySearch) {
-      return _fetchedModels.where((m) => _fuzzyMatch(m.name, q)).toList();
+      return _fetchedModels.where((m) => m.name.fuzzyMatch(q)).toList();
     }
     return _fetchedModels.where((m) => m.name.toLowerCase().contains(q.toLowerCase())).toList();
-  }
-
-  bool _fuzzyMatch(String text, String query) {
-    int qi = 0;
-    for (int i = 0; i < text.length && qi < query.length; i++) {
-      if (text[i].toLowerCase() == query[qi].toLowerCase()) qi++;
-    }
-    return qi == query.length;
   }
 
   @override

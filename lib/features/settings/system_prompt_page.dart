@@ -13,6 +13,8 @@ class SystemPromptPage extends ConsumerStatefulWidget {
 
 class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
   late final TextEditingController _ctrl;
+  final TextEditingController _searchCtrl = TextEditingController();
+  String _searchQuery = '';
 
   static const _templates = [
     ('Engineer', 'Concise, code-first', 'You are a concise senior engineer. Default to runnable code.'),
@@ -30,6 +32,7 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
   @override
   void dispose() {
     _ctrl.dispose();
+    _searchCtrl.dispose();
     super.dispose();
   }
 
@@ -115,6 +118,23 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
     final lines = _ctrl.text.split('\n').length;
     final chars = _ctrl.text.length;
 
+    final customPrompts = settings?.customPrompts ?? [];
+    final totalTemplates = customPrompts.length + _templates.length;
+    final showSearch = totalTemplates > 10;
+
+    final filteredCustom = customPrompts
+        .where((p) =>
+            p.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+            p.prompt.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .toList();
+
+    final filteredDefault = _templates
+        .where((t) =>
+            t.$1.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+            t.$2.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+            t.$3.toLowerCase().contains(_searchQuery.toLowerCase()))
+        .toList();
+
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
@@ -156,9 +176,35 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                           ],
                         ),
                       ),
-                      if (settings != null && settings.customPrompts.isNotEmpty) ...[
+                      if (showSearch) ...[
+                        const SizedBox(height: 8),
+                        CardBox(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: TextField(
+                            controller: _searchCtrl,
+                            style: AppText.body(size: 14),
+                            onChanged: (v) => setState(() => _searchQuery = v),
+                            decoration: InputDecoration(
+                              hintText: 'Search templates...',
+                              hintStyle: AppText.body(size: 14, color: context.appColors.textPlaceholder),
+                              border: InputBorder.none,
+                              icon: Icon(Icons.search, size: 18, color: context.appColors.textMuted),
+                              suffixIcon: _searchQuery.isEmpty
+                                  ? null
+                                  : IconButton(
+                                      onPressed: () {
+                                        _searchCtrl.clear();
+                                        setState(() => _searchQuery = '');
+                                      },
+                                      icon: const Icon(Icons.close, size: 16),
+                                    ),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (filteredCustom.isNotEmpty) ...[
                         const SectionLabel('Your Templates'),
-                        for (final p in settings.customPrompts) ...[
+                        for (final p in filteredCustom) ...[
                           CardBox(
                             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                             child: Row(
@@ -197,34 +243,44 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                           const SizedBox(height: 8),
                         ],
                       ],
-                      const SectionLabel('Default Templates'),
-                      for (final t in _templates) ...[
-                        CardBox(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(t.$1, style: AppText.medium(size: 14)),
-                                    const SizedBox(height: 1),
-                                    Text(t.$2, style: AppText.caption()),
-                                  ],
+                      if (filteredDefault.isNotEmpty) ...[
+                        const SectionLabel('Default Templates'),
+                        for (final t in filteredDefault) ...[
+                          CardBox(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(t.$1, style: AppText.medium(size: 14)),
+                                      const SizedBox(height: 1),
+                                      Text(t.$2, style: AppText.caption()),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  _ctrl.text = t.$3;
-                                  setState(() {});
-                                },
-                                child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
-                              ),
-                            ],
+                                TextButton(
+                                  onPressed: () {
+                                    _ctrl.text = t.$3;
+                                    setState(() {});
+                                  },
+                                  child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                      ],
+                      if (showSearch && filteredCustom.isEmpty && filteredDefault.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.all(32),
+                          child: Center(
+                            child: Text('No templates matching "$_searchQuery"',
+                                style: AppText.caption()),
                           ),
                         ),
-                        const SizedBox(height: 8),
-                      ],
                     ],
                   ),
                 ),

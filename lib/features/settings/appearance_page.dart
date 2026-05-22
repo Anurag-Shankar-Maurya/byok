@@ -27,34 +27,47 @@ class AppearancePage extends ConsumerWidget {
                       const SectionLabel('Theme'),
                       Row(
                         children: [
-                          _themeCard(context, ref, 'Light', ThemeMode.light, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.light),
+                          _themeCard(context, ref, 'Light', ThemeMode.light, const Color(0xFFF4F4F5), settings.themeMode == ThemeMode.light),
                           const SizedBox(width: 10),
-                          _themeCard(context, ref, 'Dark', ThemeMode.dark, const Color(0xFF1A1A1C), settings.themeMode == ThemeMode.dark),
+                          _themeCard(context, ref, 'Dark', ThemeMode.dark, const Color(0xFF09090B), settings.themeMode == ThemeMode.dark),
                           const SizedBox(width: 10),
-                          _themeCard(context, ref, 'System', ThemeMode.system, const Color(0xFFF0F0F0), settings.themeMode == ThemeMode.system, gradient: true),
+                          _themeCard(context, ref, 'System', ThemeMode.system, const Color(0xFFF4F4F5), settings.themeMode == ThemeMode.system, gradient: true),
                         ],
                       ),
                       const SectionLabel('Accent'),
                       CardBox(
                         padding: const EdgeInsets.all(16),
                         child: Wrap(
-                          spacing: 10,
-                          runSpacing: 10,
+                          spacing: 12,
+                          runSpacing: 12,
                           children: [
                             for (var i = 0; i < accentSwatches.length; i++)
                               GestureDetector(
                                 onTap: () => ref.read(settingsProvider.notifier).save(settings.copyWith(accentIndex: i)),
-                                child: Container(
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
                                   width: 44,
                                   height: 44,
                                   decoration: BoxDecoration(
                                     color: accentSwatches[i],
-                                    borderRadius: BorderRadius.circular(14),
+                                    shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: i == settings.accentIndex ? context.appColors.accent : context.appColors.dividerSoft,
-                                      width: i == settings.accentIndex ? 3 : 1,
+                                      color: i == settings.accentIndex ? context.appColors.surface : Colors.transparent,
+                                      width: i == settings.accentIndex ? 3 : 0,
                                     ),
+                                    boxShadow: i == settings.accentIndex
+                                        ? [
+                                            BoxShadow(
+                                              color: accentSwatches[i].withValues(alpha: 0.4),
+                                              blurRadius: 12,
+                                              offset: const Offset(0, 4),
+                                            )
+                                          ]
+                                        : null,
                                   ),
+                                  child: i == settings.accentIndex
+                                      ? const Icon(Icons.check, color: Colors.white, size: 20)
+                                      : null,
                                 ),
                               ),
                           ],
@@ -92,9 +105,10 @@ class AppearancePage extends ConsumerWidget {
                             Align(
                               alignment: Alignment.centerRight,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 decoration: BoxDecoration(
                                   color: context.appColors.accent,
+                                  boxShadow: context.appColors.accentGlow,
                                   borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(16),
                                     topRight: Radius.circular(16),
@@ -105,13 +119,14 @@ class AppearancePage extends ConsumerWidget {
                                 child: Text('Hi, how are you?', style: AppText.body(size: 14, color: Colors.white)),
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 12),
                             Align(
                               alignment: Alignment.centerLeft,
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                                 decoration: BoxDecoration(
                                   color: context.appColors.surface,
+                                  boxShadow: AppShadows.card,
                                   borderRadius: const BorderRadius.only(
                                     topLeft: Radius.circular(16),
                                     topRight: Radius.circular(16),
@@ -143,13 +158,14 @@ class AppearancePage extends ConsumerWidget {
           final s = ref.read(settingsProvider).asData!.value;
           ref.read(settingsProvider.notifier).save(s.copyWith(themeMode: mode));
         },
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: context.appColors.surface,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: selected ? context.appColors.accent : context.appColors.dividerSoft, width: selected ? 2 : 1),
-            boxShadow: selected ? AppShadows.accentGlow : null,
+            boxShadow: selected ? context.appColors.accentGlow : AppShadows.card,
           ),
           child: Column(
             children: [
@@ -157,14 +173,24 @@ class AppearancePage extends ConsumerWidget {
                 height: 86,
                 decoration: BoxDecoration(
                   gradient: gradient
-                      ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF0F0F0), Color(0xFF1A1A1C)])
+                      ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF4F4F5), Color(0xFF09090B)])
                       : null,
                   color: gradient ? null : bg,
                   borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: context.appColors.dividerSofter, width: 1),
                 ),
+                child: selected 
+                  ? Align(
+                      alignment: Alignment.topRight, 
+                      child: Padding(
+                        padding: const EdgeInsets.all(6), 
+                        child: Icon(Icons.check_circle, color: context.appColors.accent, size: 20)
+                      )
+                    ) 
+                  : null,
               ),
               const SizedBox(height: 10),
-              Text(name, style: AppText.medium(size: 14)),
+              Text(name, style: AppText.medium(size: 14, color: selected ? context.appColors.textPrimary : context.appColors.textMuted)),
             ],
           ),
         ),
@@ -172,3 +198,4 @@ class AppearancePage extends ConsumerWidget {
     );
   }
 }
+

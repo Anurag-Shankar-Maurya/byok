@@ -90,12 +90,20 @@ class SettingsNotifier extends AsyncNotifier<AppSettings> {
 
 // Accent color presets for Appearance screen
 const accentSwatches = [
-  Color(0xFF0097DD),
-  Color(0xFF10A37F),
-  Color(0xFFCC785C),
-  Color(0xFF615CED),
-  Color(0xFFFA520F),
-  Color(0xFF2C2C2C),
+  Color(0xFF0097DD), // Primary Blue
+  Color(0xFF10A37F), // Mint Green
+  Color(0xFFCC785C), // Soft Terracotta
+  Color(0xFF615CED), // Deep Violet
+  Color(0xFFFA520F), // Bright Orange
+  Color(0xFF2C2C2C), // Graphite
+  Color(0xFFFF3366), // Vibrant Pink
+  Color(0xFF00C896), // Teal
+  Color(0xFF8C52FF), // Purple
+  Color(0xFFFF914D), // Sunset
+  Color(0xFF00B4D8), // Cyan
+  Color(0xFFFFDE59), // Yellow
+  Color(0xFFFF5757), // Red
+  Color(0xFF38B6FF), // Sky Blue
 ];
 
 final accentColorProvider = Provider<Color>((ref) {

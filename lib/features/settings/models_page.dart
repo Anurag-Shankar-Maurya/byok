@@ -365,7 +365,6 @@ class _ModelRow extends StatelessWidget {
             const SizedBox(width: 12),
             Switch(
               value: model.enabled,
-              activeThumbColor: context.appColors.accent,
               onChanged: onToggle,
             ),
           ],

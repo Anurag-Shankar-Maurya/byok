@@ -64,7 +64,6 @@ class SettingsIndexPage extends ConsumerWidget {
                                 children: [
                                   Switch(
                                     value: settings?.systemPromptEnabled ?? false,
-                                    activeThumbColor: context.appColors.accent,
                                     onChanged: (enabled) async {
                                       final s = ref.read(settingsProvider).asData?.value;
                                       if (s != null) {

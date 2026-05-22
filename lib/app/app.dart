@@ -37,6 +37,17 @@ class ByokApp extends ConsumerWidget {
       scaffoldBackgroundColor: appTheme.bg,
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return Colors.white;
+          return brightness == Brightness.dark ? const Color(0xFFD1D1D6) : Colors.white;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return appTheme.accent;
+          return brightness == Brightness.dark ? const Color(0xFF39393D) : const Color(0xFFE9E9EA);
+        }),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
       extensions: [appTheme],
     );
 

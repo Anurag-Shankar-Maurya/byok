@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets.dart';
 
@@ -75,6 +76,24 @@ class _FeedbackPageState extends State<FeedbackPage> {
                         label: 'Submit feedback',
                         icon: Icons.send,
                         onTap: _ctrl.text.trim().isNotEmpty ? _submit : null,
+                      ),
+                      const SizedBox(height: 24),
+                      Center(
+                        child: Text(
+                          'OR',
+                          style: AppText.medium(size: 14, color: context.appColors.textPlaceholder),
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      SecondaryPillButton(
+                        label: 'Rate on Play Store',
+                        icon: Icons.star_rate_rounded,
+                        onTap: () {
+                          launchUrl(
+                            Uri.parse('https://play.google.com/store/apps/details?id=com.codegems.byok'),
+                            mode: LaunchMode.externalApplication,
+                          );
+                        },
                       ),
                     ],
                   ),

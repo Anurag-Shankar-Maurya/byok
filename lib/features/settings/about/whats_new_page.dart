@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets.dart';
 
@@ -20,16 +21,22 @@ class WhatsNewPage extends StatelessWidget {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
-                      _ReleaseNotesCard(
-                        version: '1.0.0',
-                        date: 'Initial Release',
-                        notes: [
-                          'Bring your own API keys (BYOK) for ultimate privacy.',
-                          'Connect directly to major AI providers.',
-                          'Locally encrypted chat storage.',
-                          'Custom system prompt configurations.',
-                          'Premium dark and light themes with vibrant accents.',
-                        ],
+                      FutureBuilder<PackageInfo>(
+                        future: PackageInfo.fromPlatform(),
+                        builder: (context, snapshot) {
+                          final version = snapshot.data?.version ?? '1.0.0';
+                          return _ReleaseNotesCard(
+                            version: version,
+                            date: 'Initial Release',
+                            notes: const [
+                              'Bring your own API keys (BYOK) for ultimate privacy.',
+                              'Connect directly to major AI providers.',
+                              'Locally encrypted chat storage.',
+                              'Custom system prompt configurations.',
+                              'Premium dark and light themes with vibrant accents.',
+                            ],
+                          );
+                        }
                       ),
                     ],
                   ),

@@ -87,37 +87,9 @@ class SettingsIndexPage extends ConsumerWidget {
                         child: Column(
                           children: [
                             SettingsRow(icon: Icons.palette_outlined, label: 'Appearance', value: _themeName(settings?.themeMode ?? ThemeMode.light), onTap: () => context.push('/settings/appearance')),
-                            SettingsRow(icon: Icons.storage_outlined, label: 'Data & storage'),
+                            SettingsRow(icon: Icons.storage_outlined, label: 'Data & storage', onTap: () => context.push('/settings/data')),
                             SettingsRow(icon: Icons.info_outline, label: 'About', last: true, onTap: () => context.push('/settings/about')),
                           ],
-                        ),
-                      ),
-                      const SectionLabel('Danger zone'),
-                      CardBox(
-                        child: SettingsRow(
-                          icon: Icons.delete_forever_outlined,
-                          label: 'Clear all chats',
-                          danger: true,
-                          last: true,
-                          onTap: () async {
-                            final ok = await showDialog<bool>(
-                              context: context,
-                              builder: (_) => AlertDialog(
-                                title: const Text('Clear all chats?'),
-                                content: const Text('This permanently deletes every chat on this device.'),
-                                actions: [
-                                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-                                  TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Clear')),
-                                ],
-                              ),
-                            );
-                            if (ok == true) {
-                              final list = ref.read(chatsProvider).asData?.value ?? [];
-                              for (final c in list) {
-                                await ref.read(chatsProvider.notifier).delete(c.id);
-                              }
-                            }
-                          },
                         ),
                       ),
                     ],

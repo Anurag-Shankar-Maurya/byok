@@ -128,10 +128,26 @@ class SettingsRow extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: danger ? context.appColors.dangerBg : context.appColors.infoBg,
-                    borderRadius: BorderRadius.circular(8),
+                    color: danger ? context.appColors.dangerBg : null,
+                    gradient: danger
+                        ? null
+                        : LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [context.appColors.accent, context.appColors.accentLight],
+                          ),
+                    borderRadius: BorderRadius.circular(10),
+                    boxShadow: danger
+                        ? null
+                        : [
+                            BoxShadow(
+                              color: context.appColors.accent.withValues(alpha: 0.25),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            )
+                          ],
                   ),
-                  child: Icon(icon, size: 18, color: danger ? context.appColors.danger : context.appColors.accent),
+                  child: Icon(icon, size: 18, color: danger ? context.appColors.danger : Colors.white),
                 ),
                 const SizedBox(width: 14),
               ],

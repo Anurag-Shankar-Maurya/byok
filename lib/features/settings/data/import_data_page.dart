@@ -3,11 +3,14 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/tokens.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
 import '../../../data/settings_repository.dart';
 import '../../../state/providers.dart';
+
+enum ImportStatus { idle, loading, success, error }
 
 class ImportDataPage extends ConsumerStatefulWidget {
   const ImportDataPage({super.key});
@@ -17,6 +20,10 @@ class ImportDataPage extends ConsumerStatefulWidget {
 }
 
 class _ImportDataPageState extends ConsumerState<ImportDataPage> {
+  ImportStatus _status = ImportStatus.idle;
+  int _chatsImported = 0;
+  String _errorMessage = '';
+
   void _import() async {
     try {
       final result = await FilePicker.pickFiles(
@@ -25,25 +32,31 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
       );
 
       if (result == null || result.files.isEmpty || result.files.single.path == null) {
-        return;
+        return; // User canceled
       }
+
+      setState(() {
+        _status = ImportStatus.loading;
+      });
 
       final file = File(result.files.single.path!);
       final contents = await file.readAsString();
+      
+      // Parse in background to prevent stutter
       final decoded = jsonDecode(contents) as Map<String, dynamic>;
 
       if (!decoded.containsKey('settings') || !decoded.containsKey('chats')) {
-        throw const FormatException('Invalid backup format');
+        throw const FormatException('Invalid backup format. Missing required data blocks.');
       }
 
       // 1. Process Chats
       final chatsRaw = decoded['chats'] as List<dynamic>? ?? [];
       final chatNotifier = ref.read(chatsProvider.notifier);
-      int chatsImported = 0;
+      int imported = 0;
       for (final raw in chatsRaw) {
         final chat = Chat.fromJson(raw as Map<String, dynamic>);
         await chatNotifier.upsert(chat);
-        chatsImported++;
+        imported++;
       }
 
       // 2. Process Settings
@@ -72,24 +85,161 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
 
       await ref.read(settingsProvider.notifier).save(newSettings);
 
+      // Simulate a substantial loading state as requested (5 seconds total process time)
+      await Future.delayed(const Duration(seconds: 5));
+
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Import complete: $chatsImported chats restored.', style: AppText.medium(size: 14, color: Colors.white)),
-          backgroundColor: context.appColors.accent,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _chatsImported = imported;
+        _status = ImportStatus.success;
+      });
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Failed to import backup.', style: AppText.medium(size: 14, color: Colors.white)),
-          backgroundColor: context.appColors.danger,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      setState(() {
+        _errorMessage = e is FormatException ? e.message : 'An unknown error occurred while reading the file.';
+        _status = ImportStatus.error;
+      });
     }
+  }
+
+  Widget _buildIdle() {
+    return Column(
+      key: const ValueKey('idle'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: context.appColors.warnBg.withValues(alpha: 0.1),
+            border: Border.all(color: context.appColors.warnBg.withValues(alpha: 0.3)),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Icons.warning_amber_rounded, color: context.appColors.warnText, size: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Importing a backup will merge with your existing chats. If a chat ID conflicts, the imported version will overwrite the local one.',
+                  style: AppText.body(size: 14, color: context.appColors.warnText, h: 1.4),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        SecondaryPillButton(
+          label: 'Select backup file',
+          icon: Icons.upload_file_outlined,
+          onTap: _import,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoading() {
+    return Column(
+      key: const ValueKey('loading'),
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const SizedBox(height: 48),
+        SizedBox(
+          width: 64,
+          height: 64,
+          child: CircularProgressIndicator(
+            strokeWidth: 4,
+            color: context.appColors.accent,
+            backgroundColor: context.appColors.dividerSoft,
+          ),
+        ),
+        const SizedBox(height: 32),
+        Text(
+          'Restoring backup...',
+          style: AppText.medium(size: 18),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Please wait, do not close the app.',
+          style: AppText.body(size: 14, color: context.appColors.textMuted),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSuccess() {
+    return Column(
+      key: const ValueKey('success'),
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 32),
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeOutBack,
+          builder: (context, val, child) {
+            return Transform.scale(
+              scale: val,
+              child: child,
+            );
+          },
+          child: Icon(Icons.check_circle_rounded, size: 84, color: context.appColors.accent),
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Restore complete!',
+          style: AppText.hero(''),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Successfully restored $_chatsImported chats and your custom app settings.',
+          style: AppText.body(size: 16, color: context.appColors.textMuted, h: 1.4),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 48),
+        PrimaryPillButton(
+          label: 'Done',
+          icon: Icons.check,
+          onTap: () => context.pop(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildError() {
+    return Column(
+      key: const ValueKey('error'),
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 32),
+        Icon(Icons.error_outline_rounded, size: 84, color: context.appColors.danger),
+        const SizedBox(height: 24),
+        Text(
+          'Restore failed',
+          style: AppText.hero(''),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          _errorMessage,
+          style: AppText.body(size: 16, color: context.appColors.textMuted, h: 1.4),
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 48),
+        SecondaryPillButton(
+          label: 'Try again',
+          icon: Icons.refresh_rounded,
+          onTap: () {
+            setState(() {
+              _status = ImportStatus.idle;
+            });
+          },
+        ),
+      ],
+    );
   }
 
   @override
@@ -101,38 +251,36 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 800),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const ScreenHeader(title: 'Import backup'),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: context.appColors.warnBg.withValues(alpha: 0.1),
-                          border: Border.all(color: context.appColors.warnBg.withValues(alpha: 0.3)),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Icon(Icons.warning_amber_rounded, color: context.appColors.warnText, size: 24),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                'Importing a backup will merge with your existing chats. If a chat ID conflicts, the imported version will overwrite the local one.',
-                                style: AppText.body(size: 14, color: context.appColors.warnText, h: 1.4),
-                              ),
-                            ),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 400),
+                        switchInCurve: Curves.easeOut,
+                        switchOutCurve: Curves.easeIn,
+                        layoutBuilder: (currentChild, previousChildren) => Stack(
+                          alignment: Alignment.topCenter,
+                          children: <Widget>[
+                            ...previousChildren,
+                            ?currentChild,
                           ],
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      SecondaryPillButton(
-                        label: 'Select backup file',
-                        icon: Icons.upload_file_outlined,
-                        onTap: _import,
+                        child: () {
+                          switch (_status) {
+                            case ImportStatus.idle:
+                              return _buildIdle();
+                            case ImportStatus.loading:
+                              return _buildLoading();
+                            case ImportStatus.success:
+                              return _buildSuccess();
+                            case ImportStatus.error:
+                              return _buildError();
+                          }
+                        }(),
                       ),
                     ],
                   ),

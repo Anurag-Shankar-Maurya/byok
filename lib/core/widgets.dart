@@ -89,6 +89,7 @@ class SectionLabel extends StatelessWidget {
 class SettingsRow extends StatelessWidget {
   final IconData? icon;
   final String label;
+  final String? subtitle;
   final String? value;
   final bool danger;
   final bool last;
@@ -96,11 +97,13 @@ class SettingsRow extends StatelessWidget {
   final bool showChevron;
   final Widget? trailing;
   final bool enabled;
+  final Color? iconColor;
 
   const SettingsRow({
     super.key,
     this.icon,
     required this.label,
+    this.subtitle,
     this.value,
     this.danger = false,
     this.last = false,
@@ -108,6 +111,7 @@ class SettingsRow extends StatelessWidget {
     this.showChevron = true,
     this.trailing,
     this.enabled = true,
+    this.iconColor,
   });
 
   @override
@@ -134,14 +138,14 @@ class SettingsRow extends StatelessWidget {
                         : LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [context.appColors.accent, context.appColors.accentLight],
+                            colors: [iconColor ?? context.appColors.accent, iconColor?.withValues(alpha: 0.6) ?? context.appColors.accentLight],
                           ),
                     borderRadius: BorderRadius.circular(10),
                     boxShadow: danger
                         ? null
                         : [
                             BoxShadow(
-                              color: context.appColors.accent.withValues(alpha: 0.25),
+                              color: (iconColor ?? context.appColors.accent).withValues(alpha: 0.25),
                               blurRadius: 8,
                               offset: const Offset(0, 4),
                             )
@@ -152,8 +156,18 @@ class SettingsRow extends StatelessWidget {
                 const SizedBox(width: 14),
               ],
               Expanded(
-                child: Text(label,
-                    style: AppText.body(size: 17, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(label,
+                        style: AppText.body(size: 17, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(subtitle!, style: AppText.body(size: 14, color: context.appColors.textPlaceholder)),
+                    ],
+                  ],
+                ),
               ),
               if (value != null) Padding(
                 padding: const EdgeInsets.only(right: 8),

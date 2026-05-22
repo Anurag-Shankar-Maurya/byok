@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
@@ -39,13 +40,13 @@ class AboutPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 36),
-                      const CardBox(
+                      CardBox(
                         child: Column(
                           children: [
-                            SettingsRow(icon: Icons.celebration_outlined, label: "What's new"),
-                            SettingsRow(icon: Icons.feedback_outlined, label: 'Send feedback'),
-                            SettingsRow(icon: Icons.menu_book_outlined, label: 'Open source licences'),
-                            SettingsRow(icon: Icons.privacy_tip_outlined, label: 'Privacy policy', last: true),
+                            SettingsRow(icon: Icons.celebration_outlined, label: "What's new", onTap: () => context.push('/settings/about/whats-new')),
+                            SettingsRow(icon: Icons.feedback_outlined, label: 'Send feedback', onTap: () => context.push('/settings/about/feedback')),
+                            SettingsRow(icon: Icons.menu_book_outlined, label: 'Open source licences', onTap: () => context.push('/settings/about/licenses')),
+                            SettingsRow(icon: Icons.privacy_tip_outlined, label: 'Privacy policy', last: true, onTap: () => context.push('/settings/about/privacy')),
                           ],
                         ),
                       ),

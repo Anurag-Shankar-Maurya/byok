@@ -13,6 +13,10 @@ import '../features/settings/models_page.dart';
 import '../features/settings/system_prompt_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/about_page.dart';
+import '../features/settings/about/whats_new_page.dart';
+import '../features/settings/about/feedback_page.dart';
+import '../features/settings/about/licenses_page.dart';
+import '../features/settings/about/privacy_policy_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/',
@@ -64,6 +68,10 @@ final appRouter = GoRouter(
     _slideRoute('/settings/system-prompt', const SystemPromptPage()),
     _slideRoute('/settings/appearance', const AppearancePage()),
     _slideRoute('/settings/about', const AboutPage()),
+    _slideRoute('/settings/about/whats-new', const WhatsNewPage()),
+    _slideRoute('/settings/about/feedback', const FeedbackPage()),
+    _slideRoute('/settings/about/licenses', const LicensesPage()),
+    _slideRoute('/settings/about/privacy', const PrivacyPolicyPage()),
   ],
 );
 

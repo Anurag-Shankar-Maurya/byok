@@ -12,6 +12,8 @@ import 'markdown_renderer.dart';
 import '../drawer/byok_drawer.dart';
 
 import 'model_picker_sheet.dart';
+import 'thinking_widget.dart';
+import 'attachment_widgets.dart';
 
 class ChatPage extends ConsumerStatefulWidget {
   final String chatId;
@@ -72,7 +74,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Future<void> _send(String text) async {
     final c = _chat();
     if (c == null) return;
-    c.messages.add(Message(id: const Uuid().v4(), role: MessageRole.user, content: text));
+    c.messages.add(Message(id: const Uuid().v4(), role: MessageRole.user, parts: [TextPart(text)]));
     await ref.read(chatsProvider.notifier).upsert(c);
     FocusManager.instance.primaryFocus?.unfocus();
     _applyScrollRule();
@@ -96,17 +98,20 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       c.messages.add(Message(
         id: const Uuid().v4(),
         role: MessageRole.error,
-        content: 'No API key found for this model. Add or re-add the provider in Settings.',
+        parts: [TextPart('No API key found for this model. Add or re-add the provider in Settings.')],
       ));
       await ref.read(chatsProvider.notifier).upsert(c);
       return;
     }
 
     final adapter = AdapterFactory.forProvider(provider);
-    final assistant = Message(id: const Uuid().v4(), role: MessageRole.assistant, content: '');
+    final assistant = Message(id: const Uuid().v4(), role: MessageRole.assistant, parts: [TextPart('')]);
     c.messages.add(assistant);
     setState(() => _streaming = true);
     await ref.read(chatsProvider.notifier).upsert(c);
+
+    String rawStreamBuffer = '';
+    bool nativeThinkingOpen = false;
 
     try {
       await for (final chunk in adapter.stream(ChatRequest(
@@ -122,7 +127,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           c.messages.add(Message(
             id: const Uuid().v4(),
             role: MessageRole.error,
-            content: 'Rate limit hit\n${provider.displayName} returned 429 too_many_requests. Try again in a moment, or switch model.',
+            parts: [TextPart('Rate limit hit\n${provider.displayName} returned 429 too_many_requests. Try again in a moment, or switch model.')],
           ));
           await ref.read(chatsProvider.notifier).upsert(c);
           break;
@@ -131,20 +136,44 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           c.messages.add(Message(
             id: const Uuid().v4(),
             role: MessageRole.error,
-            content: '${provider.displayName} error: ${chunk.errorMessage}',
+            parts: [TextPart('${provider.displayName} error: ${chunk.errorMessage}')],
           ));
           await ref.read(chatsProvider.notifier).upsert(c);
           break;
         }
+        if (chunk.thinkingText != null) {
+          if (!nativeThinkingOpen) {
+            rawStreamBuffer += '<think>\n';
+            nativeThinkingOpen = true;
+          }
+          rawStreamBuffer += chunk.thinkingText!;
+        }
         if (chunk.deltaText != null) {
-          assistant.content += chunk.deltaText!;
+          if (nativeThinkingOpen) {
+            rawStreamBuffer += '\n</think>\n';
+            nativeThinkingOpen = false;
+          }
+          rawStreamBuffer += chunk.deltaText!;
+        }
+        if (chunk.done) {
+          if (nativeThinkingOpen) {
+            rawStreamBuffer += '\n</think>\n';
+            nativeThinkingOpen = false;
+          }
+        }
+
+        if (chunk.thinkingText != null || chunk.deltaText != null || chunk.done) {
+          assistant.parts = _parseStreamToParts(rawStreamBuffer, assistant.parts, assistant.createdAt, isStreaming: !chunk.done);
           await ref.read(chatsProvider.notifier).upsert(c);
           if (mounted) setState(() {});
         }
         if (chunk.done) break;
       }
     } catch (e) {
-      assistant.content += '\n[error: $e]';
+      if (assistant.parts.isEmpty || assistant.parts.last is! TextPart) {
+        assistant.parts.add(TextPart(''));
+      }
+      (assistant.parts.last as TextPart).text += '\n[error: $e]';
     }
     if (mounted) setState(() => _streaming = false);
     await ref.read(chatsProvider.notifier).upsert(c);
@@ -173,6 +202,56 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     } else {
       _scroll.jumpTo(0.0);
     }
+  }
+
+  List<MessagePart> _parseStreamToParts(String raw, List<MessagePart> oldParts, DateTime startTime, {bool isStreaming = false}) {
+    final parts = <MessagePart>[];
+    final oldThinking = oldParts.whereType<ThinkingPart>().toList();
+    int tIndex = 0;
+    
+    // Matches <think>, <thinking>, <thought>, <reasoning> blocks.
+    final regex = RegExp(r'<(think|thinking|thought|reasoning)>(.*?)(</\1>|$)', dotAll: true, caseSensitive: false);
+    
+    int lastMatchEnd = 0;
+    for (final match in regex.allMatches(raw)) {
+      if (match.start > lastMatchEnd) {
+        final text = raw.substring(lastMatchEnd, match.start);
+        if (text.isNotEmpty) parts.add(TextPart(text));
+      }
+      
+      final tag = match.group(1) ?? 'think';
+      final content = match.group(2) ?? '';
+      final isClosed = match.group(3)?.toLowerCase() == '</${tag.toLowerCase()}>';
+      final isThinking = isStreaming ? !isClosed : false;
+      
+      int duration = 0;
+      if (tIndex < oldThinking.length) {
+        final oldT = oldThinking[tIndex];
+        if (oldT.isThinking && !isThinking) {
+          duration = DateTime.now().difference(startTime).inMilliseconds;
+        } else if (oldT.isThinking) {
+          duration = DateTime.now().difference(startTime).inMilliseconds;
+        } else {
+          duration = oldT.durationMs;
+        }
+        tIndex++;
+      } else {
+        if (isThinking || isStreaming) {
+          duration = DateTime.now().difference(startTime).inMilliseconds;
+        }
+      }
+      
+      parts.add(ThinkingPart(content.trim(), isThinking, durationMs: duration));
+      lastMatchEnd = match.end;
+    }
+    
+    if (lastMatchEnd < raw.length) {
+      final text = raw.substring(lastMatchEnd);
+      if (text.isNotEmpty || parts.isEmpty) parts.add(TextPart(text));
+    }
+    
+    if (parts.isEmpty) parts.add(TextPart(''));
+    return parts;
   }
 
   @override
@@ -304,7 +383,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               bottomRight: const Radius.circular(4),
             ),
           ),
-          child: _renderContent(m.content, isUser),
+          child: _renderParts(m.parts, isUser),
         ),
       );
     } else {
@@ -313,7 +392,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _renderContent(m.content, isUser),
+            _renderParts(m.parts, isUser),
             if (_streaming && isLast) ...[
               const SizedBox(height: 8),
               const BlinkingCursor(),
@@ -344,10 +423,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Widget _renderContent(String text, bool isUser) {
-    return MarkdownRenderer(
-      text: text,
-      isUser: isUser,
+  Widget _renderParts(List<MessagePart> parts, bool isUser) {
+    if (parts.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: parts.map((p) {
+        if (p is TextPart) {
+          if (p.text.isEmpty) return const SizedBox.shrink();
+          return MarkdownRenderer(text: p.text, isUser: isUser);
+        } else if (p is ThinkingPart) {
+          return ThinkingWidget(thought: p.thought, isThinking: p.isThinking, isUser: isUser);
+        } else if (p is ImagePart) {
+          return ImageAttachmentWidget(uri: p.uri, isUser: isUser);
+        } else if (p is FilePart) {
+          return FileAttachmentWidget(name: p.name, uri: p.uri, sizeBytes: p.sizeBytes, isUser: isUser);
+        }
+        return const SizedBox.shrink();
+      }).toList(),
     );
   }
 

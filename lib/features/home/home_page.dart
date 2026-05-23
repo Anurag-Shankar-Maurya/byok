@@ -34,7 +34,7 @@ class _HomePageState extends ConsumerState<HomePage> {
       return;
     }
     final chat = await ref.read(chatsProvider.notifier).create(modelId, title: text.length > 30 ? '${text.substring(0, 30)}…' : text);
-    chat.messages.add(Message(id: UniqueKey().toString(), role: MessageRole.user, content: text));
+    chat.messages.add(Message(id: UniqueKey().toString(), role: MessageRole.user, parts: [TextPart(text)]));
     await ref.read(chatsProvider.notifier).upsert(chat);
     if (!mounted) return;
     context.push('/chat/${chat.id}?send=1');

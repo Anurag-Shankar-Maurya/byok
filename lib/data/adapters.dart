@@ -69,9 +69,16 @@ class OpenAIAdapter implements ChatAdapter {
       }
       try {
         final j = jsonDecode(payload) as Map<String, dynamic>;
-        final delta = (((j['choices'] as List?)?.firstOrNull as Map?)?['delta'] as Map?)?['content'];
-        if (delta is String && delta.isNotEmpty) {
-          yield ChatChunk(deltaText: delta);
+        final delta = (((j['choices'] as List?)?.firstOrNull as Map?)?['delta'] as Map?);
+        
+        final reasoning = delta?['reasoning_content'];
+        if (reasoning is String && reasoning.isNotEmpty) {
+          yield ChatChunk(thinkingText: reasoning);
+        }
+        
+        final content = delta?['content'];
+        if (content is String && content.isNotEmpty) {
+          yield ChatChunk(deltaText: content);
         }
       } catch (_) {}
     }
@@ -146,8 +153,14 @@ class AnthropicAdapter implements ChatAdapter {
       try {
         final j = jsonDecode(payload) as Map<String, dynamic>;
         if (j['type'] == 'content_block_delta') {
-          final t = (j['delta'] as Map?)?['text'];
-          if (t is String) yield ChatChunk(deltaText: t);
+          final delta = j['delta'] as Map?;
+          if (delta?['type'] == 'thinking_delta') {
+            final t = delta?['thinking'];
+            if (t is String && t.isNotEmpty) yield ChatChunk(thinkingText: t);
+          } else {
+            final t = delta?['text'];
+            if (t is String && t.isNotEmpty) yield ChatChunk(deltaText: t);
+          }
         } else if (j['type'] == 'message_stop') {
           yield ChatChunk(done: true);
           return;
@@ -241,9 +254,25 @@ class GeminiAdapter implements ChatAdapter {
       try {
         final j = jsonDecode(payload) as Map<String, dynamic>;
         final cands = j['candidates'] as List?;
-        final parts = ((cands?.firstOrNull as Map?)?['content'] as Map?)?['parts'] as List?;
-        final t = (parts?.firstOrNull as Map?)?['text'];
-        if (t is String) yield ChatChunk(deltaText: t);
+        if (cands != null && cands.isNotEmpty) {
+          final parts = (cands.first as Map)['content']?['parts'] as List?;
+          if (parts != null) {
+            for (final part in parts) {
+              if (part is Map) {
+                final thought = part['thought'];
+                final text = part['text'];
+                
+                if (thought is String && thought.isNotEmpty) {
+                  yield ChatChunk(thinkingText: thought);
+                } else if (thought == true && text is String && text.isNotEmpty) {
+                  yield ChatChunk(thinkingText: text);
+                } else if (text is String && text.isNotEmpty) {
+                  yield ChatChunk(deltaText: text);
+                }
+              }
+            }
+          }
+        }
       } catch (_) {}
     }
     yield ChatChunk(done: true);

@@ -104,26 +104,95 @@ class AiModel {
 
 enum MessageRole { user, assistant, error }
 
+abstract class MessagePart {
+  Map<String, dynamic> toJson();
+  factory MessagePart.fromJson(Map<String, dynamic> j) {
+    switch (j['type']) {
+      case 'text':
+        return TextPart(j['text'] ?? '');
+      case 'thinking':
+        return ThinkingPart(j['thought'] ?? '', j['isThinking'] ?? false, durationMs: j['durationMs'] ?? 0);
+      case 'image':
+        return ImagePart(j['uri'] ?? '');
+      case 'file':
+        return FilePart(j['name'] ?? '', j['uri'] ?? '', j['sizeBytes'] ?? 0);
+      default:
+        return TextPart('');
+    }
+  }
+}
+
+class TextPart implements MessagePart {
+  String text;
+  TextPart(this.text);
+  @override
+  Map<String, dynamic> toJson() => {'type': 'text', 'text': text};
+}
+
+class ThinkingPart implements MessagePart {
+  String thought;
+  bool isThinking;
+  int durationMs;
+  ThinkingPart(this.thought, this.isThinking, {this.durationMs = 0});
+  @override
+  Map<String, dynamic> toJson() => {
+    'type': 'thinking', 
+    'thought': thought, 
+    'isThinking': isThinking, 
+    'durationMs': durationMs
+  };
+}
+
+class ImagePart implements MessagePart {
+  String uri;
+  ImagePart(this.uri);
+  @override
+  Map<String, dynamic> toJson() => {'type': 'image', 'uri': uri};
+}
+
+class FilePart implements MessagePart {
+  String name;
+  String uri;
+  int sizeBytes;
+  FilePart(this.name, this.uri, this.sizeBytes);
+  @override
+  Map<String, dynamic> toJson() => {'type': 'file', 'name': name, 'uri': uri, 'sizeBytes': sizeBytes};
+}
+
 class Message {
   final String id;
   final MessageRole role;
-  String content;
+  List<MessagePart> parts;
   final DateTime createdAt;
-  Message({required this.id, required this.role, required this.content, DateTime? createdAt})
-      : createdAt = createdAt ?? DateTime.now();
+
+  Message({required this.id, required this.role, List<MessagePart>? parts, DateTime? createdAt})
+      : parts = parts ?? [],
+        createdAt = createdAt ?? DateTime.now();
+
+  String get content => parts.whereType<TextPart>().map((e) => e.text).join('\n');
 
   Map<String, dynamic> toJson() => {
         'id': id,
         'role': role.name,
-        'content': content,
+        'parts': parts.map((p) => p.toJson()).toList(),
         'createdAt': createdAt.toIso8601String(),
+        'content': content, // fallback for legacy logic
       };
-  factory Message.fromJson(Map<String, dynamic> j) => Message(
-        id: j['id'],
-        role: MessageRole.values.firstWhere((r) => r.name == j['role']),
-        content: j['content'],
-        createdAt: DateTime.parse(j['createdAt']),
-      );
+      
+  factory Message.fromJson(Map<String, dynamic> j) {
+    List<MessagePart> loadedParts = [];
+    if (j['parts'] != null) {
+      loadedParts = (j['parts'] as List).map((e) => MessagePart.fromJson(e)).toList();
+    } else if (j['content'] != null) {
+      loadedParts = [TextPart(j['content'])];
+    }
+    return Message(
+      id: j['id'],
+      role: MessageRole.values.firstWhere((r) => r.name == j['role']),
+      parts: loadedParts,
+      createdAt: DateTime.parse(j['createdAt']),
+    );
+  }
 }
 
 class Chat {
@@ -168,8 +237,9 @@ class Chat {
 
 class ChatChunk {
   final String? deltaText;
+  final String? thinkingText;
   final bool done;
   final int? statusCode;
   final String? errorMessage;
-  ChatChunk({this.deltaText, this.done = false, this.statusCode, this.errorMessage});
+  ChatChunk({this.deltaText, this.thinkingText, this.done = false, this.statusCode, this.errorMessage});
 }

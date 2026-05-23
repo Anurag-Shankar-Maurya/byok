@@ -434,13 +434,13 @@ class _MermaidWidgetState extends State<MermaidWidget> {
         <meta name="viewport" content="width=device-width, initial-scale=1">
         $scriptTag
         <script>
-          mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+          mermaid.initialize({ startOnLoad: true, theme: 'default' });
         </script>
         <style>
           body { 
             margin: 0; 
             padding: 16px; 
-            background-color: transparent; 
+            background-color: #f5f5f7;
             display: flex; 
             justify-content: center; 
           }

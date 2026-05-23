@@ -58,8 +58,7 @@ class _MermaidViewPageState extends State<MermaidViewPage> {
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        final isDark = Theme.of(context).brightness == Brightness.dark;
-        _loadContent(isDark);
+        _loadContent(false); // Always render Mermaid diagram in high-contrast light mode background
       }
     });
   }

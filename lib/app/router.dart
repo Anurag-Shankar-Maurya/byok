@@ -21,6 +21,7 @@ import '../features/settings/data_storage_page.dart';
 import '../features/settings/data/storage_usage_page.dart';
 import '../features/settings/data/export_data_page.dart';
 import '../features/settings/data/import_data_page.dart';
+import '../features/chat/mermaid_view_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/',
@@ -80,6 +81,16 @@ final appRouter = GoRouter(
     _slideRoute('/settings/about/feedback', const FeedbackPage()),
     _slideRoute('/settings/about/licenses', const LicensesPage()),
     _slideRoute('/settings/about/privacy', const PrivacyPolicyPage()),
+    GoRoute(
+      path: '/mermaid-view',
+      pageBuilder: (context, state) => CustomTransitionPage(
+        key: state.pageKey,
+        child: MermaidViewPage(code: state.extra as String),
+        transitionDuration: const Duration(milliseconds: 400),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) =>
+            _slideTransition(animation, child),
+      ),
+    ),
   ],
 );
 

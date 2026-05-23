@@ -4,6 +4,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:go_router/go_router.dart';
 import '../../core/tokens.dart';
 
 // --- MATH (LATEX) ---
@@ -552,28 +553,54 @@ class _MermaidWidgetState extends State<MermaidWidget> {
                     ),
                   ],
                 ),
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      _isRendered = false;
-                      _controller = null; // Release WebView resources
-                    });
-                  },
-                  borderRadius: BorderRadius.circular(6),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.unfold_less, size: 14, color: context.appColors.textMuted),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Collapse',
-                          style: AppText.body(size: 11, color: context.appColors.textMuted),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Open in full-screen view
+                    InkWell(
+                      onTap: () => context.push('/mermaid-view', extra: widget.code),
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.open_in_full_rounded, size: 13, color: accentColor),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Open',
+                              style: AppText.body(size: 11, color: accentColor),
+                            ),
+                          ],
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 4),
+                    // Collapse
+                    InkWell(
+                      onTap: () {
+                        setState(() {
+                          _isRendered = false;
+                          _controller = null; // Release WebView resources
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(6),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.unfold_less, size: 14, color: context.appColors.textMuted),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Collapse',
+                              style: AppText.body(size: 11, color: context.appColors.textMuted),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

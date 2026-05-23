@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:markdown/markdown.dart' as md;
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:webview_flutter/webview_flutter.dart';
-import 'dart:convert';
 import '../../core/tokens.dart';
 
 // --- MATH (LATEX) ---
@@ -378,24 +378,21 @@ class MermaidWidget extends StatefulWidget {
 }
 
 class _MermaidWidgetState extends State<MermaidWidget> {
-  late WebViewController _controller;
+  WebViewController? _controller;
   bool _isLoading = true;
+  bool _isRendered = false;
+  static String? _mermaidJsContent;
 
-  @override
-  void initState() {
-    super.initState();
-    _initWebView();
-  }
-  
   @override
   void didUpdateWidget(MermaidWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.code != widget.code) {
+    if (oldWidget.code != widget.code && _isRendered) {
       _loadMermaid();
     }
   }
 
   void _initWebView() {
+    _isLoading = true;
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.transparent)
@@ -414,13 +411,27 @@ class _MermaidWidgetState extends State<MermaidWidget> {
     _loadMermaid();
   }
 
-  void _loadMermaid() {
+  Future<void> _loadMermaid() async {
+    if (_controller == null) return;
+    
+    if (_mermaidJsContent == null) {
+      try {
+        _mermaidJsContent = await rootBundle.loadString('assets/mermaid.min.js');
+      } catch (e) {
+        debugPrint('Error loading local mermaid library: $e');
+      }
+    }
+
+    final scriptTag = _mermaidJsContent != null
+        ? '<script>$_mermaidJsContent</script>'
+        : '<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>';
+
     final htmlContent = '''
     <!DOCTYPE html>
     <html>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+        $scriptTag
         <script>
           mermaid.initialize({ startOnLoad: true, theme: 'dark' });
         </script>
@@ -442,25 +453,148 @@ class _MermaidWidgetState extends State<MermaidWidget> {
     </html>
     ''';
 
-    final String contentBase64 = base64Encode(const Utf8Encoder().convert(htmlContent));
-    _controller.loadRequest(Uri.parse('data:text/html;base64,$contentBase64'));
+    _controller!.loadHtmlString(htmlContent);
   }
 
   @override
   Widget build(BuildContext context) {
+    final accentColor = context.appColors.accent;
+
+    if (!_isRendered) {
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 8),
+        height: 140,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: context.appColors.surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: context.appColors.divider, width: 0.5),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () {
+              setState(() {
+                _isRendered = true;
+              });
+              _initWebView();
+            },
+            borderRadius: BorderRadius.circular(12),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: accentColor.withAlpha(20),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    Icons.schema_outlined,
+                    color: accentColor,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Mermaid Flowchart / Diagram',
+                  style: AppText.medium(size: 13, color: context.appColors.textPrimary),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Tap to render diagram offline',
+                  style: AppText.body(size: 11, color: context.appColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 8),
-      height: 300, // Fixed height for diagram, could be dynamic
+      height: 340,
       decoration: BoxDecoration(
         color: context.appColors.surface,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: context.appColors.divider),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: context.appColors.divider, width: 0.5),
       ),
-      child: Stack(
+      child: Column(
         children: [
-          WebViewWidget(controller: _controller),
-          if (_isLoading)
-            const Center(child: CircularProgressIndicator()),
+          // Elegant Header
+          Container(
+            height: 38,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(
+              color: context.appColors.surface,
+              border: Border(
+                bottom: BorderSide(
+                  color: context.appColors.divider,
+                  width: 0.5,
+                ),
+              ),
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(12),
+                topRight: Radius.circular(12),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.schema_outlined, size: 16, color: accentColor),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Mermaid Diagram',
+                      style: AppText.medium(size: 12, color: context.appColors.textPrimary),
+                    ),
+                  ],
+                ),
+                InkWell(
+                  onTap: () {
+                    setState(() {
+                      _isRendered = false;
+                      _controller = null; // Release WebView resources
+                    });
+                  },
+                  borderRadius: BorderRadius.circular(6),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.unfold_less, size: 14, color: context.appColors.textMuted),
+                        const SizedBox(width: 4),
+                        Text(
+                          'Collapse',
+                          style: AppText.body(size: 11, color: context.appColors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // WebView content
+          Expanded(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.only(
+                bottomLeft: Radius.circular(12),
+                bottomRight: Radius.circular(12),
+              ),
+              child: Stack(
+                children: [
+                  if (_controller != null)
+                    WebViewWidget(controller: _controller!),
+                  if (_isLoading)
+                    const Center(child: CircularProgressIndicator()),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );

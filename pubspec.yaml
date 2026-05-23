@@ -46,3 +46,4 @@ flutter:
   assets:
     - assets/providers.json
     - assets/byoklogo.png
+    - assets/mermaid.min.js

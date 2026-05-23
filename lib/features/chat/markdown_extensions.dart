@@ -7,18 +7,85 @@ import 'dart:convert';
 import '../../core/tokens.dart';
 
 // --- MATH (LATEX) ---
-class LatexSyntax extends md.InlineSyntax {
-  LatexSyntax() : super(r'\$\$(.*?)\$\$|\$(.*?)\$');
+class LatexInlineSyntax extends md.InlineSyntax {
+  LatexInlineSyntax() : super(r'\$\$([\s\S]*?)\$\$|\$([^\$]*?)\$|\\\[([\s\S]*?)\\\]|\\\(([\s\S]*?)\\\)');
 
   @override
   bool onMatch(md.InlineParser parser, Match match) {
-    final isBlock = match[1] != null;
-    final mathContent = isBlock ? match[1]! : match[2]!;
+    final mathContent = match[1] ?? match[2] ?? match[3] ?? match[4] ?? '';
+    final isBlock = match[1] != null || match[3] != null;
     
     final element = md.Element.text('latex', mathContent);
     element.attributes['isBlock'] = isBlock.toString();
     parser.addNode(element);
     return true;
+  }
+}
+
+class LatexBlockSyntax extends md.BlockSyntax {
+  @override
+  RegExp get pattern => RegExp(r'^\s*(\$\$|\\\[|\\begin\{[a-zA-Z0-9*]+\})(.*)$');
+
+  @override
+  md.Node? parse(md.BlockParser parser) {
+    final match = pattern.firstMatch(parser.current.content);
+    if (match == null) return null;
+
+    final openMarker = match[1] ?? ''; 
+    String closeMarker;
+    if (openMarker == r'$$') {
+      closeMarker = r'$$';
+    } else if (openMarker == r'\[') {
+      closeMarker = r'\]';
+    } else if (openMarker.length >= 7) {
+      final env = openMarker.substring(7, openMarker.length - 1); 
+      closeMarker = '\\end{$env}';
+    } else {
+      closeMarker = '';
+    }
+    
+    final lines = <String>[];
+    final restOfLine = match[2] ?? '';
+    
+    if (openMarker.startsWith(r'\begin')) {
+      lines.add(openMarker + restOfLine);
+    } else {
+      lines.add(restOfLine);
+    }
+
+    if (!openMarker.startsWith(r'\begin') && restOfLine.contains(closeMarker)) {
+       final content = restOfLine.substring(0, restOfLine.indexOf(closeMarker));
+       parser.advance();
+       final element = md.Element.text('latex', content);
+       element.attributes['isBlock'] = 'true';
+       return md.Element('p', [element]);
+    } else if (openMarker.startsWith(r'\begin') && restOfLine.contains(closeMarker)) {
+       parser.advance();
+       final element = md.Element.text('latex', lines[0]);
+       element.attributes['isBlock'] = 'true';
+       return md.Element('p', [element]);
+    }
+    
+    parser.advance();
+
+    while (!parser.isDone) {
+      final line = parser.current.content;
+      if (line.contains(closeMarker)) {
+        if (openMarker.startsWith(r'\begin')) {
+           lines.add(line); 
+        } else {
+           lines.add(line.substring(0, line.indexOf(closeMarker)));
+        }
+        parser.advance();
+        break;
+      }
+      lines.add(line);
+      parser.advance();
+    }
+    
+    final element = md.Element.text('latex', lines.join('\n'));
+    element.attributes['isBlock'] = 'true';
+    return md.Element('p', [element]);
   }
 }
 
@@ -48,7 +115,7 @@ class CitationSyntax extends md.InlineSyntax {
 
   @override
   bool onMatch(md.InlineParser parser, Match match) {
-    final citationId = match[1]!;
+    final citationId = match[1] ?? '';
     final element = md.Element.text('citation', citationId);
     parser.addNode(element);
     return true;
@@ -115,9 +182,8 @@ class FileLinkSyntax extends md.InlineSyntax {
 
   @override
   bool onMatch(md.InlineParser parser, Match match) {
-    final label = match[1]!;
-    final path = match[2]!;
-    
+    final label = match[1] ?? 'File';
+    final path = match[2] ?? '';
     final element = md.Element.text('filelink', label);
     element.attributes['path'] = path;
     parser.addNode(element);
@@ -176,7 +242,7 @@ class CalloutSyntax extends md.BlockSyntax {
     final match = pattern.firstMatch(parser.current.content);
     if (match == null) return null;
 
-    final type = match[1]!;
+    final type = match[1] ?? 'NOTE';
     final firstLineContent = match[2] ?? '';
     
     // We need to consume lines as long as they start with >
@@ -195,7 +261,7 @@ class CalloutSyntax extends md.BlockSyntax {
 
     final element = md.Element('callout', [md.Text(lines.join('\n'))]);
     element.attributes['type'] = type.toLowerCase();
-    return element;
+    return md.Element('p', [element]);
   }
 }
 
@@ -291,7 +357,7 @@ class MermaidSyntax extends md.BlockSyntax {
     }
     
     final element = md.Element.text('mermaid', lines.join('\n'));
-    return element;
+    return md.Element('p', [element]);
   }
 }
 

@@ -32,11 +32,12 @@ class MarkdownRenderer extends StatelessWidget {
       },
       extensionSet: md.ExtensionSet.gitHubFlavored,
       inlineSyntaxes: [
-        LatexSyntax(),
+        LatexInlineSyntax(),
         CitationSyntax(),
         FileLinkSyntax(),
       ],
       blockSyntaxes: [
+        LatexBlockSyntax(),
         CalloutSyntax(),
         MermaidSyntax(),
       ],

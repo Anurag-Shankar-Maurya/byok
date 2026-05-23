@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/tokens.dart';
+import 'markdown_renderer.dart';
 
 class ThinkingWidget extends StatefulWidget {
   final String thought;
@@ -153,11 +154,11 @@ class _ThinkingWidgetState extends State<ThinkingWidget> {
                           ),
                         ),
                       ),
-                      child: SelectableText(
-                        widget.thought,
-                        style: AppText.body(size: 14, color: mutedColor).copyWith(
-                          fontStyle: FontStyle.italic,
-                          height: 1.5,
+                      child: Opacity(
+                        opacity: 0.8,
+                        child: MarkdownRenderer(
+                          text: widget.thought,
+                          isUser: widget.isUser,
                         ),
                       ),
                     ),

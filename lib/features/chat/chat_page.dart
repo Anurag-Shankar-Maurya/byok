@@ -71,10 +71,14 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     await _streamReply();
   }
 
-  Future<void> _send(String text) async {
+  Future<void> _send(String text, [List<MessagePart> attachments = const []]) async {
     final c = _chat();
     if (c == null) return;
-    c.messages.add(Message(id: const Uuid().v4(), role: MessageRole.user, parts: [TextPart(text)]));
+    final parts = <MessagePart>[
+      if (text.isNotEmpty) TextPart(text),
+      ...attachments,
+    ];
+    c.messages.add(Message(id: const Uuid().v4(), role: MessageRole.user, parts: parts));
     await ref.read(chatsProvider.notifier).upsert(c);
     FocusManager.instance.primaryFocus?.unfocus();
     _applyScrollRule();

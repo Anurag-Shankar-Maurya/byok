@@ -23,7 +23,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     super.dispose();
   }
 
-  Future<void> _send(String text) async {
+  Future<void> _send(String text, [List<MessagePart> attachments = const []]) async {
     final settings = await ref.read(settingsProvider.future);
     final modelId = settings.defaultModelId;
     final keyId = modelId.split(':').first;
@@ -34,7 +34,11 @@ class _HomePageState extends ConsumerState<HomePage> {
       return;
     }
     final chat = await ref.read(chatsProvider.notifier).create(modelId, title: text.length > 30 ? '${text.substring(0, 30)}…' : text);
-    chat.messages.add(Message(id: UniqueKey().toString(), role: MessageRole.user, parts: [TextPart(text)]));
+    final parts = [
+      if (text.isNotEmpty) TextPart(text),
+      ...attachments,
+    ];
+    chat.messages.add(Message(id: UniqueKey().toString(), role: MessageRole.user, parts: parts));
     await ref.read(chatsProvider.notifier).upsert(chat);
     if (!mounted) return;
     context.push('/chat/${chat.id}?send=1');

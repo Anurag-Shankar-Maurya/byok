@@ -6,6 +6,7 @@ import '../data/provider_catalog.dart';
 import '../data/key_repository.dart';
 import '../data/chat_repository.dart';
 import '../data/settings_repository.dart';
+import '../data/adapters.dart';
 
 final keyRepoProvider = Provider((_) => KeyRepository());
 final chatRepoProvider = Provider((_) => ChatRepository());
@@ -17,7 +18,31 @@ final keysProvider = AsyncNotifierProvider<KeysNotifier, List<ApiKey>>(KeysNotif
 
 class KeysNotifier extends AsyncNotifier<List<ApiKey>> {
   @override
-  Future<List<ApiKey>> build() async => ref.read(keyRepoProvider).list();
+  Future<List<ApiKey>> build() async {
+    final list = await ref.read(keyRepoProvider).list();
+    // Non-blocking auto-verification for idle keys on startup
+    for (final k in list) {
+      if (k.status == KeyStatus.idle) {
+        verifyKeyHealth(k.id);
+      }
+    }
+    return list;
+  }
+
+  Future<void> verifyKeyHealth(String id) async {
+    try {
+      final key = await ref.read(keyRepoProvider).getById(id);
+      if (key == null) return;
+      final catalog = await ref.read(providerCatalogProvider.future);
+      final p = catalog.bySlug(key.providerSlug);
+      if (p == null) {
+        await setStatus(id, KeyStatus.error);
+        return;
+      }
+      final ok = await AdapterFactory.forProvider(p).testKey(key.key, p.baseUrl);
+      await setStatus(id, ok ? KeyStatus.active : KeyStatus.error);
+    } catch (_) {}
+  }
 
   Future<void> save(ApiKey k) async {
     await ref.read(keyRepoProvider).save(k);

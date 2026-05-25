@@ -42,7 +42,7 @@ class OpenAIAdapter implements ChatAdapter {
       if (req.systemPromptEnabled)
         {'role': 'system', 'content': req.systemPrompt},
       for (final m in req.messages.where((m) => m.role != MessageRole.error))
-        {'role': m.role.name, 'content': m.content},
+        {'role': m.role.name, 'content': _buildOpenAiContent(m)},
     ];
     final body = jsonEncode({
       'model': req.plainModel,
@@ -115,7 +115,39 @@ class OpenAIAdapter implements ChatAdapter {
         ..sort((a, b) => a.id.compareTo(b.id));
     } catch (_) {
       return [];
+  }
+  }
+
+  dynamic _buildOpenAiContent(Message m) {
+    final textParts = m.parts.whereType<TextPart>().map((e) => e.text).join('\n');
+    final images = m.parts.whereType<ImagePart>().toList();
+    final files = m.parts.whereType<FilePart>().toList();
+
+    var combinedText = textParts;
+    for (final f in files) {
+      try {
+        final base64Data = f.uri.split('base64,').last;
+        final rawText = utf8.decode(base64Decode(base64Data));
+        combinedText += '\n\n[Attached Document: ${f.name}]\n"""\n$rawText\n"""';
+      } catch (_) {}
     }
+
+    if (images.isEmpty) {
+      return combinedText;
+    }
+
+    final contentList = <Map<String, dynamic>>[
+      if (combinedText.isNotEmpty) {'type': 'text', 'text': combinedText},
+    ];
+
+    for (final img in images) {
+      contentList.add({
+        'type': 'image_url',
+        'image_url': {'url': img.uri},
+      });
+    }
+
+    return contentList;
   }
 }
 
@@ -129,7 +161,7 @@ class AnthropicAdapter implements ChatAdapter {
       'stream': true,
       'messages': [
         for (final m in req.messages.where((m) => m.role != MessageRole.error))
-          {'role': m.role == MessageRole.user ? 'user' : 'assistant', 'content': m.content},
+          {'role': m.role == MessageRole.user ? 'user' : 'assistant', 'content': _buildAnthropicContent(m)},
       ],
     };
     if (req.systemPromptEnabled) {
@@ -216,7 +248,48 @@ class AnthropicAdapter implements ChatAdapter {
         ..sort((a, b) => a.id.compareTo(b.id));
     } catch (_) {
       return [];
+  }
+  }
+
+  dynamic _buildAnthropicContent(Message m) {
+    final textParts = m.parts.whereType<TextPart>().map((e) => e.text).join('\n');
+    final images = m.parts.whereType<ImagePart>().toList();
+    final files = m.parts.whereType<FilePart>().toList();
+
+    var combinedText = textParts;
+    for (final f in files) {
+      try {
+        final base64Data = f.uri.split('base64,').last;
+        final rawText = utf8.decode(base64Decode(base64Data));
+        combinedText += '\n\n[Attached Document: ${f.name}]\n"""\n$rawText\n"""';
+      } catch (_) {}
     }
+
+    if (images.isEmpty) {
+      return combinedText;
+    }
+
+    final contentList = <Map<String, dynamic>>[
+      if (combinedText.isNotEmpty) {'type': 'text', 'text': combinedText},
+    ];
+
+    for (final img in images) {
+      try {
+        final parts = img.uri.split(';base64,');
+        final mimeType = parts.first.split(':').last;
+        final base64Data = parts.last;
+        contentList.add({
+          'type': 'image',
+          'source': {
+            'type': 'base64',
+            'media_type': mimeType,
+            'data': base64Data,
+          }
+        });
+      } catch (_) {}
+    }
+
+    return contentList;
   }
 }
 
@@ -229,7 +302,7 @@ class GeminiAdapter implements ChatAdapter {
         for (final m in req.messages.where((m) => m.role != MessageRole.error))
           {
             'role': m.role == MessageRole.user ? 'user' : 'model',
-            'parts': [{'text': m.content}],
+            'parts': _buildGeminiParts(m),
           },
       ],
     };
@@ -308,7 +381,42 @@ class GeminiAdapter implements ChatAdapter {
         ..sort((a, b) => a.id.compareTo(b.id));
     } catch (_) {
       return [];
+  }
+  }
+
+  List<Map<String, dynamic>> _buildGeminiParts(Message m) {
+    final textParts = m.parts.whereType<TextPart>().map((e) => e.text).join('\n');
+    final images = m.parts.whereType<ImagePart>().toList();
+    final files = m.parts.whereType<FilePart>().toList();
+
+    var combinedText = textParts;
+    for (final f in files) {
+      try {
+        final base64Data = f.uri.split('base64,').last;
+        final rawText = utf8.decode(base64Decode(base64Data));
+        combinedText += '\n\n[Attached Document: ${f.name}]\n"""\n$rawText\n"""';
+      } catch (_) {}
     }
+
+    final partsList = <Map<String, dynamic>>[
+      if (combinedText.isNotEmpty) {'text': combinedText},
+    ];
+
+    for (final img in images) {
+      try {
+        final parts = img.uri.split(';base64,');
+        final mimeType = parts.first.split(':').last;
+        final base64Data = parts.last;
+        partsList.add({
+          'inlineData': {
+            'mimeType': mimeType,
+            'data': base64Data,
+          }
+        });
+      } catch (_) {}
+    }
+
+    return partsList;
   }
 }
 

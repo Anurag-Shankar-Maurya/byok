@@ -96,18 +96,15 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         backgroundColor: context.appColors.bg,
         width: (MediaQuery.of(context).size.width * 0.85).clamp(280.0, 340.0),
         child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (!_searching) ...[
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 _headerRow(),
                 const SizedBox(height: 8),
-              ],
-              _searchRow(),
-              const SizedBox(height: 12),
-              if (!_searching) ...[
+                _searchRow(),
+                const SizedBox(height: 12),
                 PrimaryPillButton(
                   label: 'New Chat',
                   icon: Icons.add,
@@ -115,23 +112,18 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                   onTap: () => _navigateSafe(() => context.go('/home')),
                 ),
                 const SizedBox(height: 14),
-              ],
-              Expanded(
-                child: _chatList(filtered, activeChatId),
-              ),
-              if (!_searching) ...[
+                Expanded(
+                  child: _chatList(filtered, activeChatId),
+                ),
                 const SizedBox(height: 8),
                 _bottomDeck(),
-              ] else ...[
-                const SizedBox(height: 12),
               ],
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _headerRow() {
     return Padding(

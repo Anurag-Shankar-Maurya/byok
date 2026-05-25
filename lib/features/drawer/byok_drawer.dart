@@ -22,6 +22,49 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
     super.dispose();
   }
 
+  Map<String, List<Chat>> _groupChats(List<Chat> chats) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final sevenDaysAgo = today.subtract(const Duration(days: 7));
+    final thirtyDaysAgo = today.subtract(const Duration(days: 30));
+
+    final Map<String, List<Chat>> groups = {
+      'Pinned': [],
+      'Today': [],
+      'Yesterday': [],
+      'Previous 7 Days': [],
+      'Previous 30 Days': [],
+      'Older': [],
+    };
+
+    for (final chat in chats) {
+      if (chat.pinned) {
+        groups['Pinned']!.add(chat);
+        continue;
+      }
+
+      final chatDate = chat.updatedAt;
+      final compareDate = DateTime(chatDate.year, chatDate.month, chatDate.day);
+
+      if (compareDate == today) {
+        groups['Today']!.add(chat);
+      } else if (compareDate == yesterday) {
+        groups['Yesterday']!.add(chat);
+      } else if (compareDate.isAfter(sevenDaysAgo)) {
+        groups['Previous 7 Days']!.add(chat);
+      } else if (compareDate.isAfter(thirtyDaysAgo)) {
+        groups['Previous 30 Days']!.add(chat);
+      } else {
+        groups['Older']!.add(chat);
+      }
+    }
+
+    // Remove empty groups
+    groups.removeWhere((key, list) => list.isEmpty);
+    return groups;
+  }
+
   @override
   Widget build(BuildContext context) {
     final chats = ref.watch(chatsProvider).asData?.value ?? [];
@@ -30,40 +73,49 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         ? chats
         : chats.where((c) => c.title.toLowerCase().contains(query)).toList();
 
+    String? activeChatId;
+    try {
+      final routePath = GoRouterState.of(context).uri.path;
+      final match = RegExp(r'^/chat/([^/]+)').firstMatch(routePath);
+      activeChatId = match?.group(1);
+    } catch (_) {}
+
     return Drawer(
       backgroundColor: context.appColors.bg,
-      width: (MediaQuery.of(context).size.width * 0.85).clamp(280.0, 360.0),
+      width: (MediaQuery.of(context).size.width * 0.85).clamp(280.0, 340.0),
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SizedBox(height: 16),
-              _searchRow(),
-              const SizedBox(height: 14),
               if (!_searching) ...[
-                SizedBox(
-                  width: 196,
-                  child: PrimaryPillButton(
-                    label: 'New Chat',
-                    icon: Icons.add,
-                    height: 54,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      context.go('/home');
-                    },
-                  ),
+                _headerRow(),
+                const SizedBox(height: 8),
+              ],
+              _searchRow(),
+              const SizedBox(height: 12),
+              if (!_searching) ...[
+                PrimaryPillButton(
+                  label: 'New Chat',
+                  icon: Icons.add,
+                  height: 48,
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    context.go('/home');
+                  },
                 ),
-                const SizedBox(height: 18),
-                _navRow(Icons.settings_outlined, 'Settings', onTap: () {
-                  Navigator.of(context).pop();
-                  context.push('/settings');
-                }),
-                _navRow(Icons.chat_bubble_outline, 'Chats'),
+                const SizedBox(height: 14),
+              ],
+              Expanded(
+                child: _chatList(filtered, activeChatId),
+              ),
+              if (!_searching) ...[
+                const SizedBox(height: 8),
+                _bottomDeck(),
+              ] else ...[
                 const SizedBox(height: 12),
               ],
-              Expanded(child: _chatList(filtered)),
             ],
           ),
         ),
@@ -71,37 +123,77 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
     );
   }
 
+  Widget _headerRow() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          const ByokLogo(size: 28, radius: 8, glyphSize: 14, heroTag: null),
+          const SizedBox(width: 10),
+          Text(
+            'BYOK',
+            style: AppText.medium(
+              size: 18,
+              color: context.appColors.textPrimary,
+            ).copyWith(fontWeight: FontWeight.w700),
+          ),
+          const Spacer(),
+          IconButton(
+            icon: Icon(Icons.menu_open, color: context.appColors.textPlaceholder),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _searchRow() {
+    final showBg = _searching || _searchCtrl.text.isNotEmpty;
     return Container(
-      height: 56,
+      height: 46,
       padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(
-        color: _searching ? context.appColors.surface : Colors.transparent,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: _searching ? AppShadows.card : null,
+        color: context.appColors.surfaceTint,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: showBg ? context.appColors.accent.withValues(alpha: 0.3) : context.appColors.dividerSoft,
+          width: 1,
+        ),
       ),
       child: Row(
         children: [
-          Icon(Icons.search, size: 24, color: _searching ? context.appColors.accent : context.appColors.textPlaceholder),
-          const SizedBox(width: 10),
+          Icon(
+            Icons.search,
+            size: 20,
+            color: showBg ? context.appColors.accent : context.appColors.textPlaceholder,
+          ),
+          const SizedBox(width: 8),
           Expanded(
             child: TextField(
               controller: _searchCtrl,
               onTap: () => setState(() => _searching = true),
               onChanged: (_) => setState(() {}),
-              style: AppText.medium(size: 18, color: _searching ? context.appColors.textPrimary : context.appColors.textPlaceholder),
+              style: AppText.body(
+                size: 15,
+                color: context.appColors.textPrimary,
+              ),
               decoration: InputDecoration(
-                hintText: 'Search for chats',
-                hintStyle: TextStyle(color: context.appColors.textPlaceholder),
+                hintText: 'Search chats...',
+                hintStyle: TextStyle(
+                  color: context.appColors.textPlaceholder.withValues(alpha: 0.8),
+                  fontSize: 14,
+                ),
                 border: InputBorder.none,
-                isCollapsed: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
               ),
             ),
           ),
-          if (_searching)
+          if (_searching || _searchCtrl.text.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.close, size: 22),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+              icon: Icon(Icons.close, size: 18, color: context.appColors.textPlaceholder),
               onPressed: () {
                 _searchCtrl.clear();
                 setState(() => _searching = false);
@@ -113,72 +205,139 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
     );
   }
 
-  Widget _navRow(IconData icon, String label, {VoidCallback? onTap}) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Row(
-          children: [
-            const SizedBox(width: 8),
-            Icon(icon, size: 26, color: context.appColors.textPrimary),
-            const SizedBox(width: 16),
-            Expanded(child: Text(label, style: AppText.medium(size: 18, color: context.appColors.textPrimary))),
-            Icon(Icons.chevron_right, size: 26, color: context.appColors.textPlaceholder),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _chatList(List<Chat> chats) {
+  Widget _chatList(List<Chat> chats, String? activeChatId) {
     if (chats.isEmpty) {
       return Center(
-        child: Text('No chats yet', style: AppText.muted()),
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                _searchCtrl.text.isNotEmpty ? Icons.search_off : Icons.chat_bubble_outline,
+                size: 40,
+                color: context.appColors.textPlaceholder.withValues(alpha: 0.6),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                _searchCtrl.text.isNotEmpty ? 'No matches found' : 'No chats yet',
+                style: AppText.muted(size: 15),
+              ),
+            ],
+          ),
+        ),
       );
     }
-    chats.sort((a, b) {
-      if (a.pinned != b.pinned) return a.pinned ? -1 : 1;
-      return b.updatedAt.compareTo(a.updatedAt);
+
+    // Sort by updatedAt descending
+    final sortedChats = List<Chat>.from(chats)
+      ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
+
+    final grouped = _groupChats(sortedChats);
+    final List<dynamic> listItems = [];
+    grouped.forEach((groupName, chatList) {
+      listItems.add(groupName);
+      listItems.addAll(chatList);
     });
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: context.appColors.bg,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: ListView.separated(
-        itemCount: chats.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 4),
-        itemBuilder: (_, i) {
-          final c = chats[i];
-          return Material(
-            color: context.appColors.surface,
-            borderRadius: BorderRadius.circular(8),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(8),
-              onTap: () {
-                Navigator.of(context).pop();
-                context.go('/chat/${c.id}');
-              },
-              onLongPress: () => _onLongPress(c),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(c.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.body(size: 16, color: context.appColors.textMuted)),
-                    ),
-                    if (c.pinned) Icon(Icons.push_pin_outlined, size: 18, color: context.appColors.textMuted),
-                  ],
-                ),
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: listItems.length,
+      itemBuilder: (context, index) {
+        final item = listItems[index];
+        if (item is String) {
+          return Padding(
+            padding: const EdgeInsets.only(left: 8, top: 16, bottom: 6),
+            child: Text(
+              item.toUpperCase(),
+              style: AppText.sectionLabel(color: context.appColors.textPlaceholder).copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 1.0,
               ),
             ),
           );
-        },
+        } else if (item is Chat) {
+          return _chatItem(item, activeChatId);
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+
+  Widget _chatItem(Chat c, String? activeChatId) {
+    final isActive = c.id == activeChatId;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Material(
+        color: isActive 
+            ? context.appColors.accent.withValues(alpha: 0.12)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () {
+            Navigator.of(context).pop();
+            context.go('/chat/${c.id}');
+          },
+          onLongPress: () => _onLongPress(c),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                if (isActive) ...[
+                  Container(
+                    width: 3.5,
+                    height: 16,
+                    decoration: BoxDecoration(
+                      color: context.appColors.accent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ] else ...[
+                  const SizedBox(width: 4),
+                ],
+                
+                Expanded(
+                  child: Text(
+                    c.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.body(
+                      size: 15,
+                      color: isActive ? context.appColors.accent : context.appColors.textMuted,
+                      w: isActive ? FontWeight.w600 : FontWeight.w400,
+                    ),
+                  ),
+                ),
+                
+                if (c.pinned)
+                  Icon(
+                    Icons.push_pin_outlined,
+                    size: 16,
+                    color: isActive 
+                        ? context.appColors.accent
+                        : context.appColors.textPlaceholder.withValues(alpha: 0.6),
+                  ),
+                  
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+                  icon: Icon(
+                    Icons.more_horiz,
+                    size: 18,
+                    color: isActive 
+                        ? context.appColors.accent.withValues(alpha: 0.8)
+                        : context.appColors.textPlaceholder.withValues(alpha: 0.5),
+                  ),
+                  onPressed: () => _onLongPress(c),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -189,7 +348,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       backgroundColor: Colors.transparent,
       builder: (_) => Container(
         decoration: BoxDecoration(
-          color: context.appColors.divider,
+          color: context.appColors.surface,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: const EdgeInsets.only(bottom: 22),
@@ -197,9 +356,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const BottomSheetHandle(),
-            _action(Icons.push_pin_outlined, c.pinned ? 'Unpin' : 'Pin', () => Navigator.pop(context, 'pin')),
-            _action(Icons.edit_outlined, 'Rename', () => Navigator.pop(context, 'rename')),
-            _action(Icons.delete_outline, 'Delete', () => Navigator.pop(context, 'delete'), danger: true),
+            _action(c.pinned ? Icons.push_pin_outlined : Icons.push_pin, c.pinned ? 'Unpin Chat' : 'Pin Chat', () => Navigator.pop(context, 'pin')),
+            _action(Icons.edit_outlined, 'Rename Chat', () => Navigator.pop(context, 'rename')),
+            _action(Icons.delete_outline, 'Delete Chat', () => Navigator.pop(context, 'delete'), danger: true),
           ],
         ),
       ),
@@ -231,11 +390,27 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
     final result = await showDialog<String>(
       context: context,
       builder: (_) => AlertDialog(
+        backgroundColor: context.appColors.surface,
         title: const Text('Rename chat'),
-        content: TextField(controller: ctrl, autofocus: true),
+        content: TextField(
+          controller: ctrl, 
+          autofocus: true,
+          style: AppText.body(size: 16, color: context.appColors.textPrimary),
+          decoration: InputDecoration(
+            focusedBorder: UnderlineInputBorder(
+              borderSide: BorderSide(color: context.appColors.accent),
+            ),
+          ),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.pop(context), 
+            child: Text('Cancel', style: TextStyle(color: context.appColors.textPlaceholder)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, ctrl.text.trim()), 
+            child: Text('Save', style: TextStyle(color: context.appColors.accent, fontWeight: FontWeight.bold)),
+          ),
         ],
       ),
     );
@@ -300,5 +475,94 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
     if (ok == true) {
       await ref.read(chatsProvider.notifier).delete(c.id);
     }
+  }
+
+  Widget _bottomDeck() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Divider(
+          color: context.appColors.dividerSoft,
+          height: 1,
+          thickness: 1,
+        ),
+        const SizedBox(height: 8),
+        _bottomActionRow(
+          Icons.vpn_key_outlined,
+          'API Keys & Providers',
+          onTap: () {
+            Navigator.of(context).pop();
+            context.push('/settings/keys');
+          },
+        ),
+        _bottomActionRow(
+          Icons.settings_outlined,
+          'App Settings',
+          onTap: () {
+            Navigator.of(context).pop();
+            context.push('/settings');
+          },
+        ),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            children: [
+              Text(
+                'BYOK',
+                style: AppText.mono(size: 11, color: context.appColors.textPlaceholder.withValues(alpha: 0.6)),
+              ),
+              const Spacer(),
+              Text(
+                'v1.0.1',
+                style: AppText.mono(size: 11, color: context.appColors.textPlaceholder.withValues(alpha: 0.6)),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+      ],
+    );
+  }
+
+  Widget _bottomActionRow(IconData icon, String label, {required VoidCallback onTap}) {
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: context.appColors.textMuted,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppText.body(
+                    size: 15,
+                    color: context.appColors.textPrimary,
+                    w: FontWeight.w500,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: context.appColors.textPlaceholder.withValues(alpha: 0.5),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

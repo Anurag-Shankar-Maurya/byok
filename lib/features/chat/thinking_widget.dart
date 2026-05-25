@@ -23,7 +23,7 @@ class ThinkingWidget extends StatefulWidget {
 
 class _ThinkingWidgetState extends State<ThinkingWidget> {
   Timer? _timer;
-  final ExpansionTileController _controller = ExpansionTileController();
+  final ExpansibleController _controller = ExpansibleController();
   final ScrollController _scrollController = ScrollController();
   int _dotCount = 0;
 
@@ -71,6 +71,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget> {
   void dispose() {
     _timer?.cancel();
     _scrollController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -149,7 +150,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget> {
                       decoration: BoxDecoration(
                         border: Border(
                           left: BorderSide(
-                            color: mutedColor.withOpacity(0.3), 
+                            color: mutedColor.withValues(alpha: 0.3), 
                             width: 2,
                           ),
                         ),

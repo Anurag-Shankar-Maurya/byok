@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../data/models.dart';
@@ -20,6 +21,15 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
   void dispose() {
     _searchCtrl.dispose();
     super.dispose();
+  }
+
+  void _navigateSafe(VoidCallback onNavigate) {
+    Navigator.of(context).pop();
+    Future.delayed(const Duration(milliseconds: 280), () {
+      if (mounted) {
+        onNavigate();
+      }
+    });
   }
 
   Map<String, List<Chat>> _groupChats(List<Chat> chats) {
@@ -80,10 +90,12 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       activeChatId = match?.group(1);
     } catch (_) {}
 
-    return Drawer(
-      backgroundColor: context.appColors.bg,
-      width: (MediaQuery.of(context).size.width * 0.85).clamp(280.0, 340.0),
-      child: SafeArea(
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Drawer(
+        backgroundColor: context.appColors.bg,
+        width: (MediaQuery.of(context).size.width * 0.85).clamp(280.0, 340.0),
+        child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
@@ -100,10 +112,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
                   label: 'New Chat',
                   icon: Icons.add,
                   height: 48,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    context.go('/home');
-                  },
+                  onTap: () => _navigateSafe(() => context.go('/home')),
                 ),
                 const SizedBox(height: 14),
               ],
@@ -120,8 +129,9 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _headerRow() {
     return Padding(
@@ -136,6 +146,27 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
               size: 18,
               color: context.appColors.textPrimary,
             ).copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: 8),
+          FutureBuilder<PackageInfo>(
+            future: PackageInfo.fromPlatform(),
+            builder: (_, snap) {
+              final version = snap.data?.version ?? '1.0.1';
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: context.appColors.dividerSoft,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  'v$version',
+                  style: AppText.mono(
+                    size: 10,
+                    color: context.appColors.textPlaceholder,
+                  ),
+                ),
+              );
+            },
           ),
           const Spacer(),
           IconButton(
@@ -277,10 +308,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () {
-            Navigator.of(context).pop();
-            context.go('/chat/${c.id}');
-          },
+          onTap: () => _navigateSafe(() => context.go('/chat/${c.id}')),
           onLongPress: () => _onLongPress(c),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -491,37 +519,14 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
         _bottomActionRow(
           Icons.vpn_key_outlined,
           'API Keys & Providers',
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push('/settings/keys');
-          },
+          onTap: () => _navigateSafe(() => context.push('/settings/keys')),
         ),
         _bottomActionRow(
           Icons.settings_outlined,
           'App Settings',
-          onTap: () {
-            Navigator.of(context).pop();
-            context.push('/settings');
-          },
+          onTap: () => _navigateSafe(() => context.push('/settings')),
         ),
         const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            children: [
-              Text(
-                'BYOK',
-                style: AppText.mono(size: 11, color: context.appColors.textPlaceholder.withValues(alpha: 0.6)),
-              ),
-              const Spacer(),
-              Text(
-                'v1.0.1',
-                style: AppText.mono(size: 11, color: context.appColors.textPlaceholder.withValues(alpha: 0.6)),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 12),
       ],
     );
   }

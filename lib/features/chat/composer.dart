@@ -9,12 +9,10 @@ import 'attach_sheet.dart';
 class Composer extends ConsumerWidget {
   final TextEditingController controller;
   final Future<void> Function(String text) onSend;
-  final bool showFormattingBar;
   const Composer({
     super.key,
     required this.controller,
     required this.onSend,
-    this.showFormattingBar = true,
   });
 
   @override
@@ -46,8 +44,6 @@ class Composer extends ConsumerWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (showFormattingBar)
-                _FormattingBar(controller: controller),
               CardBoxComposer(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
@@ -136,133 +132,6 @@ class CardBoxComposer extends StatelessWidget {
         boxShadow: AppShadows.elevated,
       ),
       child: child,
-    );
-  }
-}
-
-class _FormattingBar extends StatelessWidget {
-  final TextEditingController controller;
-  const _FormattingBar({required this.controller});
-
-  void _insertMarkdown(String before, [String after = '']) {
-    final text = controller.text;
-    final selection = controller.selection;
-
-    if (selection.start < 0) {
-      return;
-    }
-
-    final selectedText = text.substring(selection.start, selection.end);
-
-    final newText = text.replaceRange(
-      selection.start,
-      selection.end,
-      '$before$selectedText${after.isEmpty ? before : after}',
-    );
-
-    controller.value = controller.value.copyWith(
-      text: newText,
-      selection: TextSelection.collapsed(
-        offset: selection.start + before.length + selectedText.length,
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Row(
-          children: [
-            _FormatButton(
-              icon: Icons.format_bold,
-              tooltip: 'Bold',
-              onPressed: () => _insertMarkdown('**'),
-            ),
-            _FormatButton(
-              icon: Icons.format_italic,
-              tooltip: 'Italic',
-              onPressed: () => _insertMarkdown('_'),
-            ),
-            _FormatButton(
-              icon: Icons.strikethrough_s,
-              tooltip: 'Strikethrough',
-              onPressed: () => _insertMarkdown('~~'),
-            ),
-            const SizedBox(width: 8),
-            _FormatButton(
-              icon: Icons.code,
-              tooltip: 'Inline Code',
-              onPressed: () => _insertMarkdown('`'),
-            ),
-            _FormatButton(
-              icon: Icons.data_object,
-              tooltip: 'Code Block',
-              onPressed: () => _insertMarkdown('```\n', '\n```'),
-            ),
-            const SizedBox(width: 8),
-            _FormatButton(
-              icon: Icons.title,
-              tooltip: 'Heading',
-              onPressed: () => _insertMarkdown('# '),
-            ),
-            _FormatButton(
-              icon: Icons.format_list_bulleted,
-              tooltip: 'Bullet List',
-              onPressed: () => _insertMarkdown('• '),
-            ),
-            _FormatButton(
-              icon: Icons.format_list_numbered,
-              tooltip: 'Numbered List',
-              onPressed: () => _insertMarkdown('1. '),
-            ),
-            const SizedBox(width: 8),
-            _FormatButton(
-              icon: Icons.format_quote,
-              tooltip: 'Quote',
-              onPressed: () => _insertMarkdown('> '),
-            ),
-            _FormatButton(
-              icon: Icons.link,
-              tooltip: 'Link',
-              onPressed: () => _insertMarkdown('[', '](url)'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FormatButton extends StatelessWidget {
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onPressed;
-
-  const _FormatButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(8),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          child: Icon(
-            icon,
-            size: 20,
-            color: context.appColors.textMuted,
-          ),
-        ),
-      ),
     );
   }
 }

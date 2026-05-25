@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../core/tokens.dart';
@@ -19,6 +20,14 @@ class ImageAttachmentWidget extends StatelessWidget {
       imageWidget = Image.network(uri, fit: BoxFit.cover);
     } else if (uri.startsWith('file://')) {
       imageWidget = Image.file(File(uri.replaceFirst('file://', '')), fit: BoxFit.cover);
+    } else if (uri.startsWith('data:image/') && uri.contains('base64,')) {
+      try {
+        final base64Data = uri.split('base64,').last;
+        final bytes = base64Decode(base64Data);
+        imageWidget = Image.memory(bytes, fit: BoxFit.cover);
+      } catch (_) {
+        imageWidget = const Center(child: Icon(Icons.broken_image));
+      }
     } else {
       imageWidget = const Center(child: Icon(Icons.broken_image));
     }

@@ -390,16 +390,49 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
   }
 
   Widget _action(IconData icon, String label, VoidCallback onTap, {bool danger = false}) {
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, size: 24, color: danger ? context.appColors.danger : context.appColors.textPrimary),
-            const SizedBox(width: 16),
-            Text(label, style: AppText.medium(size: 18, color: danger ? context.appColors.danger : context.appColors.textPrimary)),
-          ],
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                Icon(
+                  icon, 
+                  size: 22, 
+                  color: danger 
+                      ? context.appColors.danger 
+                      : context.appColors.textPrimary,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(
+                    label, 
+                    style: AppText.body(
+                      size: 16, 
+                      color: danger 
+                          ? context.appColors.danger 
+                          : context.appColors.textPrimary,
+                      w: FontWeight.w500,
+                    ),
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  size: 16,
+                  color: danger 
+                      ? context.appColors.danger.withValues(alpha: 0.5)
+                      : context.appColors.textPlaceholder.withValues(alpha: 0.5),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

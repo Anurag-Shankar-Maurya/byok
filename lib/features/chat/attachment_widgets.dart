@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../core/tokens.dart';
+import 'image_preview_page.dart';
 
 class ImageAttachmentWidget extends StatelessWidget {
   final String uri;
@@ -41,11 +42,11 @@ class ImageAttachmentWidget extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () {
-          // Open fullscreen or gallery viewer here
-          debugPrint('Tapped image $uri');
-        },
-        child: imageWidget,
+        onTap: () => openImagePreview(context, uri: uri),
+        child: Hero(
+          tag: uri,
+          child: imageWidget,
+        ),
       ),
     );
   }

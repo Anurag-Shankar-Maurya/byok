@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
+import 'attachment_widgets.dart';
 import '../../core/tokens.dart';
 
 void openImagePreview(BuildContext context, {required String uri}) {
@@ -10,7 +10,7 @@ void openImagePreview(BuildContext context, {required String uri}) {
     context,
     PageRouteBuilder(
       opaque: false,
-      barrierColor: Colors.black.withValues(alpha: 0.9),
+      barrierColor: Colors.black.withValues(alpha: 0.85),
       pageBuilder: (context, animation, secondaryAnimation) => ImagePreviewPage(uri: uri),
       transitionsBuilder: (context, animation, _, child) {
         return FadeTransition(opacity: animation, child: child);
@@ -48,75 +48,16 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     }
   }
 
-  Future<void> _downloadAndSaveImage() async {
+  Future<void> _handleDownload() async {
     setState(() => _isSaving = true);
-    try {
-      final bytes = _getImageBytes(widget.uri);
-      if (bytes == null) {
-        throw Exception('Unsupported image format');
-      }
-
-      // 1. Get standard directory
-      Directory? baseDir;
-      if (Platform.isAndroid) {
-        baseDir = await getExternalStorageDirectory() ?? await getApplicationDocumentsDirectory();
-      } else {
-        baseDir = await getApplicationDocumentsDirectory();
-      }
-
-      // Save file name with timestamp
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = 'byok_image_$timestamp.jpg';
-      final savePath = '${baseDir.path}/$fileName';
-      
-      final file = File(savePath);
-      await file.writeAsBytes(bytes);
-
-      if (!mounted) return;
-
-      // 2. Invoke native share sheet so user can "Save Image" to Photos Gallery
-      await SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(savePath, mimeType: 'image/jpeg')],
-          subject: 'Downloaded Image',
-        ),
-      );
-
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Saved file to local storage!'),
-            backgroundColor: context.appColors.success,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to save image: $e'),
-            backgroundColor: context.appColors.danger,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } finally {
-      if (mounted) {
-        setState(() => _isSaving = false);
-      }
-    }
-  }
-
-  List<int>? _getImageBytes(String uri) {
-    try {
-      if (uri.startsWith('data:image/') && uri.contains('base64,')) {
-        final base64Data = uri.split('base64,').last;
-        return base64Decode(base64Data);
-      }
-      return null;
-    } catch (_) {
-      return null;
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    await downloadAttachment(
+      context,
+      name: 'byok_image_$timestamp.jpg',
+      uri: widget.uri,
+    );
+    if (mounted) {
+      setState(() => _isSaving = false);
     }
   }
 
@@ -135,51 +76,133 @@ class _ImagePreviewPageState extends State<ImagePreviewPage> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.black.withValues(alpha: 0.4),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 18),
-          onPressed: () => Navigator.pop(context),
-        ),
-        actions: [
-          if (_isSaving)
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-              ),
-            )
-          else
-            IconButton(
-              icon: const Icon(Icons.download_rounded, color: Colors.white, size: 24),
-              tooltip: 'Download & Share',
-              onPressed: _downloadAndSaveImage,
-            ),
-        ],
-      ),
-      body: Center(
-        child: Hero(
-          tag: widget.uri,
-          child: GestureDetector(
-            onDoubleTapDown: (details) => _doubleTapDetails = details,
-            onDoubleTap: _handleDoubleTap,
-            child: InteractiveViewer(
-              transformationController: _transformationCtrl,
-              panEnabled: true,
-              scaleEnabled: true,
-              minScale: 0.5,
-              maxScale: 4.0,
-              child: Image(
-                image: provider,
-                fit: BoxFit.contain,
+      backgroundColor: Colors.black.withValues(alpha: 0.85),
+      body: Stack(
+        children: [
+          // Full-screen Image Interactive Viewer
+          Positioned.fill(
+            child: Center(
+              child: Hero(
+                tag: widget.uri,
+                child: GestureDetector(
+                  onDoubleTapDown: (details) => _doubleTapDetails = details,
+                  onDoubleTap: _handleDoubleTap,
+                  child: InteractiveViewer(
+                    transformationController: _transformationCtrl,
+                    panEnabled: true,
+                    scaleEnabled: true,
+                    minScale: 0.5,
+                    maxScale: 4.0,
+                    child: Image(
+                      image: provider,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-        ),
+
+          // Floating Glassmorphic App Bar
+          Positioned(
+            top: MediaQuery.paddingOf(context).top + 12,
+            left: 16,
+            right: 16,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  color: Colors.white.withValues(alpha: 0.08),
+                  child: Row(
+                    children: [
+                      // Back Arrow Circle Close Trigger
+                      InkWell(
+                        onTap: () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(20),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white.withValues(alpha: 0.08),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 16),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          'Image Preview',
+                          style: AppText.medium(size: 15, color: Colors.white),
+                        ),
+                      ),
+                      // Modern Arrow Down Download Circle
+                      if (_isSaving)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 14),
+                          child: SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          ),
+                        )
+                      else
+                        InkWell(
+                          onTap: _handleDownload,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withValues(alpha: 0.08),
+                            ),
+                            alignment: Alignment.center,
+                            child: const Icon(
+                              Icons.arrow_downward_rounded, // Modern download arrow down icon
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          
+          // Bottom Gestures Guide Capsule
+          Positioned(
+            bottom: MediaQuery.paddingOf(context).bottom + 20,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.pinch_outlined, color: Colors.white70, size: 16),
+                    const SizedBox(width: 8),
+                    Text(
+                      'Pinch to zoom · Double tap to scale',
+                      style: AppText.body(size: 11, color: Colors.white70),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

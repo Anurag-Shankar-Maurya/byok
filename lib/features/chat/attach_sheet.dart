@@ -99,17 +99,12 @@ class AttachSheet extends StatelessWidget {
         return;
       }
 
-      if (text.length > 500) {
-        // Attach as a document if it is long
-        onAttachmentAdded(FilePart(
-          'clipboard_snippet.txt',
-          'data:application/txt;base64,${base64Encode(utf8.encode(text))}',
-          text.length,
-        ));
-      } else {
-        // Paste directly in composer
-        onPromptPicked(text);
-      }
+      // Always attach as a document context (Continue from clipboard functionality)
+      onAttachmentAdded(FilePart(
+        'clipboard_snippet.txt',
+        'data:application/txt;base64,${base64Encode(utf8.encode(text))}',
+        text.length,
+      ));
 
       if (context.mounted) Navigator.pop(context);
     } catch (e) {
@@ -276,22 +271,22 @@ class AttachSheet extends StatelessWidget {
             child: Row(
               children: [
                 _GridButton(
-                  emoji: '📷',
+                  icon: Icons.camera_alt_outlined,
                   label: 'Camera',
                   onTap: () => _pickImage(context, ImageSource.camera),
                 ),
                 _GridButton(
-                  emoji: '🖼',
+                  icon: Icons.image_outlined,
                   label: 'Photo',
                   onTap: () => _pickImage(context, ImageSource.gallery),
                 ),
                 _GridButton(
-                  emoji: '📄',
+                  icon: Icons.description_outlined,
                   label: 'File',
                   onTap: () => _pickFile(context),
                 ),
                 _GridButton(
-                  emoji: '📋',
+                  icon: Icons.content_paste_outlined,
                   label: 'Clipboard',
                   onTap: () => _pasteFromClipboard(context),
                 ),
@@ -301,12 +296,6 @@ class AttachSheet extends StatelessWidget {
           const SizedBox(height: 14),
           Divider(height: 1, color: context.appColors.dividerSofter, indent: 20, endIndent: 20),
           const SizedBox(height: 4),
-          _Row(
-            icon: Icons.edit_note,
-            title: 'Continue from clipboard',
-            subtitle: 'Paste clipboard contents as document context',
-            onTap: () => _pasteFromClipboard(context),
-          ),
           _Row(
             icon: Icons.chat_bubble_outline,
             title: 'Reply with template',
@@ -332,9 +321,10 @@ class AttachSheet extends StatelessWidget {
 }
 
 class _GridButton extends StatelessWidget {
-  final String emoji, label;
+  final IconData icon;
+  final String label;
   final VoidCallback onTap;
-  const _GridButton({required this.emoji, required this.label, required this.onTap});
+  const _GridButton({required this.icon, required this.label, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -349,12 +339,16 @@ class _GridButton extends StatelessWidget {
               Container(
                 height: 56,
                 decoration: BoxDecoration(
-                  color: context.appColors.bg,
+                  color: context.appColors.infoBg,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: context.appColors.dividerSofter, width: 0.5),
                 ),
                 alignment: Alignment.center,
-                child: Text(emoji, style: const TextStyle(fontSize: 24)),
+                child: Icon(
+                  icon,
+                  size: 24,
+                  color: context.appColors.accent,
+                ),
               ),
               const SizedBox(height: 8),
               Text(label, style: AppText.body(size: 12)),

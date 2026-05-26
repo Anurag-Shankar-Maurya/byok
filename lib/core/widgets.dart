@@ -396,13 +396,15 @@ class BottomSheetHandle extends StatelessWidget {
   const BottomSheetHandle({super.key});
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(0, 10, 0, 14),
-      width: 60,
-      height: 5,
-      decoration: BoxDecoration(
-        color: context.appColors.divider,
-        borderRadius: BorderRadius.circular(5),
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(0, 10, 0, 14),
+        width: 60,
+        height: 5,
+        decoration: BoxDecoration(
+          color: context.appColors.divider,
+          borderRadius: BorderRadius.circular(5),
+        ),
       ),
     );
   }

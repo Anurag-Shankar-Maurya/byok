@@ -25,11 +25,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
 
   void _navigateSafe(VoidCallback onNavigate) {
     Navigator.of(context).pop();
-    Future.delayed(const Duration(milliseconds: 280), () {
-      if (mounted) {
-        onNavigate();
-      }
-    });
+    onNavigate();
   }
 
   Map<String, List<Chat>> _groupChats(List<Chat> chats) {

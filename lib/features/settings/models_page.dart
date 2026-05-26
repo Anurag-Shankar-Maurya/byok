@@ -215,39 +215,54 @@ class _ModelsPageState extends ConsumerState<ModelsPage> {
 
   Widget _emptyState(BuildContext context, bool hasKeys) {
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.smart_toy_outlined, size: 48, color: context.appColors.textPlaceholder),
-          const SizedBox(height: 12),
-          Text('No models yet', style: AppText.medium(size: 16)),
-          const SizedBox(height: 6),
-          Text(
-            hasKeys
-                ? 'No models were fetched for your providers.\nRe-add a provider to fetch its models.'
-                : 'Add a provider and its models will appear here.',
-            style: AppText.caption(),
-            textAlign: TextAlign.center,
-          ),
-          if (!hasKeys) ...[
-            const SizedBox(height: 20),
-            GestureDetector(
-              onTap: () => context.push('/settings/keys/add'),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  color: context.appColors.accent,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: context.appColors.accentGlow,
-                ),
-                child: Text(
-                  'Add Provider',
-                  style: AppText.medium(size: 14, color: Colors.white),
-                ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: context.appColors.accent.withValues(alpha: 0.04),
+                shape: BoxShape.circle,
+                border: Border.all(color: context.appColors.accent.withValues(alpha: 0.08), width: 1.5),
+              ),
+              child: Icon(
+                hasKeys ? Icons.smart_toy_outlined : Icons.vpn_key_outlined,
+                size: 56,
+                color: context.appColors.accent,
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              hasKeys ? 'No Models Found' : 'Add Your First Provider',
+              style: AppText.medium(size: 20, color: context.appColors.textPrimary),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              hasKeys
+                  ? 'No models were fetched for your active providers. Please try re-adding or updating your provider to load its models.'
+                  : 'To start using AI models, add an API key provider from Google, OpenAI, Anthropic, or a custom endpoint.',
+              textAlign: TextAlign.center,
+              style: AppText.body(size: 14, color: context.appColors.textPlaceholder, h: 1.5),
+            ),
+            const SizedBox(height: 32),
+            SizedBox(
+              width: 220,
+              child: PrimaryPillButton(
+                label: hasKeys ? 'Go to Providers' : 'Get Started',
+                icon: hasKeys ? Icons.arrow_forward : Icons.add,
+                onTap: () {
+                  if (hasKeys) {
+                    context.push('/settings/keys');
+                  } else {
+                    context.push('/settings/keys/add');
+                  }
+                },
               ),
             ),
           ],
-        ],
+        ),
       ),
     );
   }

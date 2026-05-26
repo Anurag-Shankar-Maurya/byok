@@ -1,0 +1,22 @@
+[
+  {
+    "title": "Explain Code",
+    "prompt": "Please explain what this code does in simple terms, highlighting any potential issues, edge cases, or performance considerations."
+  },
+  {
+    "title": "Refactor & Optimize",
+    "prompt": "Refactor this code to improve its readability, structure, and execution efficiency. Explain the key improvements made."
+  },
+  {
+    "title": "Write Unit Tests",
+    "prompt": "Write a comprehensive set of unit tests for this code, covering standard execution paths, edge cases, and robust error handling."
+  },
+  {
+    "title": "Fix Bugs & Vulnerabilities",
+    "prompt": "Analyze this code for bugs, logical flaws, or security vulnerabilities. Provide a corrected version and explain the fixes."
+  },
+  {
+    "title": "Add Comments & Docs",
+    "prompt": "Add detailed comments and a clean documentation string (docstring) to this code to explain its purpose, parameters, and return values."
+  }
+]

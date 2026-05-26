@@ -11,6 +11,7 @@ import '../features/settings/add_provider_page.dart';
 import '../features/settings/provider_details_page.dart';
 import '../features/settings/models_page.dart';
 import '../features/settings/system_prompt_page.dart';
+import '../features/settings/prompt_templates_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/about_page.dart';
 import '../features/settings/about/whats_new_page.dart';
@@ -71,6 +72,7 @@ final appRouter = GoRouter(
     ),
     _slideRoute('/settings/models', const ModelsPage()),
     _slideRoute('/settings/system-prompt', const SystemPromptPage()),
+    _slideRoute('/settings/templates', const PromptTemplatesPage()),
     _slideRoute('/settings/appearance', const AppearancePage()),
     _slideRoute('/settings/data', const DataStoragePage()),
     _slideRoute('/settings/data/usage', const StorageUsagePage()),

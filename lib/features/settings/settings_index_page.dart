@@ -57,7 +57,6 @@ class SettingsIndexPage extends ConsumerWidget {
                             SettingsRow(
                               icon: Icons.edit_note,
                               label: 'System prompt',
-                              last: true,
                               enabled: settings?.systemPromptEnabled ?? false,
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -78,6 +77,13 @@ class SettingsIndexPage extends ConsumerWidget {
                               onTap: (settings?.systemPromptEnabled ?? false)
                                   ? () => context.push('/settings/system-prompt')
                                   : null,
+                            ),
+                            SettingsRow(
+                              icon: Icons.chat_bubble_outline,
+                              label: 'Prompt templates',
+                              value: '${settings?.customPrompts.length ?? 0}',
+                              last: true,
+                              onTap: () => context.push('/settings/templates'),
                             ),
                           ],
                         ),

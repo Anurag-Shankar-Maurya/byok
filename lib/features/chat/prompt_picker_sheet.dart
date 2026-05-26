@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
 import '../../state/providers.dart';
+import '../../data/settings_repository.dart';
 
 void showPromptPickerSheet(BuildContext context, {required ValueChanged<String> onPromptPicked}) {
   showModalBottomSheet(
@@ -59,9 +60,15 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Row(
                 children: [
-                  Icon(Icons.chat_bubble_outline, size: 22, color: context.appColors.accent),
-                  const SizedBox(width: 8),
-                  Text('Prompt Templates', style: AppText.medium(size: 18)),
+                  Text('Prompt Templates', style: AppText.medium(size: 20)),
+                  const Spacer(),
+                  IconButton(
+                    icon: Icon(Icons.settings_outlined, size: 22, color: context.appColors.textMuted),
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      context.push('/settings/templates');
+                    },
+                  ),
                 ],
               ),
             ),
@@ -143,17 +150,17 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
           Text('No templates saved', style: AppText.medium(size: 18)),
           const SizedBox(height: 8),
           Text(
-            'Save system prompts and canned message templates in settings to reply instantly.',
+            'Import default templates or save custom canned messages in settings to reply instantly.',
             textAlign: TextAlign.center,
             style: AppText.body(size: 14, color: context.appColors.textMuted).copyWith(height: 1.5),
           ),
           const SizedBox(height: 24),
           PrimaryPillButton(
-            label: 'Add prompt template',
+            label: 'Manage Templates',
             height: 48,
             onTap: () {
               Navigator.pop(context);
-              context.push('/settings/system-prompt');
+              context.push('/settings/templates');
             },
           ),
         ],
@@ -173,8 +180,7 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
     );
   }
 
-  Widget _buildPromptCard(dynamic p) {
-    final promptText = p.prompt as String;
+  Widget _buildPromptCard(CustomPrompt p) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       child: CardBox(
@@ -182,7 +188,7 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () {
-            widget.onPromptPicked(promptText);
+            widget.onPromptPicked(p.prompt);
             Navigator.pop(context);
           },
           child: Padding(
@@ -193,14 +199,18 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(p.title as String, style: AppText.medium(size: 15)),
+                      child: Text(p.title, style: AppText.medium(size: 15)),
                     ),
-                    Icon(Icons.arrow_forward_ios_rounded, size: 14, color: context.appColors.textPlaceholder),
+                    Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: context.appColors.textPlaceholder,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  promptText.length > 120 ? '${promptText.substring(0, 120)}…' : promptText,
+                  p.prompt.length > 120 ? '${p.prompt.substring(0, 120)}…' : p.prompt,
                   style: AppText.body(size: 13, color: context.appColors.textMuted).copyWith(height: 1.45),
                 ),
               ],

@@ -1,4 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import '../state/providers.dart';
+import 'image_cache.dart';
 import 'tokens.dart';
 
 class ByokLogo extends StatelessWidget {
@@ -51,7 +56,98 @@ class ByokLogo extends StatelessWidget {
   }
 }
 
-class ProviderDot extends StatelessWidget {
+class CachedProviderIcon extends StatefulWidget {
+  final String url;
+  final double size;
+  final double radius;
+  final Widget fallback;
+
+  const CachedProviderIcon({
+    super.key,
+    required this.url,
+    required this.size,
+    required this.radius,
+    required this.fallback,
+  });
+
+  @override
+  State<CachedProviderIcon> createState() => _CachedProviderIconState();
+}
+
+class _CachedProviderIconState extends State<CachedProviderIcon> {
+  File? _cachedFile;
+  bool _loading = true;
+  bool _failed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadImage();
+  }
+
+  @override
+  void didUpdateWidget(CachedProviderIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.url != widget.url) {
+      _loadImage();
+    }
+  }
+
+  Future<void> _loadImage() async {
+    if (!mounted) return;
+    setState(() {
+      _loading = true;
+      _failed = false;
+    });
+
+    final file = await PersistentImageCache.instance.getImageFile(widget.url);
+
+    if (!mounted) return;
+    setState(() {
+      _cachedFile = file;
+      _failed = file == null;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading || _failed || _cachedFile == null) {
+      return widget.fallback;
+    }
+
+    final isSvg = widget.url.toLowerCase().contains('.svg');
+
+    return Container(
+      width: widget.size,
+      height: widget.size,
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(widget.radius),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(widget.radius),
+        child: isSvg
+            ? SvgPicture.file(
+                _cachedFile!,
+                width: widget.size,
+                height: widget.size,
+                fit: BoxFit.contain,
+                placeholderBuilder: (_) => widget.fallback,
+              )
+            : Image.file(
+                _cachedFile!,
+                width: widget.size,
+                height: widget.size,
+                fit: BoxFit.contain,
+                errorBuilder: (ctx, err, stack) => widget.fallback,
+              ),
+      ),
+    );
+  }
+}
+
+class ProviderDot extends ConsumerWidget {
   final String slug;
   final String letter;
   final double size;
@@ -59,8 +155,8 @@ class ProviderDot extends StatelessWidget {
   const ProviderDot({super.key, required this.slug, required this.letter, this.size = 36, this.radius = 10});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final fallback = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -69,6 +165,25 @@ class ProviderDot extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: Text(letter, style: AppText.medium(size: size * 0.42, color: Colors.white)),
+    );
+
+    final catalogAsync = ref.watch(providerCatalogProvider);
+    return catalogAsync.when(
+      data: (catalog) {
+        final provider = catalog.bySlug(slug);
+        final iconUrl = provider?.iconUrl;
+        if (iconUrl != null && iconUrl.isNotEmpty) {
+          return CachedProviderIcon(
+            url: iconUrl,
+            size: size,
+            radius: radius,
+            fallback: fallback,
+          );
+        }
+        return fallback;
+      },
+      loading: () => fallback,
+      error: (err, stack) => fallback,
     );
   }
 }

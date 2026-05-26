@@ -19,16 +19,22 @@ class ChatProvider {
     this.iconUrl,
   });
 
-  factory ChatProvider.fromJson(Map<String, dynamic> j) => ChatProvider(
-        slug: j['slug'] as String,
-        name: j['name'] as String,
-        displayName: (j['displayName'] ?? j['name']) as String,
-        baseUrl: j['baseUrl'] as String,
-        adapterName: (j['adapterName'] ?? '') as String,
-        pricingStrategy: (j['pricingStrategy'] ?? 'openai_chat_completions') as String,
-        ignoredModels: ((j['ignoredProviderModels'] as List?) ?? []).cast<String>(),
-        iconUrl: (j['icon'] as Map?)?['url'] as String?,
-      );
+  factory ChatProvider.fromJson(Map<String, dynamic> j) {
+    String? rawIconUrl = (j['icon'] as Map?)?['url'] as String?;
+    if (rawIconUrl != null && !rawIconUrl.startsWith('http') && rawIconUrl.startsWith('/')) {
+      rawIconUrl = 'https://openrouter.ai$rawIconUrl';
+    }
+    return ChatProvider(
+      slug: j['slug'] as String,
+      name: j['name'] as String,
+      displayName: (j['displayName'] ?? j['name']) as String,
+      baseUrl: j['baseUrl'] as String,
+      adapterName: (j['adapterName'] ?? '') as String,
+      pricingStrategy: (j['pricingStrategy'] ?? 'openai_chat_completions') as String,
+      ignoredModels: ((j['ignoredProviderModels'] as List?) ?? []).cast<String>(),
+      iconUrl: rawIconUrl,
+    );
+  }
 
   String get letter {
     final n = displayName.replaceAll(RegExp(r'[^A-Za-z0-9]'), '');

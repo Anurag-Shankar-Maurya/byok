@@ -36,6 +36,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
   final _labelCtrl = TextEditingController();
   final _modelSearchCtrl = TextEditingController();
   final _providerSearchCtrl = TextEditingController();
+  final _baseUrlCtrl = TextEditingController();
   Timer? _debounce;
 
   bool _validating = false;
@@ -88,6 +89,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
       _slug = key.providerSlug;
       _keyCtrl.text = key.key;
       _labelCtrl.text = key.label ?? '';
+      _baseUrlCtrl.text = key.baseUrl ?? '';
       _keyValid = key.status == KeyStatus.active ? true : null;
     });
   }
@@ -100,6 +102,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
     _labelCtrl.dispose();
     _modelSearchCtrl.dispose();
     _providerSearchCtrl.dispose();
+    _baseUrlCtrl.dispose();
     super.dispose();
   }
 
@@ -114,6 +117,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
     });
     final text = _keyCtrl.text.trim();
     if (text.length < 6) return;
+    if (_slug == 'custom' && _baseUrlCtrl.text.trim().isEmpty) return;
     _debounce = Timer(const Duration(milliseconds: 800), () => _autoTest(cat));
   }
 
@@ -127,13 +131,10 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
       _providerExpanded = false;
       _showAllProviders = false;
       _providerSearchCtrl.clear();
-    });
-    if (_keyCtrl.text.trim().length >= 6) {
-      final catalog = ref.read(providerCatalogProvider).asData?.value;
-      if (catalog != null) {
-        _debounce = Timer(const Duration(milliseconds: 200), () => _autoTest(catalog));
+      if (slug != 'custom') {
+        _baseUrlCtrl.clear();
       }
-    }
+    });
   }
 
   Future<void> _autoTest(ProviderCatalog cat) async {
@@ -141,7 +142,8 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
     if (p == null) return;
     setState(() => _validating = true);
     _pulseCtrl.repeat(reverse: true);
-    final ok = await AdapterFactory.forProvider(p).testKey(_keyCtrl.text.trim(), p.baseUrl);
+    final url = _slug == 'custom' ? _baseUrlCtrl.text.trim() : p.baseUrl;
+    final ok = await AdapterFactory.forProvider(p).testKey(_keyCtrl.text.trim(), url);
     if (!mounted) return;
     _pulseCtrl.stop();
     _pulseCtrl.reset();
@@ -155,7 +157,8 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
 
   Future<void> _fetchModels(ProviderCatalog cat, ChatProvider p) async {
     setState(() => _loadingModels = true);
-    final models = await AdapterFactory.forProvider(p).fetchModels(_keyCtrl.text.trim(), p.baseUrl);
+    final url = _slug == 'custom' ? _baseUrlCtrl.text.trim() : p.baseUrl;
+    final models = await AdapterFactory.forProvider(p).fetchModels(_keyCtrl.text.trim(), url);
     if (!mounted) return;
 
     if (models.isEmpty && _fetchedModels.isNotEmpty) {
@@ -206,6 +209,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
           key: _keyCtrl.text.trim(),
           label: _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim(),
           status: status,
+          baseUrl: _slug == 'custom' ? _baseUrlCtrl.text.trim() : null,
         ));
     if (!mounted) return;
     if (_fetchedModels.isNotEmpty) {
@@ -677,11 +681,18 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
   // ═══════════════════════════════════════════════════════════════════════
 
   Widget _buildKeySection(ProviderCatalog cat) {
+    final showBaseUrl = _slug == 'custom';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 20),
         _buildProviderInfoCard(cat),
+        if (showBaseUrl) ...[
+          const SizedBox(height: 20),
+          _sectionLabel('Base URL'),
+          const SizedBox(height: 8),
+          _buildBaseUrlField(cat),
+        ],
         const SizedBox(height: 20),
         _sectionLabel('API Key'),
         const SizedBox(height: 8),
@@ -710,6 +721,31 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
         const SizedBox(height: 8),
         _buildLabelField(),
       ],
+    );
+  }
+
+  Widget _buildBaseUrlField(ProviderCatalog cat) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: context.appColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.appColors.dividerSoft),
+      ),
+      child: TextField(
+        controller: _baseUrlCtrl,
+        style: AppText.mono(size: 15),
+        decoration: const InputDecoration(
+          hintText: 'https://api.openai.com/v1',
+          border: InputBorder.none,
+          isCollapsed: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 14),
+        ),
+        onChanged: (_) {
+          setState(() {});
+          _onKeyChanged(cat);
+        },
+      ),
     );
   }
 

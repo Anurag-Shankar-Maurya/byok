@@ -78,7 +78,8 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
     if (p == null) return;
 
     setState(() => _loadingModels = true);
-    final models = await AdapterFactory.forProvider(p).fetchModels(key.key, p.baseUrl);
+    final url = key.baseUrl?.isNotEmpty == true ? key.baseUrl! : p.baseUrl;
+    final models = await AdapterFactory.forProvider(p).fetchModels(key.key, url);
     if (!mounted) return;
 
     if (models.isEmpty && _fetchedModels.isNotEmpty) {
@@ -130,6 +131,7 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
           key: _apiKey!.key,
           label: _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim(),
           status: _keyValid == true ? KeyStatus.active : KeyStatus.idle,
+          baseUrl: _apiKey!.baseUrl,
         ));
 
     if (_fetchedModels.isNotEmpty) {

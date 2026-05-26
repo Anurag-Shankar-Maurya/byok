@@ -24,6 +24,7 @@ class KeyRepository {
         key: e.value,
         label: m['label'] as String?,
         status: KeyStatus.values.firstWhere((s) => s.name == (m['status'] ?? 'idle'), orElse: () => KeyStatus.idle),
+        baseUrl: m['baseUrl'] as String?,
       ));
     }
     return out;
@@ -41,7 +42,12 @@ class KeyRepository {
     final prefs = await SharedPreferences.getInstance();
     final metaRaw = prefs.getString(_metaKey);
     final meta = metaRaw == null ? <String, dynamic>{} : jsonDecode(metaRaw) as Map<String, dynamic>;
-    meta[k.id] = {'providerSlug': k.providerSlug, 'label': k.label, 'status': k.status.name};
+    meta[k.id] = {
+      'providerSlug': k.providerSlug,
+      'label': k.label,
+      'status': k.status.name,
+      if (k.baseUrl != null) 'baseUrl': k.baseUrl,
+    };
     await prefs.setString(_metaKey, jsonEncode(meta));
   }
 

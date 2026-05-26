@@ -134,7 +134,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         systemPrompt: settings.systemPrompt,
         messages: c.messages.where((m) => m != assistant).toList(),
         apiKey: apiKey.key,
-        baseUrl: provider.baseUrl,
+        baseUrl: apiKey.baseUrl?.isNotEmpty == true ? apiKey.baseUrl! : provider.baseUrl,
         systemPromptEnabled: settings.systemPromptEnabled,
       ))) {
         if (!mounted) break;

@@ -39,7 +39,8 @@ class KeysNotifier extends AsyncNotifier<List<ApiKey>> {
         await setStatus(id, KeyStatus.error);
         return;
       }
-      final ok = await AdapterFactory.forProvider(p).testKey(key.key, p.baseUrl);
+      final url = key.baseUrl?.isNotEmpty == true ? key.baseUrl! : p.baseUrl;
+      final ok = await AdapterFactory.forProvider(p).testKey(key.key, url);
       await setStatus(id, ok ? KeyStatus.active : KeyStatus.error);
     } catch (_) {}
   }

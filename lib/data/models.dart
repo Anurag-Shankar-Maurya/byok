@@ -51,7 +51,15 @@ class ApiKey {
   final String key;
   final String? label;
   final KeyStatus status;
-  ApiKey({required this.id, required this.providerSlug, required this.key, this.label, this.status = KeyStatus.idle});
+  final String? baseUrl;
+  ApiKey({
+    required this.id,
+    required this.providerSlug,
+    required this.key,
+    this.label,
+    this.status = KeyStatus.idle,
+    this.baseUrl,
+  });
 
   String get masked {
     if (key.length < 8) return '••••';
@@ -60,8 +68,15 @@ class ApiKey {
 
   String get displayName => label?.isNotEmpty == true ? label! : providerSlug;
 
-  ApiKey copyWith({String? key, String? label, KeyStatus? status}) =>
-      ApiKey(id: id, providerSlug: providerSlug, key: key ?? this.key, label: label ?? this.label, status: status ?? this.status);
+  ApiKey copyWith({String? key, String? label, KeyStatus? status, String? baseUrl}) =>
+      ApiKey(
+        id: id,
+        providerSlug: providerSlug,
+        key: key ?? this.key,
+        label: label ?? this.label,
+        status: status ?? this.status,
+        baseUrl: baseUrl ?? this.baseUrl,
+      );
 }
 
 enum KeyStatus { idle, active, error }

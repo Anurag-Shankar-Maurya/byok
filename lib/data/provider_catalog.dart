@@ -12,6 +12,7 @@ class ProviderCatalog {
     final list = (j['data'] as List).map((e) => ChatProvider.fromJson(e as Map<String, dynamic>)).toList();
     // Add curated first-class providers if missing (marking as isFromAsset: false)
     final extras = [
+      _curated('custom', 'Custom', '', 'OpenAIAdapter'),
       _curated('openai', 'OpenAI', 'https://api.openai.com/v1', 'OpenAIAdapter'),
       _curated('anthropic', 'Anthropic', 'https://api.anthropic.com', 'AnthropicAdapter'),
       _curated('google-gemini', 'Google', 'https://generativelanguage.googleapis.com/v1beta', 'GeminiAdapter'),
@@ -19,7 +20,6 @@ class ProviderCatalog {
       _curated('mistral', 'Mistral', 'https://api.mistral.ai/v1', 'OpenAIAdapter'),
       _curated('groq', 'Groq', 'https://api.groq.com/openai/v1', 'OpenAIAdapter'),
       _curated('xai', 'xAI', 'https://api.x.ai/v1', 'OpenAIAdapter'),
-      _curated('custom', 'Custom', '', 'OpenAIAdapter'),
     ];
     final bySlug = {for (final p in list) p.slug: p};
     for (final e in extras) {
@@ -28,7 +28,7 @@ class ProviderCatalog {
     final merged = bySlug.values.toList()
       ..sort((a, b) {
         // featured first
-        final featured = ['openai', 'anthropic', 'qwen', 'mistral', 'google-gemini', 'groq', 'xai', 'custom'];
+        final featured = ['custom', 'openai', 'anthropic', 'qwen', 'mistral', 'google-gemini', 'groq', 'xai'];
         final ai = featured.indexOf(a.slug);
         final bi = featured.indexOf(b.slug);
         if (ai != -1 && bi != -1) return ai.compareTo(bi);
@@ -58,7 +58,7 @@ class ProviderCatalog {
   }
 
   List<ChatProvider> get featured =>
-      all.where((p) => ['openai', 'anthropic', 'qwen', 'mistral', 'google-gemini', 'groq', 'xai', 'custom'].contains(p.slug)).toList();
+      all.where((p) => ['custom', 'openai', 'anthropic', 'qwen', 'mistral', 'google-gemini', 'groq', 'xai'].contains(p.slug)).toList();
 }
 
 class DefaultModels {

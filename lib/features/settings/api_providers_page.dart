@@ -13,6 +13,7 @@ class ApiProvidersPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final keys = ref.watch(keysProvider).asData?.value ?? [];
     final catalog = ref.watch(providerCatalogProvider).asData?.value;
+    
     return Scaffold(
       backgroundColor: context.appColors.bg,
       body: SafeArea(
@@ -24,32 +25,103 @@ class ApiProvidersPage extends ConsumerWidget {
                 const ScreenHeader(title: 'API Providers'),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                     children: [
+                      // Premium Security & Privacy Banner
                       Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: context.appColors.infoBg, borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: context.appColors.accent.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: context.appColors.accent.withValues(alpha: 0.15)),
+                        ),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.lock_outline, size: 18, color: context.appColors.infoText),
-                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: context.appColors.accent.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: Icon(Icons.lock_outline, size: 20, color: context.appColors.accent),
+                            ),
+                            const SizedBox(width: 14),
                             Expanded(
-                              child: Text(
-                                'Keys are stored in your device keystore. They never leave this phone.',
-                                style: AppText.body(size: 13, color: context.appColors.infoText, h: 1.4),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Secure Device Keystore',
+                                    style: AppText.medium(size: 14, color: context.appColors.textPrimary),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Your keys never leave this phone. They are stored locally using hardware-backed encryption.',
+                                    style: AppText.body(size: 12, color: context.appColors.textMuted, h: 1.4),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 18),
-                      if (keys.isEmpty)
+                      const SizedBox(height: 24),
+                      
+                      if (keys.isEmpty) ...[
+                        const SizedBox(height: 40),
+                        // Aesthetic Empty State
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  color: context.appColors.accent.withValues(alpha: 0.04),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: context.appColors.accent.withValues(alpha: 0.08), width: 1.5),
+                                ),
+                                child: Icon(
+                                  Icons.vpn_key_outlined,
+                                  size: 56,
+                                  color: context.appColors.accent,
+                                ),
+                              ),
+                              const SizedBox(height: 24),
+                              Text(
+                                'Add your first provider',
+                                style: AppText.medium(size: 20, color: context.appColors.textPrimary),
+                              ),
+                              const SizedBox(height: 10),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 24),
+                                child: Text(
+                                  'BYOK works with your own API keys. Add a key from Google, OpenAI, Anthropic, or a custom local server to start chatting.',
+                                  textAlign: TextAlign.center,
+                                  style: AppText.body(size: 14, color: context.appColors.textPlaceholder, h: 1.5),
+                                ),
+                              ),
+                              const SizedBox(height: 32),
+                              SizedBox(
+                                width: 220,
+                                child: PrimaryPillButton(
+                                  label: 'Get Started',
+                                  icon: Icons.add,
+                                  onTap: () => context.push('/settings/keys/add'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ] else ...[
+                        Text(
+                          'CONFIGURED PROVIDERS',
+                          style: AppText.sectionLabel(color: context.appColors.textPlaceholder),
+                        ),
+                        const SizedBox(height: 12),
                         CardBox(
-                          padding: const EdgeInsets.all(20),
-                          child: Center(child: Text('No keys yet. Add one to get started.', style: AppText.muted())),
-                        )
-                      else
-                        CardBox(
+                          padding: EdgeInsets.zero,
                           child: Column(
                             children: [
                               for (var i = 0; i < keys.length; i++)
@@ -63,17 +135,19 @@ class ApiProvidersPage extends ConsumerWidget {
                             ],
                           ),
                         ),
+                      ],
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  child: PrimaryPillButton(
-                    label: 'Add a provider',
-                    icon: Icons.add,
-                    onTap: () => context.push('/settings/keys/add'),
+                if (keys.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+                    child: PrimaryPillButton(
+                      label: 'Add a provider',
+                      icon: Icons.add,
+                      onTap: () => context.push('/settings/keys/add'),
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -88,9 +162,9 @@ class ApiProvidersPage extends ConsumerWidget {
       builder: (_) => AlertDialog(
         backgroundColor: context.appColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text('Remove key?', style: AppText.medium(size: 17)),
+        title: Text('Remove provider?', style: AppText.medium(size: 18)),
         content: Text(
-          'This will also remove all models associated with this key.',
+          'This will also disable and delete all active models associated with this key.',
           style: AppText.body(size: 14, h: 1.4),
         ),
         actions: [
@@ -143,12 +217,13 @@ class _KeyRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         decoration: BoxDecoration(
-            border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter))),
+          border: last ? null : Border(bottom: BorderSide(color: context.appColors.dividerSofter)),
+        ),
         child: Row(
           children: [
-            ProviderDot(slug: apiKey.providerSlug, letter: providerName[0].toUpperCase()),
+            ProviderDot(slug: apiKey.providerSlug, letter: providerName.isNotEmpty ? providerName[0].toUpperCase() : '?', size: 40, radius: 11),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -166,13 +241,17 @@ class _KeyRow extends StatelessWidget {
                       _statusBadge(context, apiKey.status),
                     ],
                   ),
-                  const SizedBox(height: 2),
-                  if (hasLabel)
+                  const SizedBox(height: 4),
+                  if (hasLabel) ...[
                     Text(providerName,
-                        style: AppText.caption().copyWith(color: context.appColors.textPlaceholder)),
-                  Text(apiKey.masked,
-                      style: AppText.mono(size: 13, color: context.appColors.textPlaceholder),
-                      overflow: TextOverflow.ellipsis),
+                        style: AppText.caption(color: context.appColors.textPlaceholder)),
+                    const SizedBox(height: 2),
+                  ],
+                  Text(
+                    apiKey.masked,
+                    style: AppText.mono(size: 13, color: context.appColors.textPlaceholder),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ],
               ),
             ),
@@ -181,7 +260,8 @@ class _KeyRow extends StatelessWidget {
               onPressed: onDelete,
               tooltip: 'Remove',
             ),
-            Icon(Icons.chevron_right, color: context.appColors.textPlaceholder),
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right, size: 20, color: context.appColors.textPlaceholder),
           ],
         ),
       ),
@@ -190,9 +270,9 @@ class _KeyRow extends StatelessWidget {
 
   Widget _statusBadge(BuildContext context, KeyStatus s) {
     return switch (s) {
-      KeyStatus.active => StatusBadge(text: 'Active', bg: context.appColors.successBg, fg: context.appColors.success),
-      KeyStatus.error => StatusBadge(text: 'Invalid', bg: context.appColors.dangerBg, fg: context.appColors.danger),
-      KeyStatus.idle => StatusBadge(text: 'Idle', bg: context.appColors.bg, fg: context.appColors.textPlaceholder),
+      KeyStatus.active => StatusBadge(text: 'Active', bg: context.appColors.success.withValues(alpha: 0.08), fg: context.appColors.success),
+      KeyStatus.error => StatusBadge(text: 'Invalid', bg: context.appColors.danger.withValues(alpha: 0.08), fg: context.appColors.danger),
+      KeyStatus.idle => StatusBadge(text: 'Idle', bg: context.appColors.dividerSofter, fg: context.appColors.textPlaceholder),
     };
   }
 }

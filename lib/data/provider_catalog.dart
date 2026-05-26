@@ -47,7 +47,7 @@ class ProviderCatalog {
         baseUrl: url,
         adapterName: adapter,
         pricingStrategy: 'openai_chat_completions',
-        isFromAsset: false,
+        isFromAsset: slug == 'custom',
       );
 
   ChatProvider? bySlug(String slug) {

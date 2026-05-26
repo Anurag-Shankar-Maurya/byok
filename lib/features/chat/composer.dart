@@ -10,11 +10,15 @@ import 'attach_sheet.dart';
 class Composer extends ConsumerStatefulWidget {
   final TextEditingController controller;
   final Future<void> Function(String text, List<MessagePart> attachments) onSend;
+  final String? modelId;
+  final ValueChanged<AiModel>? onModelSelected;
   
   const Composer({
     super.key,
     required this.controller,
     required this.onSend,
+    this.modelId,
+    this.onModelSelected,
   });
 
   @override
@@ -71,11 +75,12 @@ class _ComposerState extends ConsumerState<Composer> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider).asData?.value;
 
-    AiModel? getDefaultModel() {
+    AiModel? getActiveModel() {
       if (settings == null || settings.models.isEmpty) return null;
-      if (settings.defaultModelId.isNotEmpty) {
+      final activeId = widget.modelId ?? settings.defaultModelId;
+      if (activeId.isNotEmpty) {
         final found = settings.models.firstWhere(
-          (m) => m.id == settings.defaultModelId,
+          (m) => m.id == activeId,
           orElse: () => settings.models.first,
         );
         return found;
@@ -83,7 +88,7 @@ class _ComposerState extends ConsumerState<Composer> {
       return settings.models.first;
     }
 
-    final defaultModel = getDefaultModel();
+    final defaultModel = getActiveModel();
     final hasModel = defaultModel != null;
     final hasAttachments = _activeAttachments.isNotEmpty;
 
@@ -130,7 +135,11 @@ class _ComposerState extends ConsumerState<Composer> {
                             ),
                           ),
                           InkWell(
-                            onTap: () => showModelPickerSheet(context),
+                            onTap: () => showModelPickerSheet(
+                              context,
+                              selectedModelId: widget.modelId,
+                              onModelSelected: widget.onModelSelected,
+                            ),
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

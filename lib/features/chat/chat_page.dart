@@ -273,6 +273,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   @override
   Widget build(BuildContext context) {
     ref.watch(keysProvider);
+    final settings = ref.watch(settingsProvider).asData?.value;
     final c = _chat();
     if (c == null) return const Scaffold(body: Center(child: Text('Chat not found')));
 
@@ -327,7 +328,19 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                       ],
                     ),
                   ),
-                  Composer(controller: _composer, onSend: _send),
+                  Composer(
+                    controller: _composer,
+                    onSend: _send,
+                    modelId: c.modelId,
+                    onModelSelected: (AiModel m) async {
+                      c.modelId = m.id;
+                      await ref.read(chatsProvider.notifier).upsert(c);
+                      if (settings != null) {
+                        final s = settings.copyWith(defaultModelId: m.id);
+                        await ref.read(settingsProvider.notifier).save(s);
+                      }
+                    },
+                  ),
                 ],
               ),
             ),
@@ -500,18 +513,21 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                   onTap: _streamReply,
                   child: _errBtn('↻ Retry'),
                 ),
-                InkWell(
-                  onTap: () => showModelPickerSheet(
-                    context,
-                    onModelSelected: (AiModel m) async {
-                      final chat = _chat();
-                      if (chat != null) {
-                        chat.modelId = m.id;
-                        await ref.read(chatsProvider.notifier).upsert(chat);
-                        _streamReply();
-                      }
-                    },
-                  ),
+                 InkWell(
+                  onTap: () {
+                    final chat = _chat();
+                    showModelPickerSheet(
+                      context,
+                      selectedModelId: chat?.modelId,
+                      onModelSelected: (AiModel m) async {
+                        if (chat != null) {
+                          chat.modelId = m.id;
+                          await ref.read(chatsProvider.notifier).upsert(chat);
+                          _streamReply();
+                        }
+                      },
+                    );
+                  },
                   child: _errBtn('Switch model'),
                 ),
               ],

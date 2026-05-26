@@ -6,18 +6,25 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 
-void showModelPickerSheet(BuildContext context, {ValueChanged<AiModel>? onModelSelected}) {
+void showModelPickerSheet(BuildContext context, {
+  String? selectedModelId,
+  ValueChanged<AiModel>? onModelSelected,
+}) {
   showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (_) => ModelPickerSheet(onModelSelected: onModelSelected),
+    builder: (_) => ModelPickerSheet(
+      selectedModelId: selectedModelId,
+      onModelSelected: onModelSelected,
+    ),
   );
 }
 
 class ModelPickerSheet extends ConsumerStatefulWidget {
+  final String? selectedModelId;
   final ValueChanged<AiModel>? onModelSelected;
-  const ModelPickerSheet({super.key, this.onModelSelected});
+  const ModelPickerSheet({super.key, this.selectedModelId, this.onModelSelected});
 
   @override
   ConsumerState<ModelPickerSheet> createState() => _ModelPickerSheetState();
@@ -51,6 +58,7 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
     final keys = ref.watch(keysProvider).asData?.value ?? [];
     if (settings == null) return const SizedBox.shrink();
 
+    final activeModelId = widget.selectedModelId ?? settings.defaultModelId;
     final enabled = settings.models.where((m) => m.enabled).toList();
     final grouped = _groupModels(enabled);
 
@@ -137,7 +145,7 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
                             for (final m in entry.value)
                               _ModelPickerRow(
                                 model: m,
-                                isSelected: m.id == settings.defaultModelId,
+                                isSelected: m.id == activeModelId,
                                 onTap: () async {
                                   if (widget.onModelSelected != null) {
                                     widget.onModelSelected!(m);

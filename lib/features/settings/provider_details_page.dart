@@ -35,7 +35,6 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
   bool _loadingModels = false;
   bool _modelsFetched = false;
   List<_SelectableModel> _fetchedModels = [];
-  bool _fuzzySearch = false;
 
   @override
   void initState() {
@@ -162,16 +161,14 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
   List<_SelectableModel> get _filteredModels {
     final q = _modelSearchCtrl.text.trim();
     if (q.isEmpty) return _fetchedModels;
-    if (_fuzzySearch) {
-      return _fetchedModels.where((m) => m.name.fuzzyMatch(q)).toList();
-    }
-    return _fetchedModels.where((m) => m.name.toLowerCase().contains(q.toLowerCase())).toList();
+    return _fetchedModels
+        .where((m) => m.name.fuzzyMatch(q) || m.id.fuzzyMatch(q))
+        .toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final catalog = ref.watch(providerCatalogProvider).asData?.value;
-    final canSave = _apiKey != null && _labelCtrl.text.isNotEmpty || _apiKey != null;
 
     if (_loadingKey) {
       return Scaffold(
@@ -187,7 +184,8 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
       );
     }
 
-    final providerName = catalog.bySlug(_apiKey!.providerSlug)?.displayName ?? _apiKey!.providerSlug;
+    final p = catalog.bySlug(_apiKey!.providerSlug);
+    final providerName = p?.displayName ?? _apiKey!.providerSlug;
 
     return Scaffold(
       backgroundColor: context.appColors.bg,
@@ -202,16 +200,18 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
                   child: ListView(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                     children: [
+                      if (p != null) ...[
+                        _buildProviderHeader(p),
+                        const SizedBox(height: 24),
+                      ],
                       _sectionLabel('API Key'),
                       const SizedBox(height: 8),
                       _keyDisplay(),
                       const SizedBox(height: 24),
                       _sectionLabel('Label (optional)'),
                       const SizedBox(height: 8),
-                      _labelField(),
+                      _buildLabelField(),
                       const SizedBox(height: 24),
-                      _sectionLabel('Models'),
-                      const SizedBox(height: 8),
                       if (_loadingModels) ...[
                         Row(children: [
                           const SizedBox(
@@ -227,18 +227,47 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
                     ],
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                  child: PrimaryPillButton(
-                    label: 'Save',
-                    height: 52,
-                    onTap: canSave ? () => _save(catalog) : null,
-                  ),
-                ),
+                _buildSaveButton(catalog),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildProviderHeader(ChatProvider p) {
+    final hasCustomUrl = _apiKey?.baseUrl?.isNotEmpty == true;
+    final displayUrl = hasCustomUrl ? _apiKey!.baseUrl! : p.baseUrl;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: context.appColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.appColors.dividerSoft),
+      ),
+      child: Row(
+        children: [
+          ProviderDot(slug: p.slug, letter: p.letter, size: 48, radius: 14),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(p.displayName, style: AppText.medium(size: 18)),
+                if (displayUrl.isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    displayUrl,
+                    style: AppText.mono(size: 12, color: context.appColors.textPlaceholder),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -300,10 +329,6 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
                 style: AppText.sectionLabel(color: context.appColors.textPlaceholder),
               ),
             ),
-            Text(
-              '$selectedCount / ${_fetchedModels.length} selected',
-              style: AppText.caption(color: context.appColors.textPlaceholder),
-            ),
           ],
         ),
         const SizedBox(height: 12),
@@ -319,29 +344,32 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
                   }
                 });
               },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: context.appColors.surface,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: context.appColors.dividerSoft),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 200),
+                    transitionBuilder: (child, animation) =>
+                        ScaleTransition(scale: animation, child: child),
+                    child: Icon(
                       filteredAllSelected ? Icons.check_box : Icons.check_box_outline_blank,
+                      key: ValueKey(filteredAllSelected),
                       size: 18,
                       color: filteredAllSelected ? context.appColors.accent : context.appColors.textPlaceholder,
                     ),
-                    const SizedBox(width: 8),
-                    Text(
-                      filteredAllSelected ? 'Deselect all' : 'Select all',
-                      style: AppText.medium(size: 13, color: context.appColors.textPrimary),
-                    ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    filteredAllSelected ? 'Deselect all' : 'Select all',
+                    style: AppText.medium(size: 13, color: context.appColors.accent),
+                  ),
+                ],
               ),
+            ),
+            const Spacer(),
+            Text(
+              '$selectedCount / ${_fetchedModels.length} selected',
+              style: AppText.caption(color: context.appColors.textPlaceholder),
             ),
           ],
         ),
@@ -371,50 +399,58 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
   }
 
   Widget _modelSearchBar() {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: context.appColors.surface,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: context.appColors.dividerSoft),
-            ),
-            child: Row(
-              children: [
-                const SizedBox(width: 14),
-                Icon(Icons.search, size: 20, color: context.appColors.textPlaceholder),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _modelSearchCtrl,
-                    style: AppText.body(size: 15),
-                    decoration: InputDecoration(
-                      hintText: 'Search models...',
-                      hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
-                      border: InputBorder.none,
-                      isCollapsed: true,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    onChanged: (_) => setState(() {}),
-                  ),
-                ),
-                if (_modelSearchCtrl.text.isNotEmpty)
-                  IconButton(
-                    icon: Icon(Icons.close, size: 18, color: context.appColors.textPlaceholder),
-                    onPressed: () => setState(() => _modelSearchCtrl.clear()),
-                  ),
-              ],
+    final matchCount = _filteredModels.length;
+    final totalCount = _fetchedModels.length;
+    final showCount = _modelSearchCtrl.text.isNotEmpty;
+
+    return Container(
+      height: 48,
+      decoration: BoxDecoration(
+        color: context.appColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: context.appColors.dividerSoft),
+      ),
+      child: Row(
+        children: [
+          const SizedBox(width: 14),
+          Icon(Icons.search, size: 20, color: context.appColors.textPlaceholder),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _modelSearchCtrl,
+              style: AppText.body(size: 15),
+              decoration: InputDecoration(
+                hintText: 'Search models...',
+                hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                border: InputBorder.none,
+                isCollapsed: true,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              onChanged: (_) => setState(() {}),
             ),
           ),
-        ),
-        const SizedBox(width: 12),
-        _FuzzyToggle(
-          active: _fuzzySearch,
-          onTap: () => setState(() => _fuzzySearch = !_fuzzySearch),
-        ),
-      ],
+          if (showCount)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: context.appColors.accent.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  '$matchCount/$totalCount',
+                  style: AppText.medium(size: 11, color: context.appColors.accent),
+                ),
+              ),
+            ),
+          if (_modelSearchCtrl.text.isNotEmpty)
+            IconButton(
+              icon: Icon(Icons.close, size: 18, color: context.appColors.textPlaceholder),
+              onPressed: () => setState(() => _modelSearchCtrl.clear()),
+            ),
+        ],
+      ),
     );
   }
 
@@ -422,7 +458,7 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
       style: AppText.medium(size: 13, color: context.appColors.textPlaceholder)
           .copyWith(letterSpacing: 0.78));
 
-  Widget _labelField() {
+  Widget _buildLabelField() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
@@ -438,6 +474,31 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
           border: InputBorder.none,
           isCollapsed: true,
           contentPadding: EdgeInsets.symmetric(vertical: 14),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSaveButton(ProviderCatalog cat) {
+    final showSaveButton = _fetchedModels.any((m) => m.selected);
+    if (!showSaveButton) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: GestureDetector(
+        onTap: () => _save(cat),
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            color: context.appColors.accent,
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: _keyValid == true
+                ? context.appColors.accentGlow
+                : null,
+          ),
+          alignment: Alignment.center,
+          child: Text('Save',
+              style: AppText.medium(size: 17, color: Colors.white)),
         ),
       ),
     );
@@ -461,10 +522,18 @@ class _ModelCheckRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              model.selected ? Icons.check_box_outlined : Icons.check_box_outline_blank,
-              size: 20,
-              color: model.selected ? context.appColors.accent : context.appColors.textPlaceholder,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: Icon(
+                model.selected ? Icons.check_box_outlined : Icons.check_box_outline_blank,
+                key: ValueKey(model.selected),
+                size: 20,
+                color: model.selected
+                    ? context.appColors.accent
+                    : context.appColors.textPlaceholder,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -472,42 +541,15 @@ class _ModelCheckRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(model.name, style: AppText.medium(size: 14)),
-                  Text(model.id, style: AppText.mono(size: 11).copyWith(color: context.appColors.textPlaceholder)),
+                  Text(
+                    model.id,
+                    style: AppText.mono(size: 11)
+                        .copyWith(color: context.appColors.textPlaceholder),
+                  ),
                 ],
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FuzzyToggle extends StatelessWidget {
-  final bool active;
-  final VoidCallback onTap;
-  const _FuzzyToggle({required this.active, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: active ? context.appColors.accent.withValues(alpha: 0.15) : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: active ? context.appColors.accent : context.appColors.dividerSoft,
-          ),
-        ),
-        child: Text(
-          'fuzzy',
-          style: AppText.medium(
-            size: 11,
-            color: active ? context.appColors.accent : context.appColors.textPlaceholder,
-          ),
         ),
       ),
     );

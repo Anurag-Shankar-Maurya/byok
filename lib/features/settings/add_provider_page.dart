@@ -131,13 +131,15 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     final keyId = _keyId ?? _generateId();
     _keyId = keyId;
     final status = _keyValid == true ? KeyStatus.active : KeyStatus.idle;
-    await ref.read(keysProvider.notifier).save(ApiKey(
+    final keysNotifier = ref.read(keysProvider.notifier);
+    await keysNotifier.save(ApiKey(
           id: keyId,
           providerSlug: _slug!,
           key: _keyCtrl.text.trim(),
           label: _labelCtrl.text.trim().isEmpty ? null : _labelCtrl.text.trim(),
           status: status,
         ));
+    if (!mounted) return;
     if (_fetchedModels.isNotEmpty) {
       final settings = ref.read(settingsProvider).asData?.value;
       if (settings != null) {
@@ -147,7 +149,8 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
             .toList();
         final existing = settings.models.where((m) => m.keyId != keyId).toList();
         final newDefault = selected.isNotEmpty && settings.defaultModelId.isEmpty ? selected.first.id : settings.defaultModelId;
-        await ref.read(settingsProvider.notifier).save(settings.copyWith(models: [...existing, ...selected], defaultModelId: newDefault));
+        final settingsNotifier = ref.read(settingsProvider.notifier);
+        await settingsNotifier.save(settings.copyWith(models: [...existing, ...selected], defaultModelId: newDefault));
       }
     }
     if (!mounted) return;

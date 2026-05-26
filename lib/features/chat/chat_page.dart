@@ -79,7 +79,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       ...attachments,
     ];
     c.messages.add(Message(id: const Uuid().v4(), role: MessageRole.user, parts: parts));
-    await ref.read(chatsProvider.notifier).upsert(c);
+    final chatsNotifier = ref.read(chatsProvider.notifier);
+    await chatsNotifier.upsert(c);
+    if (!mounted) return;
     FocusManager.instance.primaryFocus?.unfocus();
     _applyScrollRule();
     await _streamReply();
@@ -89,9 +91,17 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final c = _chat();
     if (c == null) return;
 
-    final settings = await ref.read(settingsProvider.future);
-    final keys = await ref.read(keysProvider.future);
-    final catalog = await ref.read(providerCatalogProvider.future);
+    final chatsNotifier = ref.read(chatsProvider.notifier);
+    final settingsFuture = ref.read(settingsProvider.future);
+    final keysFuture = ref.read(keysProvider.future);
+    final catalogFuture = ref.read(providerCatalogProvider.future);
+
+    final settings = await settingsFuture;
+    if (!mounted) return;
+    final keys = await keysFuture;
+    if (!mounted) return;
+    final catalog = await catalogFuture;
+    if (!mounted) return;
 
     final keyId = c.modelId.split(':').first;
     final apiKey = keys.firstWhere((k) => k.id == keyId,
@@ -104,7 +114,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         role: MessageRole.error,
         parts: [TextPart('No API key found for this model. Add or re-add the provider in Settings.')],
       ));
-      await ref.read(chatsProvider.notifier).upsert(c);
+      await chatsNotifier.upsert(c);
       return;
     }
 
@@ -112,12 +122,13 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     final assistant = Message(id: const Uuid().v4(), role: MessageRole.assistant, parts: [TextPart('')]);
     c.messages.add(assistant);
     setState(() => _streaming = true);
-    await ref.read(chatsProvider.notifier).upsert(c);
+    await chatsNotifier.upsert(c);
 
     String rawStreamBuffer = '';
     bool nativeThinkingOpen = false;
 
     try {
+      if (!mounted) return;
       await for (final chunk in adapter.stream(ChatRequest(
         modelId: c.modelId,
         systemPrompt: settings.systemPrompt,
@@ -126,6 +137,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
         baseUrl: provider.baseUrl,
         systemPromptEnabled: settings.systemPromptEnabled,
       ))) {
+        if (!mounted) break;
         if (chunk.errorMessage != null && chunk.statusCode == 429) {
           c.messages.removeLast();
           c.messages.add(Message(
@@ -133,7 +145,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             role: MessageRole.error,
             parts: [TextPart('Rate limit hit\n${provider.displayName} returned 429 too_many_requests. Try again in a moment, or switch model.')],
           ));
-          await ref.read(chatsProvider.notifier).upsert(c);
+          await chatsNotifier.upsert(c);
           break;
         } else if (chunk.errorMessage != null) {
           c.messages.removeLast();
@@ -142,7 +154,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             role: MessageRole.error,
             parts: [TextPart('${provider.displayName} error: ${chunk.errorMessage}')],
           ));
-          await ref.read(chatsProvider.notifier).upsert(c);
+          await chatsNotifier.upsert(c);
           break;
         }
         if (chunk.thinkingText != null) {
@@ -168,7 +180,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
         if (chunk.thinkingText != null || chunk.deltaText != null || chunk.done) {
           assistant.parts = _parseStreamToParts(rawStreamBuffer, assistant.parts, assistant.createdAt, isStreaming: !chunk.done);
-          await ref.read(chatsProvider.notifier).upsert(c);
+          await chatsNotifier.upsert(c);
           if (mounted) setState(() {});
         }
         if (chunk.done) break;
@@ -180,7 +192,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       (assistant.parts.last as TextPart).text += '\n[error: $e]';
     }
     if (mounted) setState(() => _streaming = false);
-    await ref.read(chatsProvider.notifier).upsert(c);
+    await chatsNotifier.upsert(c);
   }
 
   Future<void> _applyScrollRule({bool animate = true}) async {

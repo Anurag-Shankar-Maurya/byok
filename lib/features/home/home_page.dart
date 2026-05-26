@@ -24,22 +24,29 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   Future<void> _send(String text, [List<MessagePart> attachments = const []]) async {
-    final settings = await ref.read(settingsProvider.future);
+    final settingsFuture = ref.read(settingsProvider.future);
+    final keysFuture = ref.read(keysProvider.future);
+    final chatsNotifier = ref.read(chatsProvider.notifier);
+
+    final settings = await settingsFuture;
+    if (!mounted) return;
     final modelId = settings.defaultModelId;
     final keyId = modelId.split(':').first;
-    final keys = await ref.read(keysProvider.future);
+    final keys = await keysFuture;
+    if (!mounted) return;
     final hasKey = keys.any((k) => k.id == keyId);
     if (!hasKey) {
       _showNoKey(keyId);
       return;
     }
-    final chat = await ref.read(chatsProvider.notifier).create(modelId, title: text.length > 30 ? '${text.substring(0, 30)}…' : text);
+    final chat = await chatsNotifier.create(modelId, title: text.length > 30 ? '${text.substring(0, 30)}…' : text);
+    if (!mounted) return;
     final parts = [
       if (text.isNotEmpty) TextPart(text),
       ...attachments,
     ];
     chat.messages.add(Message(id: UniqueKey().toString(), role: MessageRole.user, parts: parts));
-    await ref.read(chatsProvider.notifier).upsert(chat);
+    await chatsNotifier.upsert(chat);
     if (!mounted) return;
     context.push('/chat/${chat.id}?send=1');
   }

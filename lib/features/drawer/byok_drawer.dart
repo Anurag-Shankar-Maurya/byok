@@ -439,6 +439,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
   }
 
   Future<void> _renameDialog(Chat c) async {
+    final chatsNotifier = ref.read(chatsProvider.notifier);
     final ctrl = TextEditingController(text: c.title);
     final result = await showDialog<String>(
       context: context,
@@ -468,11 +469,12 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       ),
     );
     if (result != null && result.isNotEmpty) {
-      await ref.read(chatsProvider.notifier).rename(c.id, result);
+      await chatsNotifier.rename(c.id, result);
     }
   }
 
   Future<void> _deleteConfirm(Chat c) async {
+    final chatsNotifier = ref.read(chatsProvider.notifier);
     final ok = await showDialog<bool>(
       context: context,
       builder: (_) => Dialog(
@@ -526,7 +528,7 @@ class _ByokDrawerState extends ConsumerState<ByokDrawer> {
       ),
     );
     if (ok == true) {
-      await ref.read(chatsProvider.notifier).delete(c.id);
+      await chatsNotifier.delete(c.id);
     }
   }
 

@@ -143,7 +143,8 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
                                     widget.onModelSelected!(m);
                                   } else {
                                     final s = settings.copyWith(defaultModelId: m.id);
-                                    await ref.read(settingsProvider.notifier).save(s);
+                                    final settingsNotifier = ref.read(settingsProvider.notifier);
+                                    await settingsNotifier.save(s);
                                   }
                                   if (context.mounted) Navigator.of(context).pop();
                                 },

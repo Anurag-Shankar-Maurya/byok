@@ -100,16 +100,18 @@ class ApiProvidersPage extends ConsumerWidget {
           ),
           TextButton(
             onPressed: () async {
-              Navigator.pop(context);
-              await ref.read(keysProvider.notifier).delete(key.id);
+              final keysNotifier = ref.read(keysProvider.notifier);
+              final settingsNotifier = ref.read(settingsProvider.notifier);
               final settings = ref.read(settingsProvider).asData?.value;
+              Navigator.pop(context);
+              await keysNotifier.delete(key.id);
               if (settings != null) {
                 final updatedModels = settings.models.where((m) => m.keyId != key.id).toList();
                 final newDefault = updatedModels.isNotEmpty ? updatedModels.first.id : '';
                 final updatedDefault = updatedModels.any((m) => m.id == settings.defaultModelId)
                     ? settings.defaultModelId
                     : newDefault;
-                await ref.read(settingsProvider.notifier).save(
+                await settingsNotifier.save(
                     settings.copyWith(models: updatedModels, defaultModelId: updatedDefault));
               }
             },

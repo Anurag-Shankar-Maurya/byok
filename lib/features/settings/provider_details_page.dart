@@ -81,6 +81,20 @@ class _ProviderDetailsPageState extends ConsumerState<ProviderDetailsPage> {
     final models = await AdapterFactory.forProvider(p).fetchModels(key.key, p.baseUrl);
     if (!mounted) return;
 
+    if (models.isEmpty && _fetchedModels.isNotEmpty) {
+      setState(() {
+        _loadingModels = false;
+        _modelsFetched = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not refresh models list. Using offline cached models.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     final settings = ref.read(settingsProvider).asData?.value;
     final enabledModelIds = settings?.models
         .where((m) => m.keyId == key.id)

@@ -117,6 +117,33 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
     setState(() => _loadingModels = true);
     final models = await AdapterFactory.forProvider(p).fetchModels(_keyCtrl.text.trim(), p.baseUrl);
     if (!mounted) return;
+
+    if (models.isEmpty && _fetchedModels.isNotEmpty) {
+      setState(() {
+        _loadingModels = false;
+        _modelsFetched = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not fetch models. Using offline cached models.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    } else if (models.isEmpty) {
+      setState(() {
+        _loadingModels = false;
+        _modelsFetched = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not fetch models. Please check your internet connection.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _loadingModels = false;
       _modelsFetched = true;
@@ -390,7 +417,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
           .copyWith(letterSpacing: 0.78));
 
   Widget _providerGrid(ProviderCatalog cat) {
-    final featured = cat.featured;
+    final featured = cat.featured.where((p) => p.isFromAsset).toList();
     final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return Column(
       children: [
@@ -411,7 +438,7 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage> {
         ),
         const SizedBox(height: 16),
         SecondaryPillButton(
-          label: 'More providers (${cat.all.length})',
+          label: 'More providers (${cat.all.where((p) => p.isFromAsset).length})',
           icon: Icons.expand_more,
           height: 48,
           onTap: () async {
@@ -648,7 +675,7 @@ class _AllProvidersSheetState extends State<_AllProvidersSheet> {
   @override
   Widget build(BuildContext context) {
     final items = widget.catalog.all
-        .where((p) => p.displayName.toLowerCase().contains(_q.text.toLowerCase()))
+        .where((p) => p.isFromAsset && p.displayName.toLowerCase().contains(_q.text.toLowerCase()))
         .toList();
     return DraggableScrollableSheet(
       initialChildSize: 0.7,

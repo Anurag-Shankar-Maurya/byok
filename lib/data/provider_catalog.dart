@@ -10,7 +10,7 @@ class ProviderCatalog {
     final raw = await rootBundle.loadString('assets/providers.json');
     final j = jsonDecode(raw) as Map<String, dynamic>;
     final list = (j['data'] as List).map((e) => ChatProvider.fromJson(e as Map<String, dynamic>)).toList();
-    // Add curated first-class providers if missing
+    // Add curated first-class providers if missing (marking as isFromAsset: false)
     final extras = [
       _curated('openai', 'OpenAI', 'https://api.openai.com/v1', 'OpenAIAdapter'),
       _curated('anthropic', 'Anthropic', 'https://api.anthropic.com', 'AnthropicAdapter'),
@@ -40,7 +40,15 @@ class ProviderCatalog {
   }
 
   static ChatProvider _curated(String slug, String name, String url, String adapter) =>
-      ChatProvider(slug: slug, name: name, displayName: name, baseUrl: url, adapterName: adapter, pricingStrategy: 'openai_chat_completions');
+      ChatProvider(
+        slug: slug,
+        name: name,
+        displayName: name,
+        baseUrl: url,
+        adapterName: adapter,
+        pricingStrategy: 'openai_chat_completions',
+        isFromAsset: false,
+      );
 
   ChatProvider? bySlug(String slug) {
     for (final p in all) {

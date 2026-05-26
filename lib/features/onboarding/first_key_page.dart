@@ -57,7 +57,7 @@ class _FirstKeyPageState extends ConsumerState<FirstKeyPage> {
                           'mistral': 'Efficient and powerful models',
                           'custom': 'Any OpenAI-compatible endpoint',
                         };
-                        final featured = cat.featured;
+                        final featured = cat.featured.where((p) => p.isFromAsset).toList();
                         return ListView.separated(
                           itemCount: featured.length,
                           separatorBuilder: (_, _) => const SizedBox(height: 10),

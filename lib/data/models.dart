@@ -7,6 +7,7 @@ class ChatProvider {
   final String pricingStrategy;
   final List<String> ignoredModels;
   final String? iconUrl;
+  final bool isFromAsset;
 
   ChatProvider({
     required this.slug,
@@ -17,6 +18,7 @@ class ChatProvider {
     required this.pricingStrategy,
     this.ignoredModels = const [],
     this.iconUrl,
+    this.isFromAsset = true,
   });
 
   factory ChatProvider.fromJson(Map<String, dynamic> j) {
@@ -33,6 +35,7 @@ class ChatProvider {
       pricingStrategy: (j['pricingStrategy'] ?? 'openai_chat_completions') as String,
       ignoredModels: ((j['ignoredProviderModels'] as List?) ?? []).cast<String>(),
       iconUrl: rawIconUrl,
+      isFromAsset: true,
     );
   }
 

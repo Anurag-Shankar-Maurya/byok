@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/tokens.dart';
+import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 import 'model_picker_sheet.dart';
@@ -150,8 +151,19 @@ class _ComposerState extends ConsumerState<Composer> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
+                                  if (defaultModel != null) ...[
+                                    ProviderDot(
+                                      slug: defaultModel.providerSlug,
+                                      letter: defaultModel.providerSlug.isNotEmpty
+                                          ? defaultModel.providerSlug[0].toUpperCase()
+                                          : '?',
+                                      size: 16,
+                                      radius: 4,
+                                    ),
+                                    const SizedBox(width: 8),
+                                  ],
                                   SizedBox(
-                                    width: 120,
+                                    width: 100,
                                     child: Text(
                                       defaultModel?.name ?? 'No model selected',
                                       style: AppText.medium(size: 13, color: context.appColors.textMuted),

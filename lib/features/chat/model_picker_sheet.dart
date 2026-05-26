@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
+import '../../core/utils.dart';
 import '../../data/models.dart';
 import '../../state/providers.dart';
 
@@ -40,10 +41,10 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
   }
 
   Map<String, List<AiModel>> _groupModels(List<AiModel> models) {
-    final query = _searchCtrl.text.trim().toLowerCase();
+    final query = _searchCtrl.text.trim();
     final filtered = query.isEmpty
         ? models
-        : models.where((m) => m.name.toLowerCase().contains(query) || m.id.toLowerCase().contains(query)).toList();
+        : models.where((m) => m.name.fuzzyMatch(query) || m.id.fuzzyMatch(query)).toList();
 
     final map = <String, List<AiModel>>{};
     for (final m in filtered) {
@@ -61,6 +62,9 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
     final activeModelId = widget.selectedModelId ?? settings.defaultModelId;
     final enabled = settings.models.where((m) => m.enabled).toList();
     final grouped = _groupModels(enabled);
+    final matchCount = grouped.values.fold<int>(0, (sum, list) => sum + list.length);
+    final totalCount = enabled.length;
+    final showCount = _searchCtrl.text.isNotEmpty;
 
     return DraggableScrollableSheet(
       initialChildSize: 0.6,
@@ -94,34 +98,117 @@ class _ModelPickerSheetState extends ConsumerState<ModelPickerSheet> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: Container(
-                height: 44,
+                height: 48,
                 decoration: BoxDecoration(
                   color: context.appColors.bg,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: context.appColors.dividerSoft),
                 ),
-                child: TextField(
-                  controller: _searchCtrl,
-                  style: AppText.body(size: 15),
-                  decoration: InputDecoration(
-                    hintText: 'Search models...',
-                    hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
-                    prefixIcon: Icon(Icons.search, size: 18, color: context.appColors.textPlaceholder),
-                    border: InputBorder.none,
-                    isCollapsed: true,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  onChanged: (_) => setState(() {}),
+                child: Row(
+                  children: [
+                    const SizedBox(width: 14),
+                    Icon(Icons.search, size: 20, color: context.appColors.textPlaceholder),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: _searchCtrl,
+                        style: AppText.body(size: 15),
+                        decoration: InputDecoration(
+                          hintText: 'Search models...',
+                          hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                          border: InputBorder.none,
+                          isCollapsed: true,
+                          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                        ),
+                        onChanged: (_) => setState(() {}),
+                      ),
+                    ),
+                    if (showCount)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 4),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: context.appColors.accent.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            '$matchCount/$totalCount',
+                            style: AppText.medium(size: 11, color: context.appColors.accent),
+                          ),
+                        ),
+                      ),
+                    if (_searchCtrl.text.isNotEmpty)
+                      IconButton(
+                        icon: Icon(Icons.close, size: 18, color: context.appColors.textPlaceholder),
+                        onPressed: () => setState(() => _searchCtrl.clear()),
+                      ),
+                  ],
                 ),
               ),
             ),
             Expanded(
-              child: grouped.isEmpty
+              child: enabled.isEmpty
                   ? Center(
                       child: Padding(
-                        padding: const EdgeInsets.only(bottom: 60),
-                        child: Text('No models match', style: AppText.caption()),
+                        padding: const EdgeInsets.symmetric(horizontal: 32.0),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: context.appColors.accent.withValues(alpha: 0.05),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                keys.isEmpty ? Icons.vpn_key_outlined : Icons.toggle_off_outlined,
+                                size: 48,
+                                color: context.appColors.accent,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              keys.isEmpty ? 'No Providers Added' : 'No Models Enabled',
+                              style: AppText.medium(size: 18),
+                            ),
+                            const SizedBox(height: 8),
+                            Text(
+                              keys.isEmpty
+                                  ? 'Add a provider with your API key to start chatting.'
+                                  : 'All models are currently disabled. Please enable models in settings.',
+                              textAlign: TextAlign.center,
+                              style: AppText.body(size: 14, color: context.appColors.textPlaceholder),
+                            ),
+                            const SizedBox(height: 24),
+                            PrimaryPillButton(
+                              label: keys.isEmpty ? 'Add Provider' : 'Configure Models',
+                              icon: keys.isEmpty ? Icons.add : Icons.settings_outlined,
+                              height: 48,
+                              onTap: () {
+                                Navigator.of(context).pop();
+                                if (keys.isEmpty) {
+                                  context.push('/settings/keys/add');
+                                } else {
+                                  context.push('/settings/models');
+                                }
+                              },
+                            ),
+                          ],
+                        ),
                       ),
                     )
+                  : grouped.isEmpty
+                      ? Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search_off, size: 48, color: context.appColors.textPlaceholder),
+                              const SizedBox(height: 12),
+                              Text('No models match your search', style: AppText.body(color: context.appColors.textPlaceholder)),
+                            ],
+                          ),
+                        )
                   : ListView.builder(
                       controller: scrollController,
                       padding: const EdgeInsets.fromLTRB(0, 0, 0, 32),
@@ -189,6 +276,9 @@ class _ModelPickerRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected ? context.appColors.accent.withValues(alpha: 0.08) : Colors.transparent,
+          border: isSelected
+              ? Border(left: BorderSide(color: context.appColors.accent, width: 3.5))
+              : null,
         ),
         child: Row(
           children: [
@@ -228,8 +318,17 @@ class _ModelPickerRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (isSelected)
-              Icon(Icons.check_circle, size: 24, color: context.appColors.accent),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: isSelected
+                  ? Icon(Icons.check_circle,
+                      key: const ValueKey('checked'),
+                      size: 24,
+                      color: context.appColors.accent)
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
       ),

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
+import '../../state/providers.dart';
 
-class WelcomePage extends StatelessWidget {
+class WelcomePage extends ConsumerWidget {
   const WelcomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     return Scaffold(
       backgroundColor: context.appColors.bg,
@@ -31,7 +33,13 @@ class WelcomePage extends StatelessWidget {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () => context.go('/home'),
+                          onPressed: () async {
+                            final settings = await ref.read(settingsProvider.future);
+                            await ref.read(settingsProvider.notifier).save(settings.copyWith(onboarded: true));
+                            if (context.mounted) {
+                              context.go('/home');
+                            }
+                          },
                           child: Text('Skip', style: AppText.body(size: 15, color: context.appColors.textPlaceholder)),
                         ),
                       ),

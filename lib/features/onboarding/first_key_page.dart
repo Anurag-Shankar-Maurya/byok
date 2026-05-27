@@ -108,7 +108,13 @@ class _FirstKeyPageState extends ConsumerState<FirstKeyPage> {
                   const SizedBox(height: 12),
                   Center(
                     child: TextButton(
-                      onPressed: () => context.go('/home'),
+                      onPressed: () async {
+                        final settings = await ref.read(settingsProvider.future);
+                        await ref.read(settingsProvider.notifier).save(settings.copyWith(onboarded: true));
+                        if (context.mounted) {
+                          context.go('/home');
+                        }
+                      },
                       child: Text("I'll do this later",
                           style: AppText.medium(size: 14, color: context.appColors.accent)),
                     ),

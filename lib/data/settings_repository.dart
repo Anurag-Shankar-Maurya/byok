@@ -28,6 +28,7 @@ class AppSettings {
   final String systemPrompt;
   final bool systemPromptEnabled;
   final List<CustomPrompt> customPrompts;
+  final bool onboarded;
 
   const AppSettings({
     this.themeMode = ThemeMode.light,
@@ -38,6 +39,7 @@ class AppSettings {
     this.systemPrompt = '',
     this.systemPromptEnabled = false,
     this.customPrompts = const [],
+    this.onboarded = false,
   });
 
   AppSettings copyWith({
@@ -49,6 +51,7 @@ class AppSettings {
     String? systemPrompt,
     bool? systemPromptEnabled,
     List<CustomPrompt>? customPrompts,
+    bool? onboarded,
   }) =>
       AppSettings(
         themeMode: themeMode ?? this.themeMode,
@@ -59,6 +62,7 @@ class AppSettings {
         systemPrompt: systemPrompt ?? this.systemPrompt,
         systemPromptEnabled: systemPromptEnabled ?? this.systemPromptEnabled,
         customPrompts: customPrompts ?? this.customPrompts,
+        onboarded: onboarded ?? this.onboarded,
       );
 }
 
@@ -81,6 +85,7 @@ class SettingsRepository {
       systemPrompt: j['systemPrompt'] ?? const AppSettings().systemPrompt,
       systemPromptEnabled: j['systemPromptEnabled'] ?? false,
       customPrompts: (j['customPrompts'] as List?)?.map((e) => CustomPrompt.fromJson(e as Map<String, dynamic>)).toList() ?? [],
+      onboarded: j['onboarded'] ?? false,
     );
   }
 
@@ -97,6 +102,7 @@ class SettingsRepository {
         'systemPromptEnabled': s.systemPromptEnabled,
         'models': s.models.map((m) => m.toJson()).toList(),
         'customPrompts': s.customPrompts.map((m) => m.toJson()).toList(),
+        'onboarded': s.onboarded,
       }),
     );
   }

@@ -21,12 +21,13 @@ class _SplashPageState extends ConsumerState<SplashPage> {
   Future<void> _decide() async {
     final start = DateTime.now();
     final keyRepo = ref.read(keyRepoProvider);
+    final settings = await ref.read(settingsProvider.future);
     final has = await keyRepo.hasAny();
     final elapsed = DateTime.now().difference(start);
     final wait = const Duration(milliseconds: 1200) - elapsed;
     if (wait > Duration.zero) await Future.delayed(wait);
     if (!mounted) return;
-    context.go(has ? '/home' : '/welcome');
+    context.go((has || settings.onboarded) ? '/home' : '/welcome');
   }
 
   @override

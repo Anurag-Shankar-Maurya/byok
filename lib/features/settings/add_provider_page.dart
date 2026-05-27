@@ -212,18 +212,20 @@ class _AddProviderPageState extends ConsumerState<AddProviderPage>
           baseUrl: _slug == 'custom' ? _baseUrlCtrl.text.trim() : null,
         ));
     if (!mounted) return;
-    if (_fetchedModels.isNotEmpty) {
-      final settings = ref.read(settingsProvider).asData?.value;
-      if (settings != null) {
-        final selected = _fetchedModels
-            .where((m) => m.selected)
-            .map((m) => AiModel(id: '$keyId:${m.id}', name: m.name, keyId: keyId, providerSlug: _slug!, enabled: true))
-            .toList();
-        final existing = settings.models.where((m) => m.keyId != keyId).toList();
-        final newDefault = selected.isNotEmpty && settings.defaultModelId.isEmpty ? selected.first.id : settings.defaultModelId;
-        final settingsNotifier = ref.read(settingsProvider.notifier);
-        await settingsNotifier.save(settings.copyWith(models: [...existing, ...selected], defaultModelId: newDefault));
-      }
+    final settings = ref.read(settingsProvider).asData?.value;
+    if (settings != null) {
+      final selected = _fetchedModels
+          .where((m) => m.selected)
+          .map((m) => AiModel(id: '$keyId:${m.id}', name: m.name, keyId: keyId, providerSlug: _slug!, enabled: true))
+          .toList();
+      final existing = settings.models.where((m) => m.keyId != keyId).toList();
+      final newDefault = selected.isNotEmpty && settings.defaultModelId.isEmpty ? selected.first.id : settings.defaultModelId;
+      final settingsNotifier = ref.read(settingsProvider.notifier);
+      await settingsNotifier.save(settings.copyWith(
+        models: _fetchedModels.isNotEmpty ? [...existing, ...selected] : null,
+        defaultModelId: _fetchedModels.isNotEmpty ? newDefault : null,
+        onboarded: true,
+      ));
     }
     if (!mounted) return;
     setState(() => _saving = false);

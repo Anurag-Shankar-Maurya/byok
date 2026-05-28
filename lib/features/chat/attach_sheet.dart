@@ -8,6 +8,7 @@ import '../../core/widgets.dart';
 import '../../data/models.dart';
 import '../../data/tool_engine.dart';
 import 'prompt_picker_sheet.dart';
+import 'system_prompt_picker_sheet.dart';
 
 void showAttachSheet(
   BuildContext context, {
@@ -306,6 +307,15 @@ class AttachSheet extends StatelessWidget {
                 context,
                 onPromptPicked: onPromptPicked,
               );
+            },
+          ),
+          _Row(
+            icon: Icons.psychology_outlined,
+            title: 'System instruction',
+            subtitle: 'Configure persona, constraints, or tone',
+            onTap: () {
+              Navigator.pop(context); // Close attach sheet
+              showSystemPromptPickerSheet(context);
             },
           ),
           _Row(

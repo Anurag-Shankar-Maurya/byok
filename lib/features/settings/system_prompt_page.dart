@@ -16,13 +16,6 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
   final TextEditingController _searchCtrl = TextEditingController();
   String _searchQuery = '';
 
-  static const _templates = [
-    ('Engineer', 'Concise, code-first', 'You are a concise senior engineer. Default to runnable code.'),
-    ('Tutor', 'Explain step by step', 'You are a patient tutor. Explain concepts in small steps with examples.'),
-    ('Editor', 'Improve writing in place', 'You are an editor. Improve clarity and concision while keeping the author voice.'),
-    ('Translator', 'Render in target language', 'You are a translator. Output only the translation. Preserve formatting.'),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -40,7 +33,14 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
     final s = ref.read(settingsProvider).asData?.value;
     if (s == null) return;
     await ref.read(settingsProvider.notifier).save(s.copyWith(systemPrompt: _ctrl.text));
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('System prompt saved')));
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('System prompt saved'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   Future<void> _saveAsTemplate() async {
@@ -52,19 +52,46 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
       builder: (context) {
         final c = TextEditingController();
         return AlertDialog(
-          backgroundColor: context.appColors.bg,
-          title: Text('Save as Template', style: AppText.medium(size: 18)),
-          content: TextField(
-            controller: c,
-            autofocus: true,
-            decoration: const InputDecoration(hintText: 'Template Name (e.g. My Engineer)'),
-            style: AppText.body(),
+          backgroundColor: context.appColors.surface,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+          title: Row(
+            children: [
+              Icon(Icons.save_as_outlined, color: context.appColors.accent),
+              const SizedBox(width: 8),
+              Text('Save as Template', style: AppText.medium(size: 18)),
+            ],
+          ),
+          content: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(
+              color: context.appColors.bg,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: context.appColors.dividerSoft),
+            ),
+            child: TextField(
+              controller: c,
+              autofocus: true,
+              style: AppText.body(size: 15),
+              decoration: const InputDecoration(
+                hintText: 'Template Name (e.g. My Engineer)',
+                border: InputBorder.none,
+              ),
+            ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
             TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancel', style: AppText.medium(size: 14, color: context.appColors.textMuted)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: context.appColors.accent,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                elevation: 0,
+              ),
               onPressed: () => Navigator.pop(context, c.text.trim()),
-              child: Text('Save', style: TextStyle(color: context.appColors.accent)),
+              child: Text('Save', style: AppText.medium(size: 14)),
             ),
           ],
         );
@@ -82,22 +109,73 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
       await ref.read(settingsProvider.notifier).save(s.copyWith(
             customPrompts: [...s.customPrompts, newPrompt],
           ));
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Template saved')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Template saved'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _showEditDialog(CustomPrompt existingPrompt) async {
+    final result = await showDialog<(String, String)>(
+      context: context,
+      builder: (ctx) => _AddEditTemplateDialog(existingPrompt: existingPrompt),
+    );
+
+    if (result != null) {
+      final s = ref.read(settingsProvider).asData?.value;
+      if (s == null) return;
+
+      final updatedPrompts = List<CustomPrompt>.from(s.customPrompts);
+      final idx = updatedPrompts.indexWhere((x) => x.id == existingPrompt.id);
+      if (idx != -1) {
+        updatedPrompts[idx] = CustomPrompt(
+          id: existingPrompt.id,
+          title: result.$1,
+          prompt: result.$2,
+        );
+        await ref.read(settingsProvider.notifier).save(s.copyWith(customPrompts: updatedPrompts));
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Template updated'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
     }
   }
 
   Future<void> _deleteTemplate(CustomPrompt p) async {
     final ok = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        backgroundColor: context.appColors.bg,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.appColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Text('Delete Template?', style: AppText.medium(size: 18)),
-        content: Text('Are you sure you want to remove "${p.title}"?', style: AppText.body()),
+        content: Text(
+          'Are you sure you want to permanently remove "${p.title}"?',
+          style: AppText.body(),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
           TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancel', style: AppText.medium(size: 14, color: ctx.appColors.textMuted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ctx.appColors.danger,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              elevation: 0,
+            ),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Delete', style: AppText.medium(size: 14)),
           ),
         ],
       ),
@@ -109,6 +187,14 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
       await ref.read(settingsProvider.notifier).save(s.copyWith(
             customPrompts: s.customPrompts.where((x) => x.id != p.id).toList(),
           ));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Template deleted'),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -119,20 +205,12 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
     final chars = _ctrl.text.length;
 
     final customPrompts = settings?.customPrompts ?? [];
-    final totalTemplates = customPrompts.length + _templates.length;
-    final showSearch = totalTemplates > 10;
+    final showSearch = customPrompts.length > 5;
 
     final filteredCustom = customPrompts
         .where((p) =>
             p.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
             p.prompt.toLowerCase().contains(_searchQuery.toLowerCase()))
-        .toList();
-
-    final filteredDefault = _templates
-        .where((t) =>
-            t.$1.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            t.$2.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-            t.$3.toLowerCase().contains(_searchQuery.toLowerCase()))
         .toList();
 
     return Scaffold(
@@ -203,77 +281,10 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
                         ),
                       ],
                       if (filteredCustom.isNotEmpty) ...[
-                        const SectionLabel('Your Templates'),
-                        for (final p in filteredCustom) ...[
-                          CardBox(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(p.title, style: AppText.medium(size: 14)),
-                                      const SizedBox(height: 1),
-                                      Text(
-                                        p.prompt.replaceAll('\n', ' '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: AppText.caption(),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                IconButton(
-                                  onPressed: () => _deleteTemplate(p),
-                                  icon: const Icon(Icons.close_rounded, size: 18),
-                                  visualDensity: VisualDensity.compact,
-                                  color: context.appColors.textMuted,
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    _ctrl.text = p.prompt;
-                                    setState(() {});
-                                  },
-                                  child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
+                        const SectionLabel('Templates'),
+                        for (final p in filteredCustom) _buildPromptCard(p),
                       ],
-                      if (filteredDefault.isNotEmpty) ...[
-                        const SectionLabel('Default Templates'),
-                        for (final t in filteredDefault) ...[
-                          CardBox(
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(t.$1, style: AppText.medium(size: 14)),
-                                      const SizedBox(height: 1),
-                                      Text(t.$2, style: AppText.caption()),
-                                    ],
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    _ctrl.text = t.$3;
-                                    setState(() {});
-                                  },
-                                  child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                        ],
-                      ],
-                      if (showSearch && filteredCustom.isEmpty && filteredDefault.isEmpty)
+                      if (showSearch && filteredCustom.isEmpty)
                         Padding(
                           padding: const EdgeInsets.all(32),
                           child: Center(
@@ -293,6 +304,203 @@ class _SystemPromptPageState extends ConsumerState<SystemPromptPage> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildPromptCard(CustomPrompt p) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      child: CardBox(
+        padding: EdgeInsets.zero,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () {
+            _ctrl.text = p.prompt;
+            setState(() {});
+          },
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(p.title, style: AppText.medium(size: 15)),
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.edit_outlined, size: 18, color: context.appColors.textMuted),
+                      onPressed: () => _showEditDialog(p),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.delete_outline_rounded, size: 18, color: context.appColors.danger),
+                      onPressed: () => _deleteTemplate(p),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    const SizedBox(width: 4),
+                    TextButton(
+                      onPressed: () {
+                        _ctrl.text = p.prompt;
+                        setState(() {});
+                      },
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: Text('Use', style: AppText.medium(size: 13, color: context.appColors.accent)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: context.appColors.bg,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    p.prompt,
+                    maxLines: 4,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppText.mono(size: 12).copyWith(height: 1.45),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddEditTemplateDialog extends StatefulWidget {
+  final CustomPrompt? existingPrompt;
+  const _AddEditTemplateDialog({this.existingPrompt});
+
+  @override
+  State<_AddEditTemplateDialog> createState() => _AddEditTemplateDialogState();
+}
+
+class _AddEditTemplateDialogState extends State<_AddEditTemplateDialog> {
+  late final TextEditingController _titleCtrl;
+  late final TextEditingController _promptCtrl;
+  late final bool _isEdit;
+
+  @override
+  void initState() {
+    super.initState();
+    _isEdit = widget.existingPrompt != null && widget.existingPrompt!.id.isNotEmpty;
+    _titleCtrl = TextEditingController(text: widget.existingPrompt?.title ?? '');
+    _promptCtrl = TextEditingController(text: widget.existingPrompt?.prompt ?? '');
+  }
+
+  @override
+  void dispose() {
+    _titleCtrl.dispose();
+    _promptCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: context.appColors.surface,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      title: Row(
+        children: [
+          Icon(
+            _isEdit ? Icons.edit_note_outlined : Icons.add_comment_outlined,
+            color: context.appColors.accent,
+          ),
+          const SizedBox(width: 8),
+          Text(
+            _isEdit ? 'Edit Template' : 'New Template',
+            style: AppText.medium(size: 18),
+          ),
+        ],
+      ),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Create reusable templates to insert instantly in your chats or system prompt.',
+              style: AppText.body(size: 13, color: context.appColors.textMuted).copyWith(height: 1.4),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: context.appColors.bg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: context.appColors.dividerSoft),
+              ),
+              child: TextField(
+                controller: _titleCtrl,
+                autofocus: !_isEdit,
+                style: AppText.body(size: 15),
+                textCapitalization: TextCapitalization.words,
+                decoration: InputDecoration(
+                  hintText: 'Name (e.g., Code Explainer)',
+                  hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                color: context.appColors.bg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: context.appColors.dividerSoft),
+              ),
+              child: TextField(
+                controller: _promptCtrl,
+                style: AppText.mono(size: 13),
+                minLines: 3,
+                maxLines: 10,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: 'Template content...',
+                  hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Cancel',
+            style: AppText.medium(size: 14, color: context.appColors.textMuted),
+          ),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: context.appColors.accent,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            elevation: 0,
+          ),
+          onPressed: () {
+            final t = _titleCtrl.text.trim();
+            final p = _promptCtrl.text.trim();
+            if (t.isNotEmpty && p.isNotEmpty) {
+              Navigator.pop(context, (t, p));
+            }
+          },
+          child: Text(_isEdit ? 'Save' : 'Add', style: AppText.medium(size: 14)),
+        ),
+      ],
     );
   }
 }

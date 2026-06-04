@@ -81,12 +81,12 @@ class _HomePageState extends ConsumerState<HomePage> {
               SizedBox(
                 width: double.infinity,
                 child: PrimaryPillButton(
-                  label: 'Add $slug key',
+                  label: 'Add API key',
                   icon: Icons.add,
                   height: 52,
                   onTap: () {
                     Navigator.of(context).pop();
-                    context.push('/settings/keys/add?provider=$slug');
+                    context.push('/settings/keys/add');
                   },
                 ),
               ),

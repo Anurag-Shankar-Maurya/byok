@@ -191,6 +191,17 @@ class _ComposerState extends ConsumerState<Composer> {
                               
                               await widget.onSend(t, attachmentsCopy);
                             },
+                            onDisabledTap: () {
+                              final hasTextOrAttachment = widget.controller.text.trim().isNotEmpty || hasAttachments;
+                              if (!hasModel && hasTextOrAttachment) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Please select a model or add a provider first.'),
+                                    behavior: SnackBarBehavior.floating,
+                                  ),
+                                );
+                              }
+                            },
                           ),
                         ],
                       ),
@@ -346,11 +357,12 @@ class CardBoxComposer extends StatelessWidget {
 class _SendButton extends StatelessWidget {
   final bool enabled;
   final VoidCallback onTap;
-  const _SendButton({required this.enabled, required this.onTap});
+  final VoidCallback? onDisabledTap;
+  const _SendButton({required this.enabled, required this.onTap, this.onDisabledTap});
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: enabled ? onTap : null,
+      onTap: enabled ? onTap : onDisabledTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
         width: 40,

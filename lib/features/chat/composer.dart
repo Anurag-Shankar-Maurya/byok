@@ -13,6 +13,8 @@ class Composer extends ConsumerStatefulWidget {
   final Future<void> Function(String text, List<MessagePart> attachments) onSend;
   final String? modelId;
   final ValueChanged<AiModel>? onModelSelected;
+  final bool isStreaming;
+  final VoidCallback? onStop;
   
   const Composer({
     super.key,
@@ -20,6 +22,8 @@ class Composer extends ConsumerStatefulWidget {
     required this.onSend,
     this.modelId,
     this.onModelSelected,
+    this.isStreaming = false,
+    this.onStop,
   });
 
   @override
@@ -177,32 +181,34 @@ class _ComposerState extends ConsumerState<Composer> {
                             ),
                           ),
                           const Spacer(),
-                          _SendButton(
-                            enabled: (widget.controller.text.trim().isNotEmpty || hasAttachments) && hasModel,
-                            onTap: () async {
-                              final t = widget.controller.text.trim();
-                              final attachmentsCopy = List<MessagePart>.from(_activeAttachments);
-                              
-                              widget.controller.clear();
-                              setState(() {
-                                _activeAttachments.clear();
-                              });
-                              FocusScope.of(context).unfocus();
-                              
-                              await widget.onSend(t, attachmentsCopy);
-                            },
-                            onDisabledTap: () {
-                              final hasTextOrAttachment = widget.controller.text.trim().isNotEmpty || hasAttachments;
-                              if (!hasModel && hasTextOrAttachment) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text('Please select a model or add a provider first.'),
-                                    behavior: SnackBarBehavior.floating,
-                                  ),
-                                );
-                              }
-                            },
-                          ),
+                          widget.isStreaming
+                              ? _StopButton(onTap: widget.onStop ?? () {})
+                              : _SendButton(
+                                  enabled: (widget.controller.text.trim().isNotEmpty || hasAttachments) && hasModel,
+                                  onTap: () async {
+                                    final t = widget.controller.text.trim();
+                                    final attachmentsCopy = List<MessagePart>.from(_activeAttachments);
+                                    
+                                    widget.controller.clear();
+                                    setState(() {
+                                      _activeAttachments.clear();
+                                    });
+                                    FocusScope.of(context).unfocus();
+                                    
+                                    await widget.onSend(t, attachmentsCopy);
+                                  },
+                                  onDisabledTap: () {
+                                    final hasTextOrAttachment = widget.controller.text.trim().isNotEmpty || hasAttachments;
+                                    if (!hasModel && hasTextOrAttachment) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(
+                                          content: Text('Please select a model or add a provider first.'),
+                                          behavior: SnackBarBehavior.floating,
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
                         ],
                       ),
                     ],
@@ -373,6 +379,29 @@ class _SendButton extends StatelessWidget {
         ),
         alignment: Alignment.center,
         child: const Icon(Icons.arrow_upward, size: 20, color: Colors.white),
+      ),
+    );
+  }
+}
+
+class _StopButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _StopButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: context.appColors.accent,
+          shape: BoxShape.circle,
+        ),
+        alignment: Alignment.center,
+        child: const Icon(Icons.stop, size: 20, color: Colors.white),
       ),
     );
   }

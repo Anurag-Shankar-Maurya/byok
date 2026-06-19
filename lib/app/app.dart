@@ -29,8 +29,29 @@ class ByokApp extends ConsumerWidget {
     AppColors.textPrimary = appTheme.textPrimary;
     AppColors.textPlaceholder = appTheme.textPlaceholder;
 
+    final lightTheme = _buildThemeData(Brightness.light, AppTheme.light(accentColor: accent), accent);
+    final darkTheme = _buildThemeData(Brightness.dark, AppTheme.dark(accentColor: accent), accent);
+
+    return MaterialApp.router(
+      title: 'BYOK',
+      themeMode: mode,
+      theme: lightTheme,
+      darkTheme: darkTheme,
+      builder: (context, child) {
+        final scale = settings?.textScale ?? 1.0;
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        );
+      },
+      routerConfig: appRouter,
+      debugShowCheckedModeBanner: false,
+    );
+  }
+
+  ThemeData _buildThemeData(Brightness brightness, AppTheme appTheme, Color accent) {
     final scheme = ColorScheme.fromSeed(seedColor: accent, brightness: brightness);
-    final theme = ThemeData(
+    return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: scheme,
@@ -49,22 +70,6 @@ class ByokApp extends ConsumerWidget {
         trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
       ),
       extensions: [appTheme],
-    );
-
-    return MaterialApp.router(
-      title: 'BYOK',
-      themeMode: ThemeMode.light,
-      theme: theme,
-      darkTheme: theme,
-      builder: (context, child) {
-        final scale = settings?.textScale ?? 1.0;
-        return MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
-          child: child!,
-        );
-      },
-      routerConfig: appRouter,
-      debugShowCheckedModeBanner: false,
     );
   }
 }

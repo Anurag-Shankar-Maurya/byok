@@ -20,13 +20,32 @@ class KeysNotifier extends AsyncNotifier<List<ApiKey>> {
   @override
   Future<List<ApiKey>> build() async {
     final list = await ref.read(keyRepoProvider).list();
-    // Non-blocking auto-verification for idle keys on startup
-    for (final k in list) {
-      if (k.status == KeyStatus.idle) {
-        verifyKeyHealth(k.id);
-      }
-    }
+    // Defer batch verification to avoid startup race conditions
+    Future.microtask(() => _batchVerify(list));
     return list;
+  }
+
+  Future<void> _batchVerify(List<ApiKey> keys) async {
+    final idleKeys = keys.where((k) => k.status == KeyStatus.idle).toList();
+    if (idleKeys.isEmpty) return;
+    final catalog = await ref.read(providerCatalogProvider.future);
+    final repo = ref.read(keyRepoProvider);
+
+    await Future.wait(idleKeys.map((k) async {
+      try {
+        final p = catalog.bySlug(k.providerSlug);
+        if (p == null) {
+          await repo.setStatus(k.id, KeyStatus.error);
+          return;
+        }
+        final url = k.baseUrl?.isNotEmpty == true ? k.baseUrl! : p.baseUrl;
+        final ok = await AdapterFactory.forProvider(p).testKey(k.key, url);
+        await repo.setStatus(k.id, ok ? KeyStatus.active : KeyStatus.error);
+      } catch (_) {}
+    }));
+
+    // Single state refresh after all verifications complete
+    state = AsyncData(await repo.list());
   }
 
   Future<void> verifyKeyHealth(String id) async {

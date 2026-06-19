@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,6 +27,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   final _composer = TextEditingController();
   final _scroll = ScrollController();
   bool _streaming = false;
+  StreamSubscription<ChatChunk>? _activeSubscription;
+  Completer<void>? _streamCompleter;
+  Timer? _debounceSaveTimer;
 
   @override
   void initState() {
@@ -55,6 +59,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   void dispose() {
     _composer.dispose();
     _scroll.dispose();
+    _activeSubscription?.cancel();
+    _debounceSaveTimer?.cancel();
     super.dispose();
   }
 
@@ -85,6 +91,28 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     FocusManager.instance.primaryFocus?.unfocus();
     _applyScrollRule();
     await _streamReply();
+  }
+
+  Future<void> _stopStreaming() async {
+    if (!_streaming) return;
+    _debounceSaveTimer?.cancel();
+    if (_activeSubscription != null) {
+      await _activeSubscription!.cancel();
+      _activeSubscription = null;
+    }
+    final c = _chat();
+    if (c != null) {
+      final chatsNotifier = ref.read(chatsProvider.notifier);
+      await chatsNotifier.upsert(c);
+    }
+    if (mounted) {
+      setState(() {
+        _streaming = false;
+      });
+    }
+    if (_streamCompleter != null && !_streamCompleter!.isCompleted) {
+      _streamCompleter!.complete();
+    }
   }
 
   Future<void> _streamReply() async {
@@ -127,17 +155,22 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     String rawStreamBuffer = '';
     bool nativeThinkingOpen = false;
 
-    try {
-      if (!mounted) return;
-      await for (final chunk in adapter.stream(ChatRequest(
-        modelId: c.modelId,
-        systemPrompt: settings.systemPrompt,
-        messages: c.messages.where((m) => m != assistant).toList(),
-        apiKey: apiKey.key,
-        baseUrl: apiKey.baseUrl?.isNotEmpty == true ? apiKey.baseUrl! : provider.baseUrl,
-        systemPromptEnabled: settings.systemPromptEnabled,
-      ))) {
-        if (!mounted) break;
+    final completer = Completer<void>();
+    _streamCompleter = completer;
+
+    _activeSubscription = adapter.stream(ChatRequest(
+      modelId: c.modelId,
+      systemPrompt: settings.systemPrompt,
+      messages: c.messages.where((m) => m != assistant).toList(),
+      apiKey: apiKey.key,
+      baseUrl: apiKey.baseUrl?.isNotEmpty == true ? apiKey.baseUrl! : provider.baseUrl,
+      systemPromptEnabled: settings.systemPromptEnabled,
+    )).listen(
+      (chunk) {
+        if (!mounted) {
+          if (!completer.isCompleted) completer.complete();
+          return;
+        }
         if (chunk.errorMessage != null && chunk.statusCode == 429) {
           c.messages.removeLast();
           c.messages.add(Message(
@@ -145,8 +178,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             role: MessageRole.error,
             parts: [TextPart('Rate limit hit\n${provider.displayName} returned 429 too_many_requests. Try again in a moment, or switch model.')],
           ));
-          await chatsNotifier.upsert(c);
-          break;
+          chatsNotifier.upsert(c);
+          if (!completer.isCompleted) completer.complete();
+          return;
         } else if (chunk.errorMessage != null) {
           c.messages.removeLast();
           c.messages.add(Message(
@@ -154,8 +188,9 @@ class _ChatPageState extends ConsumerState<ChatPage> {
             role: MessageRole.error,
             parts: [TextPart('${provider.displayName} error: ${chunk.errorMessage}')],
           ));
-          await chatsNotifier.upsert(c);
-          break;
+          chatsNotifier.upsert(c);
+          if (!completer.isCompleted) completer.complete();
+          return;
         }
         if (chunk.thinkingText != null) {
           if (!nativeThinkingOpen) {
@@ -180,16 +215,39 @@ class _ChatPageState extends ConsumerState<ChatPage> {
 
         if (chunk.thinkingText != null || chunk.deltaText != null || chunk.done) {
           assistant.parts = _parseStreamToParts(rawStreamBuffer, assistant.parts, assistant.createdAt, isStreaming: !chunk.done);
-          await chatsNotifier.upsert(c);
           if (mounted) setState(() {});
+
+          // Debounced background save every 3s as crash safety net
+          _debounceSaveTimer?.cancel();
+          _debounceSaveTimer = Timer(const Duration(seconds: 3), () {
+            chatsNotifier.upsert(c);
+          });
         }
-        if (chunk.done) break;
-      }
-    } catch (e) {
-      if (assistant.parts.isEmpty || assistant.parts.last is! TextPart) {
-        assistant.parts.add(TextPart(''));
-      }
-      (assistant.parts.last as TextPart).text += '\n[error: $e]';
+        if (chunk.done) {
+          if (!completer.isCompleted) completer.complete();
+        }
+      },
+      onError: (e) {
+        if (assistant.parts.isEmpty || assistant.parts.last is! TextPart) {
+          assistant.parts.add(TextPart(''));
+        }
+        (assistant.parts.last as TextPart).text += '\n[error: $e]';
+        if (!completer.isCompleted) completer.complete();
+      },
+      onDone: () {
+        if (!completer.isCompleted) completer.complete();
+      },
+      cancelOnError: true,
+    );
+
+    try {
+      await completer.future;
+    } catch (_) {}
+
+    _debounceSaveTimer?.cancel();
+    if (_activeSubscription != null) {
+      await _activeSubscription!.cancel();
+      _activeSubscription = null;
     }
     if (mounted) setState(() => _streaming = false);
     await chatsNotifier.upsert(c);
@@ -332,6 +390,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                     controller: _composer,
                     onSend: _send,
                     modelId: c.modelId,
+                    isStreaming: _streaming,
+                    onStop: _stopStreaming,
                     onModelSelected: (AiModel m) async {
                       c.modelId = m.id;
                       await ref.read(chatsProvider.notifier).upsert(c);

@@ -90,6 +90,7 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
       final settingsRaw = decoded['settings'] as Map<String, dynamic>? ?? {};
       final currentSettings = ref.read(settingsProvider).asData?.value ?? const AppSettings();
 
+      final hasKeys = decoded.containsKey('keys');
       final newSettings = AppSettings(
         themeMode: ThemeMode.values.firstWhere(
           (m) => m.name == settingsRaw['themeMode'],
@@ -97,13 +98,17 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
         ),
         accentIndex: settingsRaw['accentIndex'] ?? currentSettings.accentIndex,
         textScale: (settingsRaw['textScale'] as num?)?.toDouble() ?? currentSettings.textScale,
-        defaultModelId: settingsRaw['defaultModelId'] ?? currentSettings.defaultModelId,
+        defaultModelId: hasKeys
+            ? (settingsRaw['defaultModelId'] ?? currentSettings.defaultModelId)
+            : currentSettings.defaultModelId,
         systemPrompt: settingsRaw['systemPrompt'] ?? currentSettings.systemPrompt,
         systemPromptEnabled: settingsRaw['systemPromptEnabled'] ?? currentSettings.systemPromptEnabled,
-        models: (settingsRaw['models'] as List?)
-                ?.map((e) => AiModel.fromJson(e as Map<String, dynamic>))
-                .toList() ??
-            currentSettings.models,
+        models: hasKeys
+            ? ((settingsRaw['models'] as List?)
+                    ?.map((e) => AiModel.fromJson(e as Map<String, dynamic>))
+                    .toList() ??
+                currentSettings.models)
+            : currentSettings.models,
         customPrompts: (settingsRaw['customPrompts'] as List?)
                 ?.map((e) => CustomPrompt.fromJson(e as Map<String, dynamic>))
                 .toList() ??

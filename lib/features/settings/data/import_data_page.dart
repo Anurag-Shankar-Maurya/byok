@@ -40,12 +40,10 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
       final file = File(result.files.single.path!);
       final contents = await file.readAsString();
       
-      Map<String, dynamic>? envelope;
       bool isEncrypted = false;
       try {
         final j = jsonDecode(contents);
         if (j is Map<String, dynamic> && j.containsKey('ciphertext') && j.containsKey('salt')) {
-          envelope = j;
           isEncrypted = true;
         }
       } catch (_) {}

@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+import 'package:html/parser.dart' as hp;
 
 class SearchResult {
   final String title;
@@ -37,45 +38,23 @@ class ToolEngine {
       final html = resp.body;
       final results = <SearchResult>[];
 
-      // Parse DuckDuckGo HTML results using RegExp.
-      // DuckDuckGo HTML format:
-      // <div class="result results_links results_links_deep web-result ">
-      //   <a class="result__a" href="URL">Title</a>
-      //   <a class="result__snippet" href="...">Snippet</a>
-      // </div>
-      
-      final resultBlockRegex = RegExp(
-        r'<div[^>]*class="[^"]*web-result[^"]*"[^>]*>(.*?)</div>\s*</div>',
-        dotAll: true,
-        caseSensitive: false,
-      );
-
-      final titleRegex = RegExp(
-        r'<a[^>]*class="result__a"[^>]*href="([^"]*)"[^>]*>(.*?)</a>',
-        dotAll: true,
-        caseSensitive: false,
-      );
-
-      final snippetRegex = RegExp(
-        r'<a[^>]*class="result__snippet"[^>]*>(.*?)</a>',
-        dotAll: true,
-        caseSensitive: false,
-      );
-
-      for (final blockMatch in resultBlockRegex.allMatches(html)) {
-        final blockContent = blockMatch.group(1) ?? '';
-
-        final titleMatch = titleRegex.firstMatch(blockContent);
-        final snippetMatch = snippetRegex.firstMatch(blockContent);
-
-        if (titleMatch != null) {
-          var rawUrl = titleMatch.group(1) ?? '';
-          var title = _cleanHtml(titleMatch.group(2) ?? '');
-          var snippet = _cleanHtml(snippetMatch?.group(1) ?? '');
+      // Parse DuckDuckGo HTML results using html parser
+      final document = hp.parse(html);
+      final elements = document.querySelectorAll('.result');
+      for (final el in elements) {
+        final aTag = el.querySelector('.result__a');
+        final snippetTag = el.querySelector('.result__snippet');
+        if (aTag != null) {
+          var rawUrl = aTag.attributes['href'] ?? '';
+          var title = _cleanHtml(aTag.text);
+          var snippet = snippetTag != null ? _cleanHtml(snippetTag.text) : '';
 
           // Resolve redirection links if any
           if (rawUrl.startsWith('//duckduckgo.com/l/?kh=-1&uddg=')) {
             final queryParam = rawUrl.split('uddg=').last;
+            rawUrl = Uri.decodeComponent(queryParam);
+          } else if (rawUrl.contains('uddg=')) {
+            final queryParam = rawUrl.split('uddg=').last.split('&').first;
             rawUrl = Uri.decodeComponent(queryParam);
           }
 
@@ -87,8 +66,7 @@ class ToolEngine {
             ));
           }
         }
-
-        if (results.length >= 5) break; // Limit to top 5 results for optimal context limits
+        if (results.length >= 5) break;
       }
 
       // Fallback: If scraping failed due to markup changes, try basic text parsing

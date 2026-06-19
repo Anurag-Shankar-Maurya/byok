@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/tokens.dart';
 import '../../core/widgets.dart';
+import '../../core/token_counter.dart';
 import '../../data/models.dart';
 import '../../data/adapters.dart';
 import '../../state/providers.dart';
@@ -249,6 +250,18 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       await _activeSubscription!.cancel();
       _activeSubscription = null;
     }
+
+    // Calculate cost for this assistant message based on inputs and outputs
+    final assistantIndex = c.messages.indexOf(assistant);
+    if (assistantIndex != -1) {
+      final inputMsgText = c.messages.sublist(0, assistantIndex).map((m) => m.content).join('\n');
+      final outputMsgText = assistant.content;
+      final inputTokens = TokenCounter.countTokens(inputMsgText);
+      final outputTokens = TokenCounter.countTokens(outputMsgText);
+      final cost = TokenCounter.estimateCost(c.modelId, inputTokens, outputTokens);
+      assistant.cost = cost;
+    }
+
     if (mounted) setState(() => _streaming = false);
     await chatsNotifier.upsert(c);
   }
@@ -370,7 +383,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                           delegate: SliverChildBuilderDelegate(
                             (ctx, i) {
                               if (i == history.length) return _header(c);
-                              return _bubble(history[history.length - 1 - i], hPadding: 16);
+                              return _bubble(history[history.length - 1 - i], hPadding: 16, index: history.length - 1 - i);
                             },
                             childCount: history.length + 1,
                           ),
@@ -379,7 +392,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
                         SliverList(
                           key: const ValueKey('active-area'),
                           delegate: SliverChildBuilderDelegate(
-                            (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16),
+                            (ctx, i) => _bubble(active[i], isLast: i == active.length - 1, hPadding: 16, index: effectiveAnchorIdx + i),
                             childCount: active.length,
                           ),
                         ),
@@ -423,6 +436,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   Widget _topBar(Chat chat) {
+    final totalCost = chat.messages.fold<double>(0.0, (sum, m) => sum + (m.cost ?? 0.0));
+
     return SizedBox(
       height: 60,
       child: Row(
@@ -433,10 +448,23 @@ class _ChatPageState extends ConsumerState<ChatPage> {
           )),
           Expanded(
             child: Center(
-              child: Text(chat.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppText.medium(size: 16, color: context.appColors.textPrimary)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(chat.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppText.medium(size: 16, color: context.appColors.textPrimary)),
+                  if (totalCost > 0) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Total: ~\$${totalCost.toStringAsFixed(4)}',
+                      style: AppText.body(size: 11, color: context.appColors.textMuted),
+                    ),
+                  ],
+                ],
+              ),
             ),
           ),
           IconButton(
@@ -450,29 +478,44 @@ class _ChatPageState extends ConsumerState<ChatPage> {
     );
   }
 
-  Widget _bubble(Message m, {bool isLast = false, double hPadding = 0}) {
+  Widget _bubble(Message m, {bool isLast = false, double hPadding = 0, int? index}) {
     if (m.role == MessageRole.error) return Padding(padding: EdgeInsets.symmetric(horizontal: hPadding), child: _errorBubble(m));
     final isUser = m.role == MessageRole.user;
     final isLandscape = MediaQuery.orientationOf(context) == Orientation.landscape;
+    final c = _chat();
+    final branchInfo = (index != null && c != null) ? _getBranchInfo(c, index) : null;
 
     Widget content;
     if (isUser) {
       content = Align(
         alignment: Alignment.centerRight,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * (isLandscape ? 0.6 : 0.78)),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            color: context.appColors.accent,
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(18),
-              topRight: const Radius.circular(18),
-              bottomLeft: const Radius.circular(18),
-              bottomRight: const Radius.circular(4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GestureDetector(
+              onDoubleTap: () => _editMessage(m),
+              onLongPress: () => _editMessage(m),
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 4),
+                constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * (isLandscape ? 0.6 : 0.78)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: context.appColors.accent,
+                  borderRadius: BorderRadius.only(
+                    topLeft: const Radius.circular(18),
+                    topRight: const Radius.circular(18),
+                    bottomLeft: const Radius.circular(18),
+                    bottomRight: const Radius.circular(4),
+                  ),
+                ),
+                child: _renderParts(m.parts, isUser),
+              ),
             ),
-          ),
-          child: _renderParts(m.parts, isUser),
+            if (c != null && branchInfo != null)
+              _buildBranchSelector(c, index!, branchInfo),
+            const SizedBox(height: 8),
+          ],
         ),
       );
     } else {
@@ -486,6 +529,15 @@ class _ChatPageState extends ConsumerState<ChatPage> {
               const SizedBox(height: 8),
               const BlinkingCursor(),
             ],
+            if (m.cost != null && m.cost! > 0) ...[
+              const SizedBox(height: 4),
+              Text(
+                '~\$${m.cost!.toStringAsFixed(4)}',
+                style: AppText.body(size: 11, color: context.appColors.textMuted),
+              ),
+            ],
+            if (c != null && branchInfo != null)
+              _buildBranchSelector(c, index!, branchInfo),
           ],
         ),
       );
@@ -609,4 +661,162 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       child: Text(label, style: AppText.medium(size: 13, color: context.appColors.dangerText)),
     );
   }
+
+  BranchInfo? _getBranchInfo(Chat c, int index) {
+    if (c.branches.length <= 1) return null;
+    final active = c.messages;
+    if (index >= active.length) return null;
+
+    final prefixIds = active.sublist(0, index).map((m) => m.id).toList();
+
+    final matchingBranchIndices = <int>[];
+    for (int b = 0; b < c.branches.length; b++) {
+      final branch = c.branches[b];
+      if (branch.length > index) {
+        bool match = true;
+        for (int k = 0; k < index; k++) {
+          if (branch[k].id != prefixIds[k]) {
+            match = false;
+            break;
+          }
+        }
+        if (match) {
+          matchingBranchIndices.add(b);
+        }
+      }
+    }
+
+    if (matchingBranchIndices.length <= 1) return null;
+
+    final uniqueMessageIds = matchingBranchIndices.map((b) => c.branches[b][index].id).toSet();
+    if (uniqueMessageIds.length <= 1) {
+      return null;
+    }
+
+    final currentMatchIndex = matchingBranchIndices.indexOf(c.activeBranchIndex);
+    if (currentMatchIndex == -1) return null;
+
+    return BranchInfo(
+      currentIndex: currentMatchIndex,
+      totalCount: matchingBranchIndices.length,
+      branchIndices: matchingBranchIndices,
+    );
+  }
+
+  Widget _buildBranchSelector(Chat c, int index, BranchInfo info) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6, top: 2),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            icon: Icon(Icons.chevron_left, size: 16, color: context.appColors.textMuted),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            onPressed: info.currentIndex > 0
+                ? () async {
+                    c.activeBranchIndex = info.branchIndices[info.currentIndex - 1];
+                    await ref.read(chatsProvider.notifier).upsert(c);
+                    setState(() {});
+                  }
+                : null,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            '${info.currentIndex + 1} / ${info.totalCount}',
+            style: AppText.medium(size: 11, color: context.appColors.textMuted),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            icon: Icon(Icons.chevron_right, size: 16, color: context.appColors.textMuted),
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(),
+            onPressed: info.currentIndex < info.totalCount - 1
+                ? () async {
+                    c.activeBranchIndex = info.branchIndices[info.currentIndex + 1];
+                    await ref.read(chatsProvider.notifier).upsert(c);
+                    setState(() {});
+                  }
+                : null,
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _editMessage(Message m) {
+    final c = _chat();
+    if (c == null || _streaming) return;
+    
+    final active = c.messages;
+    final index = active.indexOf(m);
+    if (index == -1) return;
+
+    if (m.role != MessageRole.user) return;
+
+    final text = m.parts.whereType<TextPart>().map((p) => p.text).join('\n');
+    final controller = TextEditingController(text: text);
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Edit Message', style: AppText.bold(size: 18)),
+        content: TextField(
+          controller: controller,
+          maxLines: 5,
+          minLines: 1,
+          style: AppText.body(size: 16),
+          decoration: InputDecoration(
+            hintText: 'Edit your prompt...',
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text('Cancel', style: AppText.medium(size: 14, color: context.appColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () async {
+              final newText = controller.text.trim();
+              Navigator.pop(context);
+              if (newText.isEmpty || newText == text) return;
+
+              final prefix = active.sublist(0, index).map((msg) => Message(
+                id: msg.id,
+                role: msg.role,
+                parts: List<MessagePart>.from(msg.parts),
+                createdAt: msg.createdAt,
+              )).toList();
+
+              final editedMsg = Message(
+                id: const Uuid().v4(),
+                role: MessageRole.user,
+                parts: [TextPart(newText)],
+              );
+              prefix.add(editedMsg);
+
+              c.branches.add(prefix);
+              c.activeBranchIndex = c.branches.length - 1;
+
+              await ref.read(chatsProvider.notifier).upsert(c);
+              if (mounted) setState(() {});
+
+              await _streamReply();
+            },
+            child: Text('Submit', style: AppText.bold(size: 14, color: context.appColors.accent)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class BranchInfo {
+  final int currentIndex;
+  final int totalCount;
+  final List<int> branchIndices;
+  BranchInfo({required this.currentIndex, required this.totalCount, required this.branchIndices});
 }

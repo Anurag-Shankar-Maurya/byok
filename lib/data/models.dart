@@ -188,8 +188,9 @@ class Message {
   final MessageRole role;
   List<MessagePart> parts;
   final DateTime createdAt;
+  double? cost;
 
-  Message({required this.id, required this.role, List<MessagePart>? parts, DateTime? createdAt})
+  Message({required this.id, required this.role, List<MessagePart>? parts, DateTime? createdAt, this.cost})
       : parts = parts ?? [],
         createdAt = createdAt ?? DateTime.now();
 
@@ -201,6 +202,7 @@ class Message {
         'parts': parts.map((p) => p.toJson()).toList(),
         'createdAt': createdAt.toIso8601String(),
         'content': content, // fallback for legacy logic
+        if (cost != null) 'cost': cost,
       };
       
   factory Message.fromJson(Map<String, dynamic> j) {
@@ -215,6 +217,7 @@ class Message {
       role: MessageRole.values.firstWhere((r) => r.name == j['role']),
       parts: loadedParts,
       createdAt: DateTime.parse(j['createdAt']),
+      cost: j['cost']?.toDouble(),
     );
   }
 }
@@ -222,22 +225,28 @@ class Message {
 class Chat {
   final String id;
   String title;
-  final List<Message> messages;
+  final List<List<Message>> branches;
+  int activeBranchIndex;
   bool pinned;
   String modelId;
   final DateTime createdAt;
   DateTime updatedAt;
+
   Chat({
     required this.id,
     required this.title,
     required this.modelId,
+    List<List<Message>>? branches,
     List<Message>? messages,
+    this.activeBranchIndex = 0,
     this.pinned = false,
     DateTime? createdAt,
     DateTime? updatedAt,
-  })  : messages = messages ?? [],
+  })  : branches = branches ?? (messages != null ? [messages] : [[]]),
         createdAt = createdAt ?? DateTime.now(),
         updatedAt = updatedAt ?? DateTime.now();
+
+  List<Message> get messages => branches[activeBranchIndex];
 
   Map<String, dynamic> toJson() => {
         'id': id,
@@ -246,17 +255,36 @@ class Chat {
         'pinned': pinned,
         'createdAt': createdAt.toIso8601String(),
         'updatedAt': updatedAt.toIso8601String(),
+        'activeBranchIndex': activeBranchIndex,
+        'branches': branches.map((b) => b.map((m) => m.toJson()).toList()).toList(),
         'messages': messages.map((m) => m.toJson()).toList(),
       };
-  factory Chat.fromJson(Map<String, dynamic> j) => Chat(
-        id: j['id'],
-        title: j['title'],
-        modelId: j['modelId'],
-        pinned: j['pinned'] ?? false,
-        createdAt: DateTime.parse(j['createdAt']),
-        updatedAt: DateTime.parse(j['updatedAt']),
-        messages: ((j['messages'] as List?) ?? []).map((e) => Message.fromJson(e)).toList(),
-      );
+
+  factory Chat.fromJson(Map<String, dynamic> j) {
+    List<List<Message>>? parsedBranches;
+    if (j['branches'] != null) {
+      final List rawBranches = j['branches'] as List;
+      parsedBranches = rawBranches.map((b) {
+        final List rawMsgList = b as List;
+        return rawMsgList.map((e) => Message.fromJson(e as Map<String, dynamic>)).toList();
+      }).toList();
+    } else if (j['messages'] != null) {
+      parsedBranches = [
+        (j['messages'] as List).map((e) => Message.fromJson(e as Map<String, dynamic>)).toList()
+      ];
+    }
+
+    return Chat(
+      id: j['id'],
+      title: j['title'],
+      modelId: j['modelId'],
+      pinned: j['pinned'] ?? false,
+      createdAt: DateTime.parse(j['createdAt']),
+      updatedAt: DateTime.parse(j['updatedAt']),
+      activeBranchIndex: j['activeBranchIndex'] ?? 0,
+      branches: parsedBranches,
+    );
+  }
 }
 
 class ChatChunk {

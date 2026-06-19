@@ -4,9 +4,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'dart:async';
 import '../../../core/tokens.dart';
 import '../../../core/widgets.dart';
 import '../../../data/models.dart';
+import '../../../data/backup_engine.dart';
 import '../../../data/settings_repository.dart';
 import '../../../state/providers.dart';
 
@@ -28,22 +30,49 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
-        allowedExtensions: ['json'],
+        allowedExtensions: ['json', 'enc'],
       );
 
       if (result == null || result.files.isEmpty || result.files.single.path == null) {
         return; // User canceled
       }
 
-      setState(() {
-        _status = ImportStatus.loading;
-      });
-
       final file = File(result.files.single.path!);
       final contents = await file.readAsString();
       
-      // Parse in background to prevent stutter
-      final decoded = jsonDecode(contents) as Map<String, dynamic>;
+      Map<String, dynamic>? envelope;
+      bool isEncrypted = false;
+      try {
+        final j = jsonDecode(contents);
+        if (j is Map<String, dynamic> && j.containsKey('ciphertext') && j.containsKey('salt')) {
+          envelope = j;
+          isEncrypted = true;
+        }
+      } catch (_) {}
+
+      String decryptedContents = contents;
+      if (isEncrypted) {
+        final password = await _promptPassphrase();
+        if (password == null || password.isEmpty) {
+          return; // Decryption cancelled or empty password
+        }
+
+        setState(() {
+          _status = ImportStatus.loading;
+        });
+
+        try {
+          decryptedContents = BackupEngine.decrypt(contents, password);
+        } catch (e) {
+          throw const FormatException('Incorrect passphrase or corrupted backup file.');
+        }
+      } else {
+        setState(() {
+          _status = ImportStatus.loading;
+        });
+      }
+
+      final decoded = jsonDecode(decryptedContents) as Map<String, dynamic>;
 
       if (!decoded.containsKey('settings') || !decoded.containsKey('chats')) {
         throw const FormatException('Invalid backup format. Missing required data blocks.');
@@ -85,6 +114,16 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
 
       await ref.read(settingsProvider.notifier).save(newSettings);
 
+      // 3. Process Keys
+      if (decoded.containsKey('keys')) {
+        final keysRaw = decoded['keys'] as List<dynamic>? ?? [];
+        final keysNotifier = ref.read(keysProvider.notifier);
+        for (final raw in keysRaw) {
+          final key = ApiKey.fromJson(raw as Map<String, dynamic>);
+          await keysNotifier.save(key);
+        }
+      }
+
       // Simulate a substantial loading state as requested (5 seconds total process time)
       await Future.delayed(const Duration(seconds: 5));
 
@@ -100,6 +139,78 @@ class _ImportDataPageState extends ConsumerState<ImportDataPage> {
         _status = ImportStatus.error;
       });
     }
+  }
+
+  Future<String?> _promptPassphrase() {
+    final completer = Completer<String?>();
+    final controller = TextEditingController();
+    bool showPassword = false;
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: Text('Enter Passphrase', style: AppText.bold(size: 18)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'This backup file is encrypted. Enter the passphrase to decrypt it.',
+                style: AppText.body(size: 14, color: context.appColors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: context.appColors.bg,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: context.appColors.dividerSoft),
+                ),
+                child: TextField(
+                  controller: controller,
+                  obscureText: !showPassword,
+                  style: AppText.body(size: 15),
+                  decoration: InputDecoration(
+                    hintText: 'Passphrase',
+                    hintStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                    border: InputBorder.none,
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        showPassword ? Icons.visibility : Icons.visibility_off,
+                        size: 20,
+                        color: context.appColors.textPlaceholder,
+                      ),
+                      onPressed: () => setState(() => showPassword = !showPassword),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                completer.complete(null);
+              },
+              child: Text('Cancel', style: AppText.medium(size: 14, color: context.appColors.textMuted)),
+            ),
+            TextButton(
+              onPressed: () {
+                final pass = controller.text.trim();
+                Navigator.pop(ctx);
+                completer.complete(pass);
+              },
+              child: Text('Decrypt', style: AppText.bold(size: 14, color: context.appColors.accent)),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    return completer.future;
   }
 
   Widget _buildIdle() {

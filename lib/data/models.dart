@@ -77,6 +77,24 @@ class ApiKey {
         status: status ?? this.status,
         baseUrl: baseUrl ?? this.baseUrl,
       );
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'providerSlug': providerSlug,
+        'key': key,
+        'label': label,
+        'status': status.name,
+        'baseUrl': baseUrl,
+      };
+
+  factory ApiKey.fromJson(Map<String, dynamic> j) => ApiKey(
+        id: j['id'],
+        providerSlug: j['providerSlug'],
+        key: j['key'],
+        label: j['label'],
+        status: KeyStatus.values.firstWhere((e) => e.name == j['status'], orElse: () => KeyStatus.idle),
+        baseUrl: j['baseUrl'],
+      );
 }
 
 enum KeyStatus { idle, active, error }

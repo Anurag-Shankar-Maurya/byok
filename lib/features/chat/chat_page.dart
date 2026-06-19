@@ -31,6 +31,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   StreamSubscription<ChatChunk>? _activeSubscription;
   Completer<void>? _streamCompleter;
   Timer? _debounceSaveTimer;
+  Chat? _localChat;
 
   @override
   void initState() {
@@ -66,9 +67,30 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   }
 
   Chat? _chat() {
+    if (_localChat != null && _localChat!.id == widget.chatId) {
+      return _localChat;
+    }
     final list = ref.read(chatsProvider).asData?.value ?? [];
     final i = list.indexWhere((c) => c.id == widget.chatId);
-    return i == -1 ? null : list[i];
+    if (i != -1) {
+      _localChat = list[i];
+      return _localChat;
+    }
+    return null;
+  }
+
+  Chat? _watchChat() {
+    final list = ref.watch(chatsProvider).asData?.value ?? [];
+    final i = list.indexWhere((c) => c.id == widget.chatId);
+    if (i == -1) {
+      _localChat = null;
+      return null;
+    }
+    final latestChat = list[i];
+    if (_localChat == null || _localChat!.id != widget.chatId || !_streaming) {
+      _localChat = latestChat;
+    }
+    return _localChat;
   }
 
   Future<void> _maybeStreamLastUserMessage() async {
@@ -345,7 +367,7 @@ class _ChatPageState extends ConsumerState<ChatPage> {
   Widget build(BuildContext context) {
     ref.watch(keysProvider);
     final settings = ref.watch(settingsProvider).asData?.value;
-    final c = _chat();
+    final c = _watchChat();
     if (c == null) return const Scaffold(body: Center(child: Text('Chat not found')));
 
     final messages = c.messages;

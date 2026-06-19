@@ -454,6 +454,14 @@ class _AddEditTemplateDialogState extends State<_AddEditTemplateDialog> {
                 ),
               ),
             ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                'Use {{variable_name}} for dynamic placeholders.',
+                style: AppText.body(size: 12, color: context.appColors.textMuted),
+              ),
+            ),
           ],
         ),
       ),

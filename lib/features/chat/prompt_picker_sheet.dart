@@ -188,8 +188,16 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () {
-            widget.onPromptPicked(p.prompt);
-            Navigator.pop(context);
+            final regex = RegExp(r'\{\{(\w+)\}\}');
+            final matches = regex.allMatches(p.prompt);
+            final variables = matches.map((m) => m.group(1)!).toSet().toList();
+
+            if (variables.isNotEmpty) {
+              _promptForVariables(p, variables);
+            } else {
+              widget.onPromptPicked(p.prompt);
+              Navigator.pop(context);
+            }
           },
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -217,6 +225,64 @@ class _PromptPickerSheetState extends ConsumerState<PromptPickerSheet> {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void _promptForVariables(CustomPrompt p, List<String> variables) {
+    final controllers = {for (final v in variables) v: TextEditingController()};
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        title: Text('Template Variables', style: AppText.bold(size: 18)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Please fill in the variables for this template:',
+                style: AppText.body(size: 14, color: context.appColors.textMuted),
+              ),
+              const SizedBox(height: 16),
+              ...variables.map((v) => Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: TextField(
+                  controller: controllers[v],
+                  style: AppText.body(size: 15),
+                  decoration: InputDecoration(
+                    labelText: v,
+                    labelStyle: AppText.caption(color: context.appColors.textPlaceholder),
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+              )),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+            },
+            child: Text('Cancel', style: AppText.medium(size: 14, color: context.appColors.textMuted)),
+          ),
+          TextButton(
+            onPressed: () {
+              var finalPrompt = p.prompt;
+              for (final v in variables) {
+                final val = controllers[v]?.text ?? '';
+                finalPrompt = finalPrompt.replaceAll('{{$v}}', val);
+              }
+              
+              Navigator.pop(ctx);
+              widget.onPromptPicked(finalPrompt);
+              Navigator.pop(context);
+            },
+            child: Text('Insert', style: AppText.bold(size: 14, color: context.appColors.accent)),
+          ),
+        ],
       ),
     );
   }

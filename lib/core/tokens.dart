@@ -261,6 +261,8 @@ class AppText {
       _u(size: size, c: color, w: w, h: h);
   static TextStyle medium({double size = 16, Color? color, double? ls}) =>
       _u(size: size, c: color, w: FontWeight.w500, ls: ls);
+  static TextStyle bold({double size = 16, Color? color}) =>
+      _u(size: size, c: color, w: FontWeight.bold);
   static TextStyle muted({double size = 13, Color? color}) => _u(size: size, c: color ?? AppColors.textPlaceholder);
   static TextStyle caption({Color? color}) => _u(size: 12, c: color ?? AppColors.textPlaceholder);
   static TextStyle hero(String _, {Color? color}) => _u(size: 22, c: color ?? AppColors.textPrimary, w: FontWeight.w500);

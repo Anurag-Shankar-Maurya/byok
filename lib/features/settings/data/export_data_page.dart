@@ -138,7 +138,7 @@ class _ExportDataPageState extends ConsumerState<ExportDataPage> {
                           style: AppText.caption(color: context.appColors.textMuted),
                         ),
                         value: _encryptBackup,
-                        activeColor: context.appColors.accent,
+                        activeTrackColor: context.appColors.accent,
                         contentPadding: EdgeInsets.zero,
                         onChanged: (val) => setState(() => _encryptBackup = val),
                       ),

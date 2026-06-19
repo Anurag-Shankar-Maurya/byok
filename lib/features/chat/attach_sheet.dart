@@ -19,6 +19,7 @@ void showAttachSheet(
     context: context,
     backgroundColor: Colors.transparent,
     builder: (_) => AttachSheet(
+      parentContext: context,
       onAttachmentAdded: onAttachmentAdded,
       onPromptPicked: onPromptPicked,
     ),
@@ -26,11 +27,13 @@ void showAttachSheet(
 }
 
 class AttachSheet extends StatelessWidget {
+  final BuildContext parentContext;
   final ValueChanged<MessagePart> onAttachmentAdded;
   final ValueChanged<String> onPromptPicked;
 
   const AttachSheet({
     super.key,
+    required this.parentContext,
     required this.onAttachmentAdded,
     required this.onPromptPicked,
   });
@@ -115,12 +118,12 @@ class AttachSheet extends StatelessWidget {
     }
   }
 
-  void _showWebSearchDialog(BuildContext context) {
-    Navigator.pop(context); // Close sheet first
+  void _showWebSearchDialog(BuildContext sheetContext) {
+    Navigator.pop(sheetContext); // Close sheet first
     final controller = TextEditingController();
 
     showDialog(
-      context: context,
+      context: parentContext,
       builder: (ctx) => AlertDialog(
         backgroundColor: ctx.appColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
@@ -176,7 +179,7 @@ class AttachSheet extends StatelessWidget {
               if (query.isEmpty) return;
               
               Navigator.pop(ctx);
-              _executeSearch(context, query);
+              _executeSearch(query);
             },
             child: Text('Search', style: AppText.medium(size: 14)),
           ),
@@ -185,37 +188,43 @@ class AttachSheet extends StatelessWidget {
     );
   }
 
-  Future<void> _executeSearch(BuildContext context, String query) async {
+  Future<void> _executeSearch(String query) async {
+    BuildContext? dialogContext;
     // Show a small loading overlay
     showDialog(
-      context: context,
+      context: parentContext,
       barrierDismissible: false,
-      builder: (ctx) => Center(
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: ctx.appColors.surface,
-            borderRadius: BorderRadius.circular(16),
+      builder: (ctx) {
+        dialogContext = ctx;
+        return Center(
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: ctx.appColors.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: ctx.appColors.accent),
+                const SizedBox(height: 16),
+                Text('Searching the web...', style: AppText.medium(size: 14)),
+              ],
+            ),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              CircularProgressIndicator(color: ctx.appColors.accent),
-              const SizedBox(height: 16),
-              Text('Searching the web...', style: AppText.medium(size: 14)),
-            ],
-          ),
-        ),
-      ),
+        );
+      },
     );
 
     final results = await ToolEngine.searchWeb(query);
 
-    if (context.mounted) {
-      Navigator.pop(context); // Dismiss loading overlay
-      
+    if (dialogContext != null && dialogContext!.mounted) {
+      Navigator.pop(dialogContext!); // Dismiss loading overlay
+    }
+
+    if (parentContext.mounted) {
       if (results.isEmpty) {
-        _showError(context, 'No search results found. Please check your connection.');
+        _showError(parentContext, 'No search results found. Please check your connection.');
         return;
       }
 
@@ -230,10 +239,10 @@ class AttachSheet extends StatelessWidget {
         jsonString.length,
       ));
 
-      ScaffoldMessenger.of(context).showSnackBar(
+      ScaffoldMessenger.of(parentContext).showSnackBar(
         SnackBar(
           content: Text('Attached top 5 web results for "$query"'),
-          backgroundColor: context.appColors.accent,
+          backgroundColor: parentContext.appColors.accent,
           behavior: SnackBarBehavior.floating,
         ),
       );

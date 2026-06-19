@@ -284,8 +284,8 @@ class _ChatPageState extends ConsumerState<ChatPage> {
       assistant.cost = cost;
     }
 
-    if (mounted) setState(() => _streaming = false);
     await chatsNotifier.upsert(c);
+    if (mounted) setState(() => _streaming = false);
   }
 
   Future<void> _applyScrollRule({bool animate = true}) async {

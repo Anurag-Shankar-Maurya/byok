@@ -129,9 +129,12 @@ class AttachSheet extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: Row(
           children: [
-            Icon(Icons.search, color: ctx.appColors.accent),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.asset('assets/duckduckgo_logo.png', width: 24, height: 24, fit: BoxFit.contain),
+            ),
             const SizedBox(width: 8),
-            Text('Web Search Tool', style: AppText.medium(size: 18)),
+            Text('DuckDuckGo Search', style: AppText.medium(size: 18)),
           ],
         ),
         content: Column(
@@ -216,36 +219,188 @@ class AttachSheet extends StatelessWidget {
       },
     );
 
-    final results = await ToolEngine.searchWeb(query);
+    try {
+      final results = await ToolEngine.searchWeb(query);
 
-    if (dialogContext != null && dialogContext!.mounted) {
-      Navigator.pop(dialogContext!); // Dismiss loading overlay
-    }
-
-    if (parentContext.mounted) {
-      if (results.isEmpty) {
-        _showError(parentContext, 'No search results found. Please check your connection.');
-        return;
+      if (dialogContext != null && dialogContext!.mounted) {
+        Navigator.pop(dialogContext!); // Dismiss loading overlay
       }
 
-      // Format results into a beautiful text JSON context attachment
-      final jsonString = const JsonEncoder.withIndent('  ').convert(
-        results.map((r) => r.toJson()).toList(),
-      );
+      if (parentContext.mounted) {
+        if (results.isEmpty) {
+          _showError(parentContext, 'No search results found.');
+          return;
+        }
 
-      onAttachmentAdded(FilePart(
-        'search_results_${query.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')}.json',
-        'data:application/json;base64,${base64Encode(utf8.encode(jsonString))}',
-        jsonString.length,
-      ));
+        // Format results into a beautiful text JSON context attachment
+        final jsonString = const JsonEncoder.withIndent('  ').convert(
+          results.map((r) => r.toJson()).toList(),
+        );
 
-      ScaffoldMessenger.of(parentContext).showSnackBar(
-        SnackBar(
-          content: Text('Attached top 5 web results for "$query"'),
-          backgroundColor: parentContext.appColors.accent,
-          behavior: SnackBarBehavior.floating,
+        onAttachmentAdded(FilePart(
+          'search_results_${query.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')}.json',
+          'data:application/json;base64,${base64Encode(utf8.encode(jsonString))}',
+          jsonString.length,
+        ));
+
+        ScaffoldMessenger.of(parentContext).showSnackBar(
+          SnackBar(
+            content: Text('Attached top 5 web results for "$query"'),
+            backgroundColor: parentContext.appColors.accent,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (dialogContext != null && dialogContext!.mounted) {
+        Navigator.pop(dialogContext!); // Dismiss loading overlay
+      }
+      if (parentContext.mounted) {
+        _showError(parentContext, 'Search failed: ${e.toString()}');
+      }
+    }
+  }
+
+  void _showWikipediaSearchDialog(BuildContext sheetContext) {
+    Navigator.pop(sheetContext); // Close sheet first
+    final controller = TextEditingController();
+
+    showDialog(
+      context: parentContext,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ctx.appColors.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        title: Row(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: Image.asset('assets/wikipedia_logo.png', width: 24, height: 24, fit: BoxFit.contain),
+            ),
+            const SizedBox(width: 8),
+            Text('Wikipedia Search', style: AppText.medium(size: 18)),
+          ],
         ),
-      );
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Enter a query to search Wikipedia articles and attach the summaries directly to your message context.',
+              style: AppText.body(size: 13, color: ctx.appColors.textMuted).copyWith(height: 1.45),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(
+                color: ctx.appColors.bg,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: ctx.appColors.dividerSoft),
+              ),
+              child: TextField(
+                controller: controller,
+                autofocus: true,
+                style: AppText.body(size: 15),
+                decoration: InputDecoration(
+                  hintText: 'e.g., Flutter (software)',
+                  hintStyle: AppText.caption(color: ctx.appColors.textPlaceholder),
+                  border: InputBorder.none,
+                ),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel', style: AppText.medium(size: 14, color: ctx.appColors.textMuted)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: ctx.appColors.accent,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () async {
+              final query = controller.text.trim();
+              if (query.isEmpty) return;
+              
+              Navigator.pop(ctx);
+              _executeWikipediaSearch(query);
+            },
+            child: Text('Search', style: AppText.medium(size: 14)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _executeWikipediaSearch(String query) async {
+    BuildContext? dialogContext;
+    // Show a small loading overlay
+    showDialog(
+      context: parentContext,
+      barrierDismissible: false,
+      builder: (ctx) {
+        dialogContext = ctx;
+        return Center(
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: ctx.appColors.surface,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CircularProgressIndicator(color: ctx.appColors.accent),
+                const SizedBox(height: 16),
+                Text('Searching Wikipedia...', style: AppText.medium(size: 14)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    try {
+      final results = await ToolEngine.searchWikipedia(query);
+
+      if (dialogContext != null && dialogContext!.mounted) {
+        Navigator.pop(dialogContext!); // Dismiss loading overlay
+      }
+
+      if (parentContext.mounted) {
+        if (results.isEmpty) {
+          _showError(parentContext, 'No Wikipedia results found.');
+          return;
+        }
+
+        // Format results into a beautiful text JSON context attachment
+        final jsonString = const JsonEncoder.withIndent('  ').convert(
+          results.map((r) => r.toJson()).toList(),
+        );
+
+        onAttachmentAdded(FilePart(
+          'wikipedia_results_${query.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_')}.json',
+          'data:application/json;base64,${base64Encode(utf8.encode(jsonString))}',
+          jsonString.length,
+        ));
+
+        ScaffoldMessenger.of(parentContext).showSnackBar(
+          SnackBar(
+            content: Text('Attached top Wikipedia results for "$query"'),
+            backgroundColor: parentContext.appColors.accent,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (dialogContext != null && dialogContext!.mounted) {
+        Navigator.pop(dialogContext!); // Dismiss loading overlay
+      }
+      if (parentContext.mounted) {
+        _showError(parentContext, 'Wikipedia search failed: ${e.toString()}');
+      }
     }
   }
 
@@ -267,11 +422,12 @@ class AttachSheet extends StatelessWidget {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       padding: const EdgeInsets.only(bottom: 32),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const BottomSheetHandle(),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BottomSheetHandle(),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
             child: Text('Attach', style: AppText.medium(size: 18)),
@@ -328,13 +484,20 @@ class AttachSheet extends StatelessWidget {
             },
           ),
           _Row(
-            icon: Icons.settings_outlined,
-            title: 'Use a tool',
-            subtitle: 'Web search via free DuckDuckGo API...',
+            imageAsset: 'assets/duckduckgo_logo.png',
+            title: 'Web search (DuckDuckGo)',
+            subtitle: 'Search the web for real-time information',
             onTap: () => _showWebSearchDialog(context),
+          ),
+          _Row(
+            imageAsset: 'assets/wikipedia_logo.png',
+            title: 'Wikipedia search',
+            subtitle: 'Query Wikipedia articles and summaries',
+            onTap: () => _showWikipediaSearchDialog(context),
           ),
         ],
       ),
+     ),
     );
   }
 }
@@ -380,12 +543,14 @@ class _GridButton extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  final IconData icon;
+  final IconData? icon;
+  final String? imageAsset;
   final String title, subtitle;
   final VoidCallback onTap;
 
   const _Row({
-    required this.icon,
+    this.icon,
+    this.imageAsset,
     required this.title,
     required this.subtitle,
     required this.onTap,
@@ -407,7 +572,17 @@ class _Row extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
               alignment: Alignment.center,
-              child: Icon(icon, size: 20, color: context.appColors.accent),
+              child: imageAsset != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.asset(
+                        imageAsset!,
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
+                    )
+                  : Icon(icon, size: 20, color: context.appColors.accent),
             ),
             const SizedBox(width: 14),
             Expanded(

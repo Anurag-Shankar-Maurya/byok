@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' as hp;
 
@@ -32,7 +33,7 @@ class ToolEngine {
       });
 
       if (resp.statusCode != 200) {
-        return [];
+        throw Exception('Server returned status code ${resp.statusCode}');
       }
 
       final html = resp.body;
@@ -75,8 +76,8 @@ class ToolEngine {
       }
 
       return results;
-    } catch (_) {
-      return [];
+    } catch (e) {
+      rethrow;
     }
   }
 
@@ -111,5 +112,46 @@ class ToolEngine {
       if (results.length >= 5) break;
     }
     return results;
+  }
+
+  /// Searches Wikipedia using the official OpenSearch API.
+  static Future<List<SearchResult>> searchWikipedia(String query) async {
+    try {
+      final url = Uri.parse(
+          'https://en.wikipedia.org/w/api.php?action=opensearch&search=${Uri.encodeComponent(query)}&limit=5&namespace=0&format=json');
+      final resp = await http.get(url, headers: {
+        'User-Agent': 'BYOK-Client/1.0 (Contact: byok-app; Serverless AI Chat Client)',
+      });
+
+      if (resp.statusCode != 200) {
+        throw Exception('Server returned status code ${resp.statusCode}');
+      }
+
+      final data = jsonDecode(resp.body);
+      if (data is List && data.length >= 4) {
+        final titles = data[1] as List;
+        final snippets = data[2] as List;
+        final urls = data[3] as List;
+
+        final results = <SearchResult>[];
+        for (int i = 0; i < titles.length; i++) {
+          final title = titles[i]?.toString() ?? '';
+          final snippet = snippets[i]?.toString() ?? '';
+          final link = urls[i]?.toString() ?? '';
+
+          if (title.isNotEmpty) {
+            results.add(SearchResult(
+              title: title,
+              snippet: snippet.isNotEmpty ? snippet : 'Wikipedia article for $title.',
+              url: link,
+            ));
+          }
+        }
+        return results;
+      }
+      return [];
+    } catch (e) {
+      rethrow;
+    }
   }
 }

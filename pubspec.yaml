@@ -54,3 +54,5 @@ flutter:
     - assets/byoklogo.png
     - assets/mermaid.min.js
     - assets/default_templates.json
+    - assets/duckduckgo_logo.png
+    - assets/wikipedia_logo.png

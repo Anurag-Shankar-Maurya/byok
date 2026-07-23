@@ -66,13 +66,11 @@ class AttachSheet extends StatelessWidget {
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.any,
-        withData: true,
       );
       if (result == null || result.files.isEmpty) return;
 
       final file = result.files.first;
-      final bytes = file.bytes;
-      if (bytes == null) return;
+      final bytes = await file.readAsBytes();
 
       // Base64 encode the file data for transport
       final base64Data = base64Encode(bytes);
